@@ -1,0 +1,284 @@
+# Catalogue quan hệ chuẩn (Canonical Relationship Catalogue)
+# Bản dịch: chỉ dịch chú thích, description và constraints.
+# Key, id, type, tên entity và giá trị enum giữ nguyên để engine đọc được.
+version: "0.2"
+
+principles:
+  storage: "Mọi quan hệ giữa các entity được lưu trong ArchitectureModel.relationships."
+  endpoint_types_are_mandatory: true      # Bắt buộc khai báo loại endpoint
+  relationship_ids_are_stable: true       # ID quan hệ phải ổn định
+  reject_duplicate_semantic_relationships: true   # Từ chối quan hệ trùng nghĩa
+  cardinality_convention:
+    source: "Số target tối đa/tối thiểu mà một source được phép có"
+    target: "Số source tối đa/tối thiểu mà một target được phép có"
+  cardinality_notation:
+    "0..1": "Không hoặc một"
+    "1..1": "Đúng một"
+    "0..N": "Không hoặc nhiều"
+    "1..N": "Một hoặc nhiều"
+
+relationships:
+
+  - id: R01
+    type: contains
+    name: system-contains-application
+    source: System
+    target: Application
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Mỗi Application thuộc về đúng một System."
+
+  - id: R02
+    type: contains
+    name: system-contains-service
+    source: System
+    target: Service
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Mỗi Service thuộc về đúng một System."
+
+  - id: R03
+    type: contains
+    name: system-contains-data-store
+    source: System
+    target: DataStore
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Mỗi DataStore thuộc về đúng một System."
+
+  - id: R04
+    type: contains
+    name: application-contains-component
+    source: Application
+    target: ApplicationComponent
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Mỗi ApplicationComponent thuộc về đúng một Application."
+
+  - id: R05
+    type: uses
+    name: component-uses-service
+    source: ApplicationComponent
+    target: Service
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints: []
+
+  - id: R06
+    type: depends-on
+    name: component-depends-on-component
+    source: ApplicationComponent
+    target: ApplicationComponent
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Source và target phải khác nhau."
+      - "Vòng phụ thuộc (dependency cycle) sinh ra WARNING."
+
+  - id: R07
+    type: provides
+    name: service-provides-capability
+    source: Service
+    target: ServiceCapability
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Mỗi ServiceCapability thuộc về đúng một Service."
+
+  - id: R08
+    type: exposed-by
+    name: capability-exposed-by-interface
+    source: ServiceCapability
+    target: Interface
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Mỗi Interface thuộc về đúng một ServiceCapability."
+
+  - id: R09
+    type: calls
+    name: service-calls-service-or-system
+    source: Service
+    target: ["Service", "System"]
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes:
+      interaction_pattern:            # Kiểu tương tác: đồng bộ / bất đồng bộ / chưa rõ
+        type: "sync | async | unknown"
+        required: true
+      protocol:
+        type: string
+        required: false
+    constraints:
+      - "Một Service không được tự gọi chính nó."
+      - "Không suy ra quan hệ calls khi evidence chỉ cho thấy phụ thuộc chung chung."
+
+  - id: R10
+    type: owns
+    name: service-owns-data-entity
+    source: Service
+    target: DataEntity
+    cardinality: { source: "0..N", target: "0..1" }
+    attributes: {}
+    constraints:
+      - "Một DataEntity có tối đa một Service sở hữu."
+      - "Việc có owner là yêu cầu về độ đầy đủ ở giai đoạn approved."
+
+  - id: R11
+    type: accesses
+    name: service-accesses-data-store
+    source: Service
+    target: DataStore
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes:
+      access_mode:                    # Chế độ truy cập: đọc / ghi / đọc-ghi / chưa rõ
+        type: "read | write | read-write | unknown"
+        required: true
+    constraints: []
+
+  - id: R12
+    type: stored-in
+    name: data-entity-stored-in-data-store
+    source: DataEntity
+    target: DataStore
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Quyền sở hữu logic và nơi lưu trữ vật lý là hai khái niệm khác nhau."
+
+  - id: R13
+    type: publishes
+    name: service-or-system-publishes-event
+    source: ["Service", "System"]
+    target: Event
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Một Event đang active nên có publisher."
+      - "Thiếu publisher là WARNING ở draft/review và ERROR ở approved."
+
+  - id: R14
+    type: subscribes
+    name: service-or-system-subscribes-event
+    source: ["Service", "System"]
+    target: Event
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+
+  - id: R15
+    type: participates-in
+    name: actor-participates-in-use-case
+    source: Actor
+    target: UseCase
+    cardinality: { source: "0..N", target: "1..N" }
+    attributes: {}
+    constraints:
+      - "Mỗi UseCase có ít nhất một Actor."
+
+  - id: R16
+    type: realized-by
+    name: use-case-realized-by-flow
+    source: UseCase
+    target: Flow
+    cardinality: { source: "1..N", target: "1..1" }
+    attributes:
+      role:                           # Vai trò của flow: chính / thay thế / ngoại lệ
+        type: "main | alternate | exception"
+        required: true
+    constraints:
+      - "Mỗi Flow thuộc về đúng một UseCase."
+      - "Mỗi UseCase có đúng một Flow main."
+
+  - id: R17
+    type: contains
+    name: flow-contains-step
+    source: Flow
+    target: FlowStep
+    cardinality: { source: "1..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Mỗi FlowStep thuộc về đúng một Flow."
+
+  - id: R18
+    type: invokes
+    name: flow-step-invokes-capability
+    source: FlowStep
+    target: ServiceCapability
+    cardinality: { source: "0..1", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Một FlowStep loại invoke cần đúng một quan hệ R18."
+      - "Step không phải invoke không được dùng R18."
+
+  - id: R19
+    type: triggers
+    name: flow-step-triggers-event
+    source: FlowStep
+    target: Event
+    cardinality: { source: "0..1", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Chỉ dùng khi việc kích hoạt event có evidence hỗ trợ."
+
+  - id: R20
+    type: reads
+    name: flow-step-reads-data-entity
+    source: FlowStep
+    target: DataEntity
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+
+  - id: R21
+    type: writes
+    name: flow-step-writes-data-entity
+    source: FlowStep
+    target: DataEntity
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+
+  - id: R22
+    type: transitions-to
+    name: flow-step-transitions-to-flow-step
+    source: FlowStep
+    target: FlowStep
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Source và target phải thuộc cùng một Flow."
+
+  - id: R23
+    type: relates-to
+    name: data-entity-relates-to-data-entity
+    source: DataEntity
+    target: DataEntity
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes:
+      cardinality:                    # Ở đây là cardinality nghiệp vụ giữa 2 DataEntity (kiểu ERD), khác với cardinality của catalogue ở trên
+        type: "1:1 | 1:N | N:1 | N:M | unknown"
+        required: true
+      relation_name:                  # Tên quan hệ, ví dụ "có", "thuộc về"
+        type: string
+        required: true
+    constraints:
+      - "Không tự tham chiếu chính nó, trừ khi chính sách model cho phép tường minh."
+
+## Cách diễn giải theo Lifecycle
+#
+# - Giới hạn tối đa của cardinality được kiểm tra ở mọi lifecycle.
+# - Giới hạn tối thiểu của cardinality được kiểm tra theo validation profile đang dùng.
+# - Model draft được phép thiếu, nhưng không được có tham chiếu sai hoặc endpoint type sai.
+# - Model review và approved phải thỏa các rule về độ đầy đủ áp dụng.
+# - Mọi exception phải được ghi nhận và phê duyệt theo GOVERNANCE.md.
+
+## Định danh của Relationship
+#
+# Một quan hệ ngữ nghĩa được xác định bởi: relationship type, source, target
+# và các attribute làm thay đổi ý nghĩa.
+#
+# Phần triển khai phải định nghĩa một khóa phát hiện trùng lặp (duplicate-detection key)
+# mang tính tất định. Nhiều quan hệ có cùng ý nghĩa ngữ nghĩa sẽ bị từ chối.
+#
+# ID của relationship phải giữ ổn định qua các lần cập nhật thông thường.

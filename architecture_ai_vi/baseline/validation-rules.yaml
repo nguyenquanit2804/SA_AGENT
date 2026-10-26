@@ -1,0 +1,367 @@
+# Quy tắc kiểm tra Architecture Model (Validation Rules)
+# Bản dịch: chỉ dịch chú thích và description.
+# Key, id, name, severity và tên profile giữ nguyên để engine đọc được.
+version: "0.2"
+
+profiles:
+  draft:
+    purpose: "Cho phép discovery còn thiếu thông tin nhưng vẫn bắt buộc đúng cấu trúc."
+  review:
+    purpose: "Yêu cầu nhất quán nội bộ và đủ mức hoàn chỉnh để đưa vào review."
+  approved:
+    purpose: "Yêu cầu baseline hoàn chỉnh, hoặc có exception được phê duyệt tường minh."
+
+severity:
+  - ERROR     # Lỗi, chặn validation
+  - WARNING   # Cảnh báo, cần xem xét
+  - INFO      # Thông tin, không làm validation thất bại
+
+principles:
+  - "Schema sai, ID trùng, dangling reference và sai loại endpoint là ERROR ở mọi profile."
+  - "Cardinality tối đa được kiểm tra ở mọi profile."
+  - "Cardinality tối thiểu và mức hoàn chỉnh phụ thuộc vào lifecycle."
+  - "Finding INFO chỉ mang tính hướng dẫn, không làm validation thất bại."
+  - "Exception phải tham chiếu một rule ID ổn định và một phê duyệt hợp lệ."
+  - "Mỗi rule đang bật phải có test fixture pass và fixture fail."
+
+rules:
+
+  # Định danh và schema
+
+  - id: MOD-ID-001
+    name: unique-global-ids
+    description: "Entity ID phải duy nhất trên mọi tập entity; relationship ID phải duy nhất trong tập relationships."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-ID-002
+    name: required-identity
+    description: "Mọi entity và relationship phải có ID và các trường định danh bắt buộc; entity cần id và name."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-ID-003
+    name: stable-identity
+    description: "Đổi tên hoặc cập nhật thông thường không được làm thay đổi ID đang có."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-SCH-001
+    name: schema-conformance
+    description: "Mọi phần tử của model phải tuân thủ schema đã khai báo."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-SCH-002
+    name: enum-validity
+    description: "Trường enum chỉ được dùng các giá trị cho phép."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-REF-001
+    name: reference-resolution
+    description: "Mọi tham chiếu entity và topology phải trỏ tới đối tượng tồn tại và đúng loại yêu cầu."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-REL-001
+    name: declared-relationship
+    description: "Mọi relationship phải dùng một mục đã khai báo trong catalogue quan hệ."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-REL-002
+    name: relationship-endpoint-types
+    description: "Loại source và target của relationship phải khớp với catalogue."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-REL-003
+    name: duplicate-semantic-relationships
+    description: "Từ chối các relationship trùng lặp có cùng ý nghĩa ngữ nghĩa."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  # Cardinality và quyền sở hữu
+
+  - id: REL-CARD-001
+    name: relationship-cardinality
+    description: "Kiểm tra cardinality tối thiểu và tối đa của relationship theo lifecycle profile đang áp dụng."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-001
+    name: application-system-ownership
+    description: "Mỗi Application phải thuộc đúng một System."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-002
+    name: service-system-ownership
+    description: "Mỗi Service phải thuộc đúng một System."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-003
+    name: data-store-system-ownership
+    description: "Mỗi DataStore phải thuộc đúng một System."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-004
+    name: component-application-ownership
+    description: "Mỗi ApplicationComponent phải thuộc đúng một Application."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-005
+    name: capability-service-ownership
+    description: "Mỗi ServiceCapability phải thuộc đúng một Service."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-006
+    name: data-entity-ownership
+    description: "Một DataEntity có tối đa một owner; baseline approved hoàn chỉnh bắt buộc phải có owner."
+    severity: { draft: WARNING, review: WARNING, approved: ERROR }
+
+  - id: REL-OWN-007
+    name: flow-use-case-ownership
+    description: "Mỗi Flow phải thuộc đúng một UseCase."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-008
+    name: step-flow-ownership
+    description: "Mỗi FlowStep phải thuộc đúng một Flow."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-SELF-001
+    name: no-component-self-dependency
+    description: "Một ApplicationComponent không được phụ thuộc vào chính nó."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: REL-SELF-002
+    name: no-service-self-call
+    description: "Một Service không được tự gọi chính nó qua R09."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: REL-CYCLE-001
+    name: component-dependency-cycle
+    description: "Phát hiện vòng lặp trong các quan hệ phụ thuộc giữa ApplicationComponent."
+    severity: { draft: WARNING, review: WARNING, approved: WARNING }
+
+  - id: REL-CAP-001
+    name: service-capability-completeness
+    description: "Một Service được kỳ vọng cung cấp ít nhất một ServiceCapability."
+    severity: { draft: INFO, review: WARNING, approved: WARNING }
+
+  # Interface và dữ liệu
+
+  - id: REL-INT-001
+    name: interface-capability-ownership
+    description: "Mỗi Interface phải được expose bởi đúng một ServiceCapability."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-INT-002
+    name: externally-consumable-capability-interface
+    description: "Đánh dấu các capability được dùng từ bên ngoài mà chưa có Interface, khi áp dụng được."
+    severity: { draft: INFO, review: WARNING, approved: WARNING }
+
+  - id: DATA-001
+    name: valid-attribute-roles
+    description: "DataAttribute.role khi có phải là pk, fk hoặc important."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DATA-002
+    name: unique-data-attribute-names
+    description: "Tên attribute phải duy nhất trong một DataEntity."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DATA-003
+    name: composite-primary-key
+    description: "Cho phép nhiều attribute pk; báo cáo để lưu ý nếu cần."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  - id: DATA-004
+    name: logical-foreign-key-consistency
+    description: "Đánh dấu các attribute fk không xác định được target logic hoặc relationship tương ứng."
+    severity: { draft: INFO, review: WARNING, approved: WARNING }
+
+  - id: DATA-005
+    name: ownership-storage-access-separation
+    description: "Không coi quyền sở hữu dữ liệu, nơi lưu trữ vật lý và việc service truy cập là một."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  # Event
+
+  - id: EVT-001
+    name: active-event-publisher
+    description: "Một Event đang active nên có ít nhất một publisher."
+    severity: { draft: WARNING, review: WARNING, approved: ERROR }
+
+  - id: EVT-002
+    name: event-relationship-endpoints
+    description: "R13 và R14 phải có source là Service hoặc System và target là Event."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: EVT-003
+    name: event-wait-reference
+    description: "Tham chiếu event trong wait_for phải trỏ tới một Event tồn tại."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: EVT-004
+    name: wait-versus-subscription
+    description: "Một FlowStep chờ event không mặc nhiên là một subscription lâu dài với event đó."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  # Use case và flow
+
+  - id: UC-001
+    name: use-case-actor
+    description: "Mỗi UseCase phải có ít nhất một Actor."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: UC-002
+    name: exactly-one-main-flow
+    description: "Mỗi UseCase phải có đúng một quan hệ R16 với role main."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: UC-003
+    name: flow-use-case-assignment
+    description: "Mỗi Flow phải được hiện thực hóa bởi đúng một UseCase."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: UC-004
+    name: actor-reference-consistency
+    description: "Nếu có Actor.reference, nó phải trỏ tới Application hoặc System và khớp với Actor.type."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: UC-005
+    name: external-requirement-references
+    description: "Requirement reference là định danh bên ngoài, không cần trỏ tới phần tử trong architecture model."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  - id: FLOW-001
+    name: flow-has-steps
+    description: "Mỗi Flow phải chứa ít nhất một FlowStep."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-002
+    name: invoke-step-capability
+    description: "Một FlowStep loại invoke phải có đúng một quan hệ R18."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-003
+    name: capability-only-for-invoke-step
+    description: "R18 chỉ được dùng cho FlowStep loại invoke."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: FLOW-004
+    name: event-step-trigger
+    description: "Một FlowStep loại event nên có quan hệ R19 khi đã biết Event được kích hoạt."
+    severity: { draft: INFO, review: WARNING, approved: WARNING }
+
+  - id: FLOW-005
+    name: condition-expression-and-outcomes
+    description: "Một step loại condition cần biểu thức điều kiện và ít nhất hai outcome."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-006
+    name: unique-outcome-names
+    description: "Tên outcome phải duy nhất trong một FlowStep."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: FLOW-007
+    name: parallel-step-branches
+    description: "Một step loại parallel cần ít nhất hai nhánh."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-008
+    name: wait-step-configuration
+    description: "Một step loại wait cần wait_for; chờ event cần event_id, chờ theo thời gian cần định nghĩa khoảng thời gian."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-009
+    name: same-flow-transition
+    description: "Cả hai đầu của R22 phải thuộc cùng một Flow."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: FLOW-010
+    name: branch-and-outcome-targets
+    description: "Mọi transition_to của outcome và ID nhánh phải trỏ tới FlowStep hợp lệ."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: FLOW-011
+    name: condition-semantic-evaluation
+    description: "Biểu thức điều kiện được lưu như mô tả kiến trúc; việc thực thi ngữ nghĩa nằm ngoài phạm vi V1."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  # Deployment topology
+
+  - id: DEP-001
+    name: deployment-target-resolution
+    description: "Mỗi DeploymentTarget.target phải trỏ tới một topology node."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-002
+    name: deployment-replica-count
+    description: "Nếu khai báo, replicas phải là số nguyên lớn hơn hoặc bằng một."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-003
+    name: topology-parent-resolution
+    description: "Mỗi parent trong topology phải trỏ tới một topology node tồn tại."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-004
+    name: topology-parent-acyclic
+    description: "Đồ thị parent của topology không được có vòng lặp."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-005
+    name: topology-connection-endpoints
+    description: "Mỗi đầu của topology connection phải trỏ tới một topology node tồn tại."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-006
+    name: no-topology-self-connection
+    description: "Một topology connection không được nối một node với chính nó."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-007
+    name: external-system-deployment
+    description: "Đánh dấu để review khi deployment metadata nội bộ được gắn vào một System bên ngoài."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  # Architecture view
+
+  - id: VIEW-001
+    name: view-projection-references
+    description: "Mọi phần tử ngữ nghĩa mà view tham chiếu phải tồn tại trong model version được chọn."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: VIEW-002
+    name: manual-diagram-drift
+    description: "Phát hiện chỉnh sửa diagram thủ công làm lệch khỏi semantic model."
+    severity: { draft: WARNING, review: WARNING, approved: WARNING }
+
+  - id: VIEW-003
+    name: no-silent-semantic-change
+    description: "Chỉnh sửa view không được âm thầm thay đổi fact kiến trúc ngữ nghĩa."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: VIEW-004
+    name: unresolved-view-elements
+    description: "Đánh dấu các phần tử view không được hỗ trợ hoặc không trỏ được tới model."
+    severity: { draft: WARNING, review: WARNING, approved: WARNING }
+
+  - id: VIEW-005
+    name: comparison-diff-is-transient
+    description: "Trạng thái so sánh version thuộc về kết quả so sánh, không phải trường cố định trên entity."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+validation_output:
+  type: "ValidationFinding"
+  fields:          # Các trường của một finding
+    - id
+    - rule_id
+    - severity
+    - message
+    - affected_refs
+    - lifecycle
+    - exception_id
+    - evidence_ids
+
+testing:
+  requirement: "Mỗi rule đang bật phải có một fixture hợp lệ và một fixture không hợp lệ."
+  assertions:
+    - "Fixture hợp lệ không sinh finding cho rule được kiểm tra."
+    - "Fixture không hợp lệ sinh đúng rule_id và severity mong đợi."
+    - "Finding INFO không làm validation thất bại."
+    - "Exception đã phê duyệt chỉ ẩn đúng finding được phép, trong đúng phạm vi."
+  test_fixture_location: "tests/validation/"

@@ -1,0 +1,280 @@
+# Canonical Relationship Catalogue
+version: "0.2"
+
+principles:
+  storage: "All cross-entity relationships are stored in ArchitectureModel.relationships."
+  endpoint_types_are_mandatory: true
+  relationship_ids_are_stable: true
+  reject_duplicate_semantic_relationships: true
+  cardinality_convention:
+    source: "Number of targets allowed for one source"
+    target: "Number of sources allowed for one target"
+  cardinality_notation:
+    "0..1": "Zero or one"
+    "1..1": "Exactly one"
+    "0..N": "Zero or more"
+    "1..N": "One or more"
+
+relationships:
+
+  - id: R01
+    type: contains
+    name: system-contains-application
+    source: System
+    target: Application
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Every Application belongs to exactly one System."
+
+  - id: R02
+    type: contains
+    name: system-contains-service
+    source: System
+    target: Service
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Every Service belongs to exactly one System."
+
+  - id: R03
+    type: contains
+    name: system-contains-data-store
+    source: System
+    target: DataStore
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Every DataStore belongs to exactly one System."
+
+  - id: R04
+    type: contains
+    name: application-contains-component
+    source: Application
+    target: ApplicationComponent
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Every ApplicationComponent belongs to exactly one Application."
+
+  - id: R05
+    type: uses
+    name: component-uses-service
+    source: ApplicationComponent
+    target: Service
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints: []
+
+  - id: R06
+    type: depends-on
+    name: component-depends-on-component
+    source: ApplicationComponent
+    target: ApplicationComponent
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Source and target must differ."
+      - "Dependency cycles produce a WARNING."
+
+  - id: R07
+    type: provides
+    name: service-provides-capability
+    source: Service
+    target: ServiceCapability
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Every ServiceCapability belongs to exactly one Service."
+
+  - id: R08
+    type: exposed-by
+    name: capability-exposed-by-interface
+    source: ServiceCapability
+    target: Interface
+    cardinality: { source: "0..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Every Interface belongs to exactly one ServiceCapability."
+
+  - id: R09
+    type: calls
+    name: service-calls-service-or-system
+    source: Service
+    target: ["Service", "System"]
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes:
+      interaction_pattern:
+        type: "sync | async | unknown"
+        required: true
+      protocol:
+        type: string
+        required: false
+    constraints:
+      - "A Service cannot call itself."
+      - "Do not infer a call when evidence only shows a general dependency."
+
+  - id: R10
+    type: owns
+    name: service-owns-data-entity
+    source: Service
+    target: DataEntity
+    cardinality: { source: "0..N", target: "0..1" }
+    attributes: {}
+    constraints:
+      - "A DataEntity has at most one owning Service."
+      - "Ownership is a completeness requirement at approval."
+
+  - id: R11
+    type: accesses
+    name: service-accesses-data-store
+    source: Service
+    target: DataStore
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes:
+      access_mode:
+        type: "read | write | read-write | unknown"
+        required: true
+    constraints: []
+
+  - id: R12
+    type: stored-in
+    name: data-entity-stored-in-data-store
+    source: DataEntity
+    target: DataStore
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Logical ownership and physical storage are distinct concepts."
+
+  - id: R13
+    type: publishes
+    name: service-or-system-publishes-event
+    source: ["Service", "System"]
+    target: Event
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "An active Event should have a publisher."
+      - "Missing publisher is WARNING in draft/review and ERROR in approved."
+
+  - id: R14
+    type: subscribes
+    name: service-or-system-subscribes-event
+    source: ["Service", "System"]
+    target: Event
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+
+  - id: R15
+    type: participates-in
+    name: actor-participates-in-use-case
+    source: Actor
+    target: UseCase
+    cardinality: { source: "0..N", target: "1..N" }
+    attributes: {}
+    constraints:
+      - "Every UseCase has at least one Actor."
+
+  - id: R16
+    type: realized-by
+    name: use-case-realized-by-flow
+    source: UseCase
+    target: Flow
+    cardinality: { source: "1..N", target: "1..1" }
+    attributes:
+      role:
+        type: "main | alternate | exception"
+        required: true
+    constraints:
+      - "Every Flow belongs to exactly one UseCase."
+      - "Every UseCase has exactly one main Flow."
+
+  - id: R17
+    type: contains
+    name: flow-contains-step
+    source: Flow
+    target: FlowStep
+    cardinality: { source: "1..N", target: "1..1" }
+    attributes: {}
+    constraints:
+      - "Every FlowStep belongs to exactly one Flow."
+
+  - id: R18
+    type: invokes
+    name: flow-step-invokes-capability
+    source: FlowStep
+    target: ServiceCapability
+    cardinality: { source: "0..1", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "An invoke FlowStep requires exactly one R18 relationship."
+      - "Non-invoke steps must not use R18."
+
+  - id: R19
+    type: triggers
+    name: flow-step-triggers-event
+    source: FlowStep
+    target: Event
+    cardinality: { source: "0..1", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Use only when the event trigger is supported by evidence."
+
+  - id: R20
+    type: reads
+    name: flow-step-reads-data-entity
+    source: FlowStep
+    target: DataEntity
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+
+  - id: R21
+    type: writes
+    name: flow-step-writes-data-entity
+    source: FlowStep
+    target: DataEntity
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+
+  - id: R22
+    type: transitions-to
+    name: flow-step-transitions-to-flow-step
+    source: FlowStep
+    target: FlowStep
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes: {}
+    constraints:
+      - "Source and target must belong to the same Flow."
+
+  - id: R23
+    type: relates-to
+    name: data-entity-relates-to-data-entity
+    source: DataEntity
+    target: DataEntity
+    cardinality: { source: "0..N", target: "0..N" }
+    attributes:
+      cardinality:
+        type: "1:1 | 1:N | N:1 | N:M | unknown"
+        required: true
+      relation_name:
+        type: string
+        required: true
+    constraints:
+      - "No self-reference unless explicitly supported by the model policy."
+
+## Lifecycle Interpretation
+
+- Cardinality maximums are enforced in every lifecycle.
+- Cardinality minimums are enforced according to the active validation profile.
+- Draft models may be incomplete, but must not contain invalid references or invalid endpoint types.
+- Review and approved models must satisfy applicable completeness rules.
+- Any exception must be documented and approved under GOVERNANCE.md.
+
+## Relationship Identity
+
+A semantic relationship is identified by its relationship type, source, target, and any attributes that define distinct meaning.
+
+The implementation must define a deterministic duplicate-detection key. Multiple relationships with identical semantic meaning are rejected.
+
+Relationship IDs must remain stable across ordinary updates.

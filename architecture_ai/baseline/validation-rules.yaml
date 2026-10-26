@@ -1,0 +1,365 @@
+# Architecture Model Validation Rules
+version: "0.2"
+
+profiles:
+  draft:
+    purpose: "Allow incomplete discovery while enforcing structural integrity."
+  review:
+    purpose: "Require internal consistency and review-ready completeness."
+  approved:
+    purpose: "Require baseline completeness or explicitly approved exceptions."
+
+severity:
+  - ERROR
+  - WARNING
+  - INFO
+
+principles:
+  - "Invalid schemas, duplicate IDs, dangling references, and wrong endpoint types are errors in every profile."
+  - "Maximum cardinality is enforced in every profile."
+  - "Minimum cardinality and completeness depend on lifecycle."
+  - "INFO findings provide guidance and do not fail validation."
+  - "Exceptions must reference a stable rule ID and an authorized approval."
+  - "Every enabled rule must have positive and negative test fixtures."
+
+rules:
+
+  # Identity and schema
+
+  - id: MOD-ID-001
+    name: unique-global-ids
+    description: "Entity IDs must be unique across all entity collections; relationship IDs must be unique within relationships."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-ID-002
+    name: required-identity
+    description: "Every entity and relationship must have its required ID and identity fields; entities require id and name."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-ID-003
+    name: stable-identity
+    description: "Renaming or ordinary updates must not change existing IDs."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-SCH-001
+    name: schema-conformance
+    description: "Every model element must conform to its declared schema."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-SCH-002
+    name: enum-validity
+    description: "Enum fields must use allowed values."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-REF-001
+    name: reference-resolution
+    description: "Every entity and topology reference must resolve to an existing target of the required type."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-REL-001
+    name: declared-relationship
+    description: "Every relationship must use a declared relationship catalogue entry."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-REL-002
+    name: relationship-endpoint-types
+    description: "Relationship source and target types must match the catalogue."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: MOD-REL-003
+    name: duplicate-semantic-relationships
+    description: "Reject duplicate relationships with identical semantic meaning."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  # Cardinality and ownership
+
+  - id: REL-CARD-001
+    name: relationship-cardinality
+    description: "Enforce relationship minimum and maximum cardinalities according to the active lifecycle profile."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-001
+    name: application-system-ownership
+    description: "Every Application must belong to exactly one System."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-002
+    name: service-system-ownership
+    description: "Every Service must belong to exactly one System."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-003
+    name: data-store-system-ownership
+    description: "Every DataStore must belong to exactly one System."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-004
+    name: component-application-ownership
+    description: "Every ApplicationComponent must belong to exactly one Application."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-005
+    name: capability-service-ownership
+    description: "Every ServiceCapability must belong to exactly one Service."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-006
+    name: data-entity-ownership
+    description: "A DataEntity has at most one owner; an owner is required for a complete approved baseline."
+    severity: { draft: WARNING, review: WARNING, approved: ERROR }
+
+  - id: REL-OWN-007
+    name: flow-use-case-ownership
+    description: "Every Flow must belong to exactly one UseCase."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-OWN-008
+    name: step-flow-ownership
+    description: "Every FlowStep must belong to exactly one Flow."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-SELF-001
+    name: no-component-self-dependency
+    description: "An ApplicationComponent cannot depend on itself."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: REL-SELF-002
+    name: no-service-self-call
+    description: "A Service cannot call itself through R09."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: REL-CYCLE-001
+    name: component-dependency-cycle
+    description: "Detect cycles in ApplicationComponent dependency relationships."
+    severity: { draft: WARNING, review: WARNING, approved: WARNING }
+
+  - id: REL-CAP-001
+    name: service-capability-completeness
+    description: "A Service is expected to provide at least one ServiceCapability."
+    severity: { draft: INFO, review: WARNING, approved: WARNING }
+
+  # Interfaces and data
+
+  - id: REL-INT-001
+    name: interface-capability-ownership
+    description: "Every Interface must be exposed by exactly one ServiceCapability."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: REL-INT-002
+    name: externally-consumable-capability-interface
+    description: "Flag externally consumable capabilities without an Interface where applicable."
+    severity: { draft: INFO, review: WARNING, approved: WARNING }
+
+  - id: DATA-001
+    name: valid-attribute-roles
+    description: "DataAttribute.role must be pk, fk, or important when specified."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DATA-002
+    name: unique-data-attribute-names
+    description: "Attribute names must be unique within a DataEntity."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DATA-003
+    name: composite-primary-key
+    description: "Multiple pk attributes are permitted; report for awareness if needed."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  - id: DATA-004
+    name: logical-foreign-key-consistency
+    description: "Flag fk attributes whose logical target or relationship cannot be established."
+    severity: { draft: INFO, review: WARNING, approved: WARNING }
+
+  - id: DATA-005
+    name: ownership-storage-access-separation
+    description: "Do not treat data ownership, physical storage, and service access as interchangeable."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  # Events
+
+  - id: EVT-001
+    name: active-event-publisher
+    description: "An active Event should have at least one publisher."
+    severity: { draft: WARNING, review: WARNING, approved: ERROR }
+
+  - id: EVT-002
+    name: event-relationship-endpoints
+    description: "R13 and R14 must use Service or System as source and Event as target."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: EVT-003
+    name: event-wait-reference
+    description: "A wait_for event reference must resolve to an existing Event."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: EVT-004
+    name: wait-versus-subscription
+    description: "A FlowStep waiting for an event is not automatically a persistent event subscription."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  # Use cases and flows
+
+  - id: UC-001
+    name: use-case-actor
+    description: "Every UseCase must have at least one Actor."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: UC-002
+    name: exactly-one-main-flow
+    description: "Every UseCase must have exactly one R16 relationship with role main."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: UC-003
+    name: flow-use-case-assignment
+    description: "Every Flow must be realized by exactly one UseCase."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: UC-004
+    name: actor-reference-consistency
+    description: "If Actor.reference is present, it must resolve to Application or System and match Actor.type."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: UC-005
+    name: external-requirement-references
+    description: "Requirement references are external identifiers and need not resolve inside the architecture model."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  - id: FLOW-001
+    name: flow-has-steps
+    description: "Every Flow must contain at least one FlowStep."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-002
+    name: invoke-step-capability
+    description: "An invoke FlowStep must have exactly one R18 relationship."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-003
+    name: capability-only-for-invoke-step
+    description: "R18 is allowed only for FlowSteps of type invoke."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: FLOW-004
+    name: event-step-trigger
+    description: "An event FlowStep should have an R19 relationship when the triggered Event is known."
+    severity: { draft: INFO, review: WARNING, approved: WARNING }
+
+  - id: FLOW-005
+    name: condition-expression-and-outcomes
+    description: "A condition step requires a condition expression and at least two outcomes."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-006
+    name: unique-outcome-names
+    description: "Outcome names must be unique within a FlowStep."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: FLOW-007
+    name: parallel-step-branches
+    description: "A parallel step requires at least two branches."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-008
+    name: wait-step-configuration
+    description: "A wait step requires wait_for; event waits require event_id and duration waits require a duration definition."
+    severity: { draft: WARNING, review: ERROR, approved: ERROR }
+
+  - id: FLOW-009
+    name: same-flow-transition
+    description: "Both endpoints of R22 must belong to the same Flow."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: FLOW-010
+    name: branch-and-outcome-targets
+    description: "All outcome transition_to and branch IDs must resolve to valid FlowSteps."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: FLOW-011
+    name: condition-semantic-evaluation
+    description: "Condition expressions are stored as architecture descriptions; semantic execution is out of scope for V1."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  # Deployment topology
+
+  - id: DEP-001
+    name: deployment-target-resolution
+    description: "Every DeploymentTarget.target must resolve to a topology node."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-002
+    name: deployment-replica-count
+    description: "If specified, replicas must be an integer greater than or equal to one."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-003
+    name: topology-parent-resolution
+    description: "Every topology parent must resolve to an existing topology node."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-004
+    name: topology-parent-acyclic
+    description: "The topology parent graph must be acyclic."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-005
+    name: topology-connection-endpoints
+    description: "Every topology connection endpoint must resolve to an existing topology node."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-006
+    name: no-topology-self-connection
+    description: "A topology connection cannot connect a node to itself."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: DEP-007
+    name: external-system-deployment
+    description: "Flag internal deployment metadata attached to an external System for review."
+    severity: { draft: INFO, review: INFO, approved: INFO }
+
+  # Architecture views
+
+  - id: VIEW-001
+    name: view-projection-references
+    description: "Every semantic element referenced by a view must resolve to the selected model version."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: VIEW-002
+    name: manual-diagram-drift
+    description: "Detect manual diagram changes that diverge from the semantic model."
+    severity: { draft: WARNING, review: WARNING, approved: WARNING }
+
+  - id: VIEW-003
+    name: no-silent-semantic-change
+    description: "A view edit must not silently modify semantic architecture facts."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+  - id: VIEW-004
+    name: unresolved-view-elements
+    description: "Flag unsupported or unresolved view elements."
+    severity: { draft: WARNING, review: WARNING, approved: WARNING }
+
+  - id: VIEW-005
+    name: comparison-diff-is-transient
+    description: "Version comparison status belongs to a comparison result, not permanent entity fields."
+    severity: { draft: ERROR, review: ERROR, approved: ERROR }
+
+validation_output:
+  type: "ValidationFinding"
+  fields:
+    - id
+    - rule_id
+    - severity
+    - message
+    - affected_refs
+    - lifecycle
+    - exception_id
+    - evidence_ids
+
+testing:
+  requirement: "Every enabled rule must have a valid fixture and an invalid fixture."
+  assertions:
+    - "Valid fixture produces no finding for the tested rule."
+    - "Invalid fixture produces the expected rule_id and severity."
+    - "INFO findings do not fail validation."
+    - "Approved exceptions suppress only the authorized finding within their scope."
+  test_fixture_location: "tests/validation/"
