@@ -1,0 +1,321 @@
+# URD-03 — DiscoveryAssertion[] (baseline/EVIDENCE-SPECIFICATION.md §3)
+# assessment: fact | inference | assumption | unknown
+# Mọi assertion đều ở status "proposed": chưa có SA review (ADR-005).
+# confidence chỉ để xếp ưu tiên review, không phải bằng chứng.
+
+discovery_assertions:
+  - id: AS-001
+    project_id: PRJ-KBM
+    predicate: "4 repo là 4 Spring Boot service, đăng ký Eureka, gọi nhau qua OpenFeign"
+    proposed_value: { services: [SVC-FILE, SVC-IAM, SVC-INT, SVC-KN] }
+    evidence_ids: [EV-060, EV-017, EV-005, EV-051]
+    assessment: fact
+    confidence: 0.95
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-002
+    project_id: PRJ-KBM
+    subject: { type: Service, id: SVC-FILE }
+    predicate: "Upload tài liệu xử lý bất đồng bộ: lưu metadata → MinIO → check checksum → OCR + chấm điểm → lưu kết quả"
+    proposed_value: { flow: FL-01 }
+    evidence_ids: [EV-001, EV-006, EV-008, EV-009, EV-010, EV-011]
+    assessment: fact
+    confidence: 0.9
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-003
+    project_id: PRJ-KBM
+    subject: { type: FlowStep, id: FS-01-11 }
+    predicate: "Tài liệu 'Đạt' khi 4 điểm structure/semantic/retrieval/safety đều > 1.99; Đạt hay Không đạt đều để status DRAFT"
+    proposed_value: { threshold: 1.99, scores: [structure, semantic, retrieval, safety] }
+    evidence_ids: [EV-007, EV-010]
+    assessment: fact
+    confidence: 0.95
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-004
+    project_id: PRJ-KBM
+    subject: { type: Event, id: EVT-UPLOAD-STATUS }
+    predicate: "Trạng thái upload được push qua STOMP/WebSocket tới /topic/upload-status/{userId}; publish Redis đang tắt"
+    proposed_value: { channel: "/topic/upload-status/{userId}", values_from: UploadStatus }
+    evidence_ids: [EV-012, EV-013, EV-014]
+    assessment: fact
+    confidence: 0.95
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-005
+    project_id: PRJ-KBM
+    predicate: "Topic /topic/documents/review-quality: ai publish, ai subscribe"
+    proposed_value: null
+    evidence_ids: [EV-015]
+    assessment: unknown
+    status: needs_clarification
+    rationale: "Chỉ thấy hằng số và overload sendStatus(userId, topic, msg); chưa lần ra caller. Chưa đưa vào model."
+    created_at: "2026-10-27"
+
+  - id: AS-006
+    project_id: PRJ-KBM
+    subject: { type: Service, id: SVC-FILE }
+    predicate: "SVC-FILE gọi đồng bộ SVC-INT (analyst, ingestion, chunks)"
+    proposed_value: { relationship: REL-061, interaction_pattern: sync }
+    evidence_ids: [EV-005]
+    assessment: fact
+    confidence: 0.95
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-007
+    project_id: PRJ-KBM
+    subject: { type: Service, id: SVC-KN }
+    predicate: "SVC-KN gọi SVC-FILE qua /api/v1/internal/documents/* và /api/v1/internal/agents/by-knowledge"
+    proposed_value: { relationship: REL-062 }
+    evidence_ids: [EV-051, EV-052]
+    assessment: fact
+    confidence: 0.9
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-008
+    project_id: PRJ-KBM
+    subject: { type: Service, id: SVC-FILE }
+    predicate: "Capability phía SVC-FILE phục vụ /api/v1/internal/*"
+    proposed_value: null
+    evidence_ids: [EV-001, EV-018, EV-023]
+    assessment: unknown
+    status: needs_clarification
+    rationale: "Không tìm thấy @RequestMapping /api/v1/internal trong kbm-file-service tại e709b8a. Có thể nằm ở branch khác hoặc chưa làm. Không bịa capability; FS-02-03 để invoke không có R18."
+    created_at: "2026-10-27"
+
+  - id: AS-009
+    project_id: PRJ-KBM
+    subject: { type: ServiceCapability, id: CAP-INT-INGEST }
+    predicate: "Path ingestion lệch: SVC-KN gọi POST /api/v1/ingestion/upload, SVC-INT expose POST /api/v1/retrieval/ingestion/upload"
+    proposed_value: { conflict: true }
+    evidence_ids: [EV-053, EV-040, EV-005]
+    assessment: fact
+    confidence: 0.85
+    status: needs_clarification
+    rationale: "Mâu thuẫn giữa client và server. SVC-FILE dùng đúng path. Model vẫn nối FS-02-05 → CAP-INT-INGEST theo ý đồ, nhưng cần xác nhận."
+    created_at: "2026-10-27"
+
+  - id: AS-010
+    project_id: PRJ-KBM
+    subject: { type: Service, id: SVC-INT }
+    predicate: "SVC-INT là lớp adapter tới 3 engine: Retrieval, Ingestion, Analyst"
+    proposed_value: { relationships: [REL-064, REL-065, REL-066] }
+    evidence_ids: [EV-044, EV-045, EV-046]
+    assessment: fact
+    confidence: 0.95
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-011
+    project_id: PRJ-KBM
+    predicate: "3 engine là System nội bộ ngân hàng, ngoài phạm vi 4 repo"
+    proposed_value: { systems: [SYS-RETRIEVAL-ENGINE, SYS-INGESTION-ENGINE, SYS-ANALYST-ENGINE], type: internal }
+    evidence_ids: [EV-044, EV-045, EV-046]
+    assessment: assumption
+    confidence: 0.6
+    status: proposed
+    rationale: "Code chỉ có base URL theo key config; không biết đơn vị sở hữu hay vị trí triển khai."
+    created_at: "2026-10-27"
+
+  - id: AS-012
+    project_id: PRJ-KBM
+    subject: { type: Event, id: EVT-INGESTION-RESULT }
+    predicate: "Ingestion engine trả kết quả bằng callback POST /api/v1/files/ingestion/response"
+    proposed_value: { delivery_type: callback }
+    evidence_ids: [EV-003, EV-020]
+    assessment: inference
+    confidence: 0.7
+    status: proposed
+    rationale: "Endpoint và DTO có tên callbackIngestion, nhưng code không cho biết bên gọi."
+    created_at: "2026-10-27"
+
+  - id: AS-013
+    project_id: PRJ-KBM
+    subject: { type: ServiceCapability, id: CAP-IAM-VERIFY }
+    predicate: "/internal/verify xác thực bằng X-API-KEY (cache Redis theo hash, fallback DB) hoặc JWT"
+    proposed_value: { flow: FL-03 }
+    evidence_ids: [EV-033, EV-034]
+    assessment: fact
+    confidence: 0.9
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-014
+    project_id: PRJ-KBM
+    subject: { type: System, id: SYS-GATEWAY }
+    predicate: "Có API Gateway gọi /internal/verify và chèn X-User-ID cho service phía sau"
+    proposed_value: { system: SYS-GATEWAY }
+    evidence_ids: [EV-035, EV-026]
+    assessment: inference
+    confidence: 0.75
+    status: proposed
+    rationale: "Comment trong SecurityConfig nói Gateway lo auth; service đọc X-User-ID. Repo Gateway không có trong input."
+    created_at: "2026-10-27"
+
+  - id: AS-015
+    project_id: PRJ-KBM
+    subject: { type: Service, id: SVC-IAM }
+    predicate: "IAM-SERVICE để anyRequest().permitAll(): mọi endpoint (kể cả users, api-keys) không tự bảo vệ"
+    proposed_value: { risk: "Bỏ qua Gateway là gọi thẳng được" }
+    evidence_ids: [EV-035]
+    assessment: fact
+    confidence: 0.95
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-016
+    project_id: PRJ-KBM
+    subject: { type: Application, id: APP-KBM-WEB }
+    predicate: "Có web frontend gọi REST và subscribe STOMP"
+    proposed_value: { application: APP-KBM-WEB }
+    evidence_ids: [EV-012, EV-013]
+    assessment: inference
+    confidence: 0.7
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-017
+    project_id: PRJ-KBM
+    subject: { type: DataEntity, id: DE-KNOWLEDGE-BASE }
+    predicate: "Owner logic của knowledge domain là SVC-KN; bản trong SVC-FILE đang chờ xóa"
+    proposed_value: { owner: SVC-KN }
+    evidence_ids: [EV-025, EV-024, EV-055]
+    assessment: inference
+    confidence: 0.8
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-018
+    project_id: PRJ-KBM
+    subject: { type: DataStore, id: DS-KBM-POSTGRES }
+    predicate: "4 service dùng chung 1 PostgreSQL hay mỗi service 1 DB"
+    proposed_value: null
+    evidence_ids: [EV-017, EV-024, EV-047, EV-055, EV-037]
+    assessment: unknown
+    status: needs_clarification
+    rationale: "Mỗi service có key datasource riêng (giá trị không đọc). Tên bảng trùng giữa 3 service gợi ý dùng chung. Demo gộp thành 1 DataStore logic, chờ xác nhận."
+    created_at: "2026-10-27"
+
+  - id: AS-019
+    project_id: PRJ-KBM
+    predicate: "Bảng trùng tên giữa service: KNOWLEDGE_MANAGEMENT (FILE, KN, INT), KNOWLEDGE_MANAGEMENT_DETAIL (FILE, KN, INT), DOCUMENTS (FILE, INT), KNOWLEDGE_VERSION, roles, user_role_knowledge_detail (FILE, KN), users (FILE, IAM)"
+    proposed_value: { finding: DATA-005 }
+    evidence_ids: [EV-024, EV-047, EV-055, EV-036]
+    assessment: fact
+    confidence: 0.95
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-020
+    project_id: PRJ-KBM
+    subject: { type: DataStore, id: DS-MINIO }
+    predicate: "MinIO lưu file gốc và bản text OCR (.txt)"
+    proposed_value: { data_entity: DE-FILE-OBJECT }
+    evidence_ids: [EV-008, EV-016, EV-017]
+    assessment: fact
+    confidence: 0.9
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-021
+    project_id: PRJ-KBM
+    predicate: "FILE, IAM, INT chạy container trên VM qua docker compose (script deploy); KN chỉ có Jenkinsfile"
+    proposed_value: { topology_node: TN-VM-KBM }
+    evidence_ids: [EV-027, EV-038]
+    assessment: inference
+    confidence: 0.6
+    status: proposed
+    rationale: "Script deploy có thể chỉ cho môi trường dev. Không biết KN chạy ở đâu."
+    created_at: "2026-10-27"
+
+  - id: AS-022
+    project_id: PRJ-KBM
+    predicate: "Môi trường của script deploy là prod"
+    proposed_value: { environment: prod }
+    evidence_ids: [EV-027]
+    assessment: assumption
+    confidence: 0.3
+    status: needs_clarification
+    rationale: "Baseline chỉ cho Environment = prod | dr, nên buộc phải chọn. Rất có thể sai."
+    created_at: "2026-10-27"
+
+  - id: AS-023
+    project_id: PRJ-KBM
+    subject: { type: ServiceCapability, id: CAP-DOC-SHARE-EMAIL }
+    predicate: "Share qua email có gửi mail thật không"
+    proposed_value: null
+    evidence_ids: [EV-019]
+    assessment: unknown
+    status: needs_clarification
+    rationale: "Chỉ thấy validate + lưu bản ghi share, không thấy SMTP/mail client."
+    created_at: "2026-10-27"
+
+  - id: AS-024
+    project_id: PRJ-KBM
+    predicate: "EmbeddingServiceClient, PreProcessingServiceClient còn dùng không"
+    proposed_value: null
+    evidence_ids: [EV-028]
+    assessment: unknown
+    status: needs_clarification
+    rationale: "URL là placeholder, chưa thấy caller. Không đưa vào model."
+    created_at: "2026-10-27"
+
+  - id: AS-025
+    project_id: PRJ-KBM
+    subject: { type: Flow, id: FL-02 }
+    predicate: "addFileKnowledge: validate → lưu KB → checksum/tag/version qua FILE → lưu KB detail → gọi ingestion"
+    proposed_value: { flow: FL-02 }
+    evidence_ids: [EV-054]
+    assessment: fact
+    confidence: 0.9
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-026
+    project_id: PRJ-KBM
+    predicate: "Ingestion được kích hoạt từ 2 nơi: SVC-FILE (ingestionCheck, KnowledgeService cũ) và SVC-KN"
+    proposed_value: { entry_points: [SVC-FILE, SVC-KN] }
+    evidence_ids: [EV-021, EV-054]
+    assessment: fact
+    confidence: 0.85
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-027
+    project_id: PRJ-KBM
+    subject: { type: DataEntity, id: DE-CHUNK }
+    predicate: "Chunk được lưu ở đâu và ai sở hữu"
+    proposed_value: null
+    evidence_ids: [EV-042, EV-044]
+    assessment: unknown
+    status: needs_clarification
+    rationale: "Chunk nằm phía Retrieval engine (đọc qua API). R10 chỉ cho Service làm owner, không cho System."
+    created_at: "2026-10-27"
+
+  - id: AS-028
+    project_id: PRJ-KBM
+    predicate: "k8sagent trong Jenkinsfile là CI build agent, không phải runtime k8s"
+    proposed_value: { runtime_kubernetes: false }
+    evidence_ids: [EV-038]
+    assessment: fact
+    confidence: 0.85
+    status: proposed
+    created_at: "2026-10-27"
+
+  - id: AS-029
+    project_id: PRJ-KBM
+    subject: { type: Service, id: SVC-INT }
+    predicate: "SVC-INT có 2 client cùng gọi /v1/ingestion/upload (RetrievalEngineClient và IngestionEngineClient)"
+    proposed_value: { duplicate_client: true }
+    evidence_ids: [EV-044, EV-045]
+    assessment: fact
+    confidence: 0.9
+    status: proposed
+    created_at: "2026-10-27"

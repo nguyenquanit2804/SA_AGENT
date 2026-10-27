@@ -1,0 +1,616 @@
+# URD-04 — ArchitectureModel v0.2 (baseline/architecture.schema.md)
+# lifecycle draft: chưa SA review. Mọi phần tử truy được về evidence (# ev:) hoặc assertion (# as:).
+# Quy ước: condition dùng outcomes[].transition_to; R22 chỉ cho chuyển bước tuần tự (xem README).
+
+model_version: "0.2"
+metadata:
+  id: MDL-KBM
+  name: "KBM — Knowledge Base Management"
+  description: "Model discovery từ 4 repo KBM, dựng tay theo Hướng 1."
+  owner: "<SA - chưa xác định>"
+  lifecycle: draft
+  created_at: "2026-10-27"
+
+entities:
+
+  systems:
+    - { id: SYS-KBM, name: "KBM Platform", type: internal, category: business, status: active,
+        description: "Ranh giới hệ thống chứa 4 service, web frontend và data store." }      # ev: EV-060
+    - { id: SYS-GATEWAY, name: "API Gateway", type: internal, category: security, status: active,
+        description: "Gọi /internal/verify, chèn X-User-ID. Không có source." }               # as: AS-014
+    - { id: SYS-RETRIEVAL-ENGINE, name: "Retrieval Engine", type: internal, category: data-platform, status: active }   # as: AS-011
+    - { id: SYS-INGESTION-ENGINE, name: "Ingestion Engine", type: internal, category: data-platform, status: active }   # as: AS-011
+    - { id: SYS-ANALYST-ENGINE, name: "Analyst/OCR Engine", type: internal, category: data-platform, status: active }   # as: AS-011
+
+  applications:
+    - { id: APP-KBM-WEB, name: "KBM Web", type: web, status: active,
+        description: "Frontend gọi REST và subscribe STOMP /ws. Không có source." }           # as: AS-016
+
+  application_components:
+    - { id: CMP-KBM-WEB-SHELL, name: "KBM Web Shell", type: frontend-shell,
+        description: "Placeholder: chưa biết cấu trúc component của frontend." }              # as: AS-016
+
+  services:
+    - id: SVC-FILE
+      name: FILE-SERVICE
+      domain: document
+      status: active
+      description: "Upload, kiểm tra chất lượng/OCR, quản lý tài liệu, share, report, liên kết agent."   # ev: EV-001, EV-018
+      deployment: { targets: [ { environment: prod, target: TN-DOCKER-KBM } ] }               # as: AS-021, AS-022
+    - id: SVC-IAM
+      name: IAM-SERVICE
+      domain: identity
+      status: active
+      description: "Login, user, permission, API key, verify cho Gateway."                    # ev: EV-030..EV-035
+      deployment: { targets: [ { environment: prod, target: TN-DOCKER-KBM } ] }               # as: AS-021, AS-022
+    - id: SVC-INT
+      name: RETRIEVAL-SERVICE
+      domain: integration
+      status: active
+      description: "Repo kbm-integration-service. Adapter tới 3 engine."                      # ev: EV-040..EV-046; as: AS-010
+      deployment: { targets: [ { environment: prod, target: TN-DOCKER-KBM } ] }               # as: AS-021, AS-022
+    - id: SVC-KN
+      name: KNOWLEDGE-SERVICE
+      domain: knowledge
+      status: active
+      description: "Knowledge base, version, phân quyền, add file. Chưa biết nơi deploy."     # ev: EV-050; as: AS-021
+
+  service_capabilities:
+    # SVC-FILE
+    - { id: CAP-FILE-UPLOAD, name: "Upload tài liệu (async)" }                 # ev: EV-001, EV-006
+    - { id: CAP-FILE-REVIEW, name: "Review chất lượng tài liệu" }              # ev: EV-002
+    - { id: CAP-FILE-MANAGE, name: "Xem/sửa/preview/đổi trạng thái tài liệu" } # ev: EV-002
+    - { id: CAP-FILE-INGEST-CALLBACK, name: "Nhận kết quả ingestion" }         # ev: EV-003; as: AS-012
+    - { id: CAP-FILE-INGEST-CHECK, name: "Kích hoạt ingestion từ file-service" } # ev: EV-004, EV-021
+    - { id: CAP-DOC-ACCESS, name: "Truy cập, tải và phân quyền tài liệu" }    # ev: EV-018
+    - { id: CAP-DOC-SHARE-EMAIL, name: "Share tài liệu qua email" }            # ev: EV-019; as: AS-023
+    - { id: CAP-FILE-REPORT, name: "Báo cáo và export Excel" }                 # ev: EV-022
+    - { id: CAP-AGENT-KB-LINK, name: "Liên kết agent với knowledge base" }     # ev: EV-023
+    # SVC-IAM
+    - { id: CAP-IAM-LOGIN, name: "Đăng nhập" }                                 # ev: EV-030
+    - { id: CAP-IAM-USER, name: "Quản lý user và API key" }                    # ev: EV-031
+    - { id: CAP-IAM-PERMISSION, name: "Quản lý permission" }                   # ev: EV-032
+    - { id: CAP-IAM-VERIFY, name: "Verify JWT / API key cho Gateway" }         # ev: EV-033, EV-034; as: AS-013
+    # SVC-INT
+    - { id: CAP-INT-SEARCH, name: "Tìm kiếm retrieval" }                       # ev: EV-040
+    - { id: CAP-INT-CATEGORY, name: "Danh mục category" }                      # ev: EV-040, EV-043
+    - { id: CAP-INT-INGEST, name: "Đẩy tài liệu vào ingestion" }               # ev: EV-040; as: AS-009
+    - { id: CAP-INT-ANALYST, name: "OCR và chấm chất lượng" }                  # ev: EV-041
+    - { id: CAP-INT-CHUNK, name: "Đọc chunk theo document/KB" }                # ev: EV-042
+    # SVC-KN
+    - { id: CAP-KN-MANAGE, name: "Quản lý và tìm kiếm knowledge base" }        # ev: EV-050
+    - { id: CAP-KN-ADD-FILE, name: "Thêm/xóa/cập nhật file trong KB" }        # ev: EV-050, EV-054
+    - { id: CAP-KN-VERSION, name: "Version và rollback KB" }                   # ev: EV-050, EV-056
+    - { id: CAP-KN-AUTHORITY, name: "Phân quyền KB" }                          # ev: EV-050
+    - { id: CAP-KN-SHARE, name: "Share KB" }                                   # ev: EV-050
+
+  interfaces:
+    - { id: IF-FILE-UPLOAD, name: "POST /api/v1/files/upload", type: rest, protocol: HTTP, contract: "multipart files; 202 Accepted" }
+    - { id: IF-FILE-REVIEW, name: "/api/v1/files/review*", type: rest, protocol: HTTP, contract: "/review, /review/update" }
+    - { id: IF-FILE-MANAGE, name: "/api/v1/files/*", type: rest, protocol: HTTP, contract: "/get-detail, /update, /get-preview, /bulk-details, /status/change" }
+    - { id: IF-FILE-INGEST-CALLBACK, name: "POST /api/v1/files/ingestion/response", type: rest, protocol: HTTP, contract: "CallbackIngestionRequest" }
+    - { id: IF-FILE-INGEST-CHECK, name: "POST /api/v1/files/ingestion/check", type: rest, protocol: HTTP }
+    - { id: IF-DOC-ACCESS, name: "/api/v1/documents/*", type: rest, protocol: HTTP, contract: "{id}, {id}/download, {documentId}/permissions, assign-authority" }
+    - { id: IF-DOC-SHARE-EMAIL, name: "POST /api/v1/documents/{documentId}/share/email", type: rest, protocol: HTTP }
+    - { id: IF-FILE-REPORT, name: "/api/v1/report/*", type: rest, protocol: HTTP, contract: "/detail, /export/excel" }
+    - { id: IF-AGENT-KB-LINK, name: "/api/v1/agents/{agent_id}/knowledge-bases/*", type: rest, protocol: HTTP }
+    - { id: IF-IAM-LOGIN, name: "POST auth/login", type: rest, protocol: HTTP }
+    - { id: IF-IAM-USER, name: "users/*", type: rest, protocol: HTTP }
+    - { id: IF-IAM-PERMISSION, name: "permissions", type: rest, protocol: HTTP }
+    - { id: IF-IAM-VERIFY, name: "/internal/verify", type: rest, protocol: HTTP, contract: "header X-API-KEY (optional) hoặc Bearer JWT" }
+    - { id: IF-INT-SEARCH, name: "/api/v1/retrieval/search", type: rest, protocol: HTTP }
+    - { id: IF-INT-CATEGORY, name: "/api/v1/categories", type: rest, protocol: HTTP }
+    - { id: IF-INT-INGEST, name: "POST /api/v1/retrieval/ingestion/upload", type: rest, protocol: HTTP }
+    - { id: IF-INT-ANALYST, name: "/api/v1/analyst/*", type: rest, protocol: HTTP, contract: "/quality-review, /ocr-and-quality" }
+    - { id: IF-INT-CHUNK, name: "chunk API", type: rest, protocol: HTTP, contract: "/api/v1/documents/{document_id}/chunks, /api/v1/knowledge-bases/{kb_id}/chunk_info" }
+    - { id: IF-KN-MANAGE, name: "/api/v1/knowledge (CRUD, search, detail)", type: rest, protocol: HTTP }
+    - { id: IF-KN-ADD-FILE, name: "/api/v1/knowledge/add, file/delete, files/update", type: rest, protocol: HTTP }
+    - { id: IF-KN-VERSION, name: "/api/v1/knowledge/{id}/versions*", type: rest, protocol: HTTP }
+    - { id: IF-KN-AUTHORITY, name: "/api/v1/knowledge/*-authority", type: rest, protocol: HTTP }
+    - { id: IF-KN-SHARE, name: "/api/v1/knowledge/{id}/share", type: rest, protocol: HTTP }
+
+  events:
+    - { id: EVT-UPLOAD-STATUS, name: "Upload status", type: integration, delivery_type: messaging,
+        channel: "STOMP /topic/upload-status/{userId}",
+        description: "Giá trị theo enum UploadStatus. Subscriber là web frontend (không mô hình R14 được)." }   # ev: EV-012..EV-014; as: AS-004
+    - { id: EVT-INGESTION-RESULT, name: "Ingestion result", type: integration, delivery_type: callback,
+        channel: "POST /api/v1/files/ingestion/response" }                                                   # as: AS-012
+
+  data_entities:
+    # SVC-FILE
+    - id: DE-DOCUMENT
+      name: DOCUMENTS
+      attributes:
+        - { name: id, role: pk }
+        - { name: file_name, role: important }
+        - { name: file_type }
+        - { name: id_user_owner, role: fk }
+        - { name: status, role: important, description: "DRAFT sau khi chấm điểm" }
+        - { name: approval_status }
+        - { name: content_url }
+    - id: DE-DOCUMENT-VERSION
+      name: VERSION_DOCUMENT
+      attributes:
+        - { name: id, role: pk }
+        - { name: id_document, role: fk }
+        - { name: id_raw_change, role: important }
+        - { name: file_path, role: important }
+        - { name: version }
+    - id: DE-DOCUMENT-ANALYST
+      name: DOCUMENT_ANALYST
+      attributes:
+        - { name: id, role: pk }
+        - { name: id_raw_change, role: fk }
+        - { name: total_score, role: important }
+        - { name: structure_score }
+        - { name: semantic_score }
+        - { name: retrieval_score }
+        - { name: safety_score }
+    - id: DE-DOCUMENT-CHECKSUM
+      name: CHECKSUM_DOCUMENT
+      attributes:
+        - { name: id, role: pk }
+        - { name: id_document, role: fk }
+        - { name: code_checksum, role: important }
+    - id: DE-DOCUMENT-SHARE
+      name: document_share
+      attributes:
+        - { name: id, role: pk }
+        - { name: document_id, role: fk }
+        - { name: shared_by }
+        - { name: share_type }
+    - id: DE-SHARE-RECIPIENT
+      name: document_share_recipient
+      attributes:
+        - { name: id, role: pk }
+        - { name: share_id, role: fk }
+        - { name: recipient_email, role: important }
+        - { name: status }
+    - id: DE-AGENT-KB
+      name: AGENT_MANAGEMENT
+      attributes:
+        - { name: id, role: pk }
+        - { name: id_Knowledge, role: fk }
+        - { name: id_version, role: fk }
+        - { name: id_agent, role: important }
+    - id: DE-TAG
+      name: TAGGING
+      attributes:
+        - { name: id, role: pk }
+        - { name: tag_code, role: important }
+        - { name: tag_name }
+        - { name: tag_type }
+    - id: DE-FILE-OBJECT
+      name: "File object (MinIO)"
+      description: "File gốc và bản text OCR (.txt)."                         # as: AS-020
+      attributes:
+        - { name: object_path, role: pk }
+    # SVC-KN
+    - id: DE-KNOWLEDGE-BASE
+      name: KNOWLEDGE_MANAGEMENT
+      attributes:
+        - { name: id, role: pk }
+        - { name: id_owner_manage, role: fk }
+        - { name: kb_name, role: important }
+        - { name: status }
+        - { name: is_public }
+        - { name: ownership_unit }
+    - id: DE-KB-DOCUMENT
+      name: KNOWLEDGE_MANAGEMENT_DETAIL
+      attributes:
+        - { name: id, role: pk }
+        - { name: id_knowledge, role: fk }
+        - { name: id_document, role: fk }
+        - { name: version }
+        - { name: status }
+    - id: DE-KB-VERSION
+      name: KNOWLEDGE_VERSION
+      attributes:
+        - { name: id, role: pk }
+        - { name: id_knowledge, role: fk }
+        - { name: version, role: important }
+        - { name: is_current, role: important }
+    - id: DE-KB-VERSION-ACTION
+      name: knowledge_version_document_action
+      attributes:
+        - { name: id, role: pk }
+        - { name: version_id, role: fk }
+        - { name: document_id, role: fk }
+        - { name: action, role: important }
+        - { name: note }
+    - id: DE-KB-USER-ROLE
+      name: user_role_knowledge_detail
+      attributes:
+        - { name: id, role: pk }
+        - { name: id_user, role: fk }
+        - { name: id_role, role: fk }
+        - { name: id_knowledge, role: fk }
+    # SVC-IAM
+    - id: DE-USER
+      name: users
+      attributes:
+        - { name: id, role: pk }
+        - { name: username, role: important }
+        - { name: email }
+        - { name: active }
+    - id: DE-PERMISSION
+      name: permissions
+      attributes:
+        - { name: id, role: pk }
+        - { name: name, role: important }
+        - { name: path }
+        - { name: method }
+    - id: DE-USER-PERMISSION
+      name: user_permission
+      attributes:
+        - { name: id, role: pk }
+        - { name: user_id, role: fk }
+        - { name: permission_id, role: fk }
+    - id: DE-API-KEY
+      name: api_keys
+      attributes:
+        - { name: id, role: pk }
+        - { name: key, role: important, description: "Cache Redis theo hash" }
+        - { name: expired_at }
+        - { name: active }
+        - { name: service }
+    - id: DE-ACCESS-LOG
+      name: log_entity
+      attributes:
+        - { name: id, role: pk }
+        - { name: request_id }
+        - { name: user_id, role: fk }
+        - { name: url }
+        - { name: status }
+    # Chưa xác định owner
+    - id: DE-ROLE
+      name: roles
+      description: "Có ở FILE và KN, IAM không có. Owner chưa rõ."            # as: AS-019
+      attributes:
+        - { name: id, role: pk }
+    - id: DE-CHUNK
+      name: "Chunk"
+      description: "Nằm phía Retrieval engine, chỉ đọc qua API."              # as: AS-027
+      attributes:
+        - { name: document_id, role: fk }
+        - { name: kb_id, role: fk }
+
+  data_stores:
+    - { id: DS-KBM-POSTGRES, name: "KBM PostgreSQL", type: relational,
+        description: "Gộp logic; chưa biết dùng chung hay tách DB.",                         # as: AS-018
+        deployment: { targets: [ { environment: prod, target: TN-PG } ] } }
+    - { id: DS-MINIO, name: "MinIO", type: object-storage,
+        deployment: { targets: [ { environment: prod, target: TN-MINIO } ] } }               # ev: EV-016, EV-017
+    - { id: DS-IAM-REDIS, name: "IAM Redis", type: cache,
+        deployment: { targets: [ { environment: prod, target: TN-REDIS } ] } }               # ev: EV-034, EV-037
+
+  actors:
+    - { id: ACT-USER, name: "Người dùng nghiệp vụ", type: human }
+    - { id: ACT-GATEWAY, name: "API Gateway", type: system, reference: { type: System, id: SYS-GATEWAY } }
+    - { id: ACT-INGESTION-ENGINE, name: "Ingestion Engine", type: system, reference: { type: System, id: SYS-INGESTION-ENGINE } }
+
+  use_cases:
+    - { id: UC-01, name: "Upload và chấm chất lượng tài liệu" }
+    - { id: UC-02, name: "Thêm tài liệu vào knowledge base" }
+    - { id: UC-03, name: "Xác thực request tại Gateway" }
+    - { id: UC-04, name: "Nhận kết quả ingestion" }
+
+  flows:
+    - { id: FL-01, name: "Upload tài liệu async", trigger: api,
+        description: "Mọi exception trong processFileAsync → FAILED (EV-011), chưa mô hình thành flow exception." }   # as: AS-002
+    - { id: FL-02, name: "addFileKnowledge", trigger: api }                    # as: AS-025
+    - { id: FL-03, name: "Verify JWT / API key", trigger: api }                # as: AS-013
+    - { id: FL-04, name: "Callback ingestion", trigger: event }                # as: AS-012
+
+  flow_steps:
+    # FL-01  ev: EV-001, EV-006..EV-012
+    - { id: FS-01-01, name: "Lưu metadata DOCUMENTS, push STARTED/METADATA_SAVED", type: action, source: { type: Service, id: SVC-FILE } }
+    - { id: FS-01-02, name: "Trả 202, chạy processFileAsync", type: action, source: { type: Service, id: SVC-FILE } }
+    - { id: FS-01-03, name: "Upload file gốc lên MinIO", type: action, source: { type: Service, id: SVC-FILE } }
+    - { id: FS-01-04, name: "Tính checksum, kiểm trùng", type: action, source: { type: Service, id: SVC-FILE } }
+    - id: FS-01-05
+      name: "Trùng tài liệu?"
+      type: condition
+      source: { type: Service, id: SVC-FILE }
+      condition: "checksumService.isDuplicate(file)"
+      outcomes:
+        - { name: duplicated, transition_to: FS-01-06 }
+        - { name: unique, transition_to: FS-01-07 }
+    - { id: FS-01-06, name: "Push DUPLICATED", type: event, source: { type: Service, id: SVC-FILE } }
+    - { id: FS-01-07, name: "Gọi OCR + chấm điểm", type: invoke, source: { type: Service, id: SVC-FILE } }
+    - { id: FS-01-08, name: "Chuyển tiếp tới Analyst Engine /ocr-and-quality", type: action, source: { type: Service, id: SVC-INT } }
+    - id: FS-01-09
+      name: "Có totalScore?"
+      type: condition
+      source: { type: Service, id: SVC-FILE }
+      condition: "ocrResult.getTotalScore() == null"
+      outcomes:
+        - { name: score_null, transition_to: FS-01-13 }
+        - { name: has_score, transition_to: FS-01-10 }
+    - { id: FS-01-10, name: "Lưu DOCUMENT_ANALYST", type: action, source: { type: Service, id: SVC-FILE } }
+    - id: FS-01-11
+      name: "4 điểm > 1.99?"
+      type: condition
+      source: { type: Service, id: SVC-FILE }
+      condition: "structure, semantic, retrieval, safety > SCORE_THRESHOLD (1.99)"       # as: AS-003
+      outcomes:
+        - { name: dat, transition_to: FS-01-12 }
+        - { name: khong_dat, transition_to: FS-01-12 }
+    - { id: FS-01-12, name: "Lưu DOCUMENTS (DRAFT) + VERSION_DOCUMENT, push ANALYST_SAVED/COMPLETED", type: action, source: { type: Service, id: SVC-FILE } }
+    - { id: FS-01-13, name: "Xóa file MinIO + DOCUMENTS, push FAILED", type: action, source: { type: Service, id: SVC-FILE } }
+    # FL-02  ev: EV-054
+    - { id: FS-02-01, name: "Validate request", type: action, source: { type: Service, id: SVC-KN } }
+    - { id: FS-02-02, name: "Lưu KNOWLEDGE_MANAGEMENT", type: action, source: { type: Service, id: SVC-KN } }
+    - { id: FS-02-03, name: "Checksum/tag/version qua FILE-SERVICE /api/v1/internal/*", type: invoke, source: { type: Service, id: SVC-KN },
+        description: "Không có R18: chưa thấy capability phía FILE." }        # as: AS-008
+    - { id: FS-02-04, name: "Lưu KNOWLEDGE_MANAGEMENT_DETAIL", type: action, source: { type: Service, id: SVC-KN } }
+    - { id: FS-02-05, name: "Gọi ingestion upload", type: invoke, source: { type: Service, id: SVC-KN } }   # as: AS-009
+    - { id: FS-02-06, name: "Chuyển tiếp tới engine /v1/ingestion/upload", type: action, source: { type: Service, id: SVC-INT },
+        description: "Không rõ dùng RetrievalEngineClient hay IngestionEngineClient." }     # as: AS-029
+    # FL-03  ev: EV-033, EV-034
+    - { id: FS-03-01, name: "Gateway gọi /internal/verify", type: invoke, source: { type: System, id: SYS-GATEWAY } }
+    - id: FS-03-02
+      name: "Có X-API-KEY?"
+      type: condition
+      source: { type: Service, id: SVC-IAM }
+      condition: "header X-API-KEY != null"
+      outcomes:
+        - { name: api_key, transition_to: FS-03-03 }
+        - { name: jwt, transition_to: FS-03-06 }
+    - { id: FS-03-03, name: "Tra Redis theo hash key", type: action, source: { type: Service, id: SVC-IAM } }
+    - id: FS-03-04
+      name: "Cache hit?"
+      type: condition
+      source: { type: Service, id: SVC-IAM }
+      condition: "redis.get(hashedKey) != null"
+      outcomes:
+        - { name: hit, transition_to: FS-03-07 }
+        - { name: miss, transition_to: FS-03-05 }
+    - { id: FS-03-05, name: "Fallback DB, set Redis", type: action, source: { type: Service, id: SVC-IAM } }
+    - { id: FS-03-06, name: "Validate JWT", type: action, source: { type: Service, id: SVC-IAM } }
+    - { id: FS-03-07, name: "Trả kết quả verify", type: action, source: { type: Service, id: SVC-IAM } }
+    # FL-04  ev: EV-003, EV-020
+    - { id: FS-04-01, name: "Cập nhật trạng thái document", type: action, source: { type: Service, id: SVC-FILE },
+        description: "Dòng cập nhật status knowledge đang bị comment." }
+
+relationships:
+  # R01–R03 contains
+  - { id: REL-001, type: contains, source: { type: System, id: SYS-KBM }, target: { type: Application, id: APP-KBM-WEB } }          # R01 as: AS-016
+  - { id: REL-002, type: contains, source: { type: System, id: SYS-KBM }, target: { type: Service, id: SVC-FILE } }                # R02
+  - { id: REL-003, type: contains, source: { type: System, id: SYS-KBM }, target: { type: Service, id: SVC-IAM } }                 # R02
+  - { id: REL-004, type: contains, source: { type: System, id: SYS-KBM }, target: { type: Service, id: SVC-INT } }                 # R02
+  - { id: REL-005, type: contains, source: { type: System, id: SYS-KBM }, target: { type: Service, id: SVC-KN } }                  # R02
+  - { id: REL-006, type: contains, source: { type: System, id: SYS-KBM }, target: { type: DataStore, id: DS-KBM-POSTGRES } }        # R03 assumption
+  - { id: REL-007, type: contains, source: { type: System, id: SYS-KBM }, target: { type: DataStore, id: DS-MINIO } }              # R03 assumption
+  - { id: REL-008, type: contains, source: { type: System, id: SYS-KBM }, target: { type: DataStore, id: DS-IAM-REDIS } }          # R03 assumption
+  # R04, R05
+  - { id: REL-009, type: contains, source: { type: Application, id: APP-KBM-WEB }, target: { type: ApplicationComponent, id: CMP-KBM-WEB-SHELL } }  # R04
+  - { id: REL-010, type: uses, source: { type: ApplicationComponent, id: CMP-KBM-WEB-SHELL }, target: { type: Service, id: SVC-FILE } }  # R05 ev: EV-012
+  - { id: REL-011, type: uses, source: { type: ApplicationComponent, id: CMP-KBM-WEB-SHELL }, target: { type: Service, id: SVC-KN } }    # R05 inference
+  - { id: REL-012, type: uses, source: { type: ApplicationComponent, id: CMP-KBM-WEB-SHELL }, target: { type: Service, id: SVC-IAM } }   # R05 inference
+  # R07 provides
+  - { id: REL-013, type: provides, source: { type: Service, id: SVC-FILE }, target: { type: ServiceCapability, id: CAP-FILE-UPLOAD } }
+  - { id: REL-014, type: provides, source: { type: Service, id: SVC-FILE }, target: { type: ServiceCapability, id: CAP-FILE-REVIEW } }
+  - { id: REL-015, type: provides, source: { type: Service, id: SVC-FILE }, target: { type: ServiceCapability, id: CAP-FILE-MANAGE } }
+  - { id: REL-016, type: provides, source: { type: Service, id: SVC-FILE }, target: { type: ServiceCapability, id: CAP-FILE-INGEST-CALLBACK } }
+  - { id: REL-017, type: provides, source: { type: Service, id: SVC-FILE }, target: { type: ServiceCapability, id: CAP-FILE-INGEST-CHECK } }
+  - { id: REL-018, type: provides, source: { type: Service, id: SVC-FILE }, target: { type: ServiceCapability, id: CAP-DOC-ACCESS } }
+  - { id: REL-019, type: provides, source: { type: Service, id: SVC-FILE }, target: { type: ServiceCapability, id: CAP-DOC-SHARE-EMAIL } }
+  - { id: REL-020, type: provides, source: { type: Service, id: SVC-FILE }, target: { type: ServiceCapability, id: CAP-FILE-REPORT } }
+  - { id: REL-021, type: provides, source: { type: Service, id: SVC-FILE }, target: { type: ServiceCapability, id: CAP-AGENT-KB-LINK } }
+  - { id: REL-022, type: provides, source: { type: Service, id: SVC-IAM }, target: { type: ServiceCapability, id: CAP-IAM-LOGIN } }
+  - { id: REL-023, type: provides, source: { type: Service, id: SVC-IAM }, target: { type: ServiceCapability, id: CAP-IAM-USER } }
+  - { id: REL-024, type: provides, source: { type: Service, id: SVC-IAM }, target: { type: ServiceCapability, id: CAP-IAM-PERMISSION } }
+  - { id: REL-025, type: provides, source: { type: Service, id: SVC-IAM }, target: { type: ServiceCapability, id: CAP-IAM-VERIFY } }
+  - { id: REL-026, type: provides, source: { type: Service, id: SVC-INT }, target: { type: ServiceCapability, id: CAP-INT-SEARCH } }
+  - { id: REL-027, type: provides, source: { type: Service, id: SVC-INT }, target: { type: ServiceCapability, id: CAP-INT-CATEGORY } }
+  - { id: REL-028, type: provides, source: { type: Service, id: SVC-INT }, target: { type: ServiceCapability, id: CAP-INT-INGEST } }
+  - { id: REL-029, type: provides, source: { type: Service, id: SVC-INT }, target: { type: ServiceCapability, id: CAP-INT-ANALYST } }
+  - { id: REL-030, type: provides, source: { type: Service, id: SVC-INT }, target: { type: ServiceCapability, id: CAP-INT-CHUNK } }
+  - { id: REL-031, type: provides, source: { type: Service, id: SVC-KN }, target: { type: ServiceCapability, id: CAP-KN-MANAGE } }
+  - { id: REL-032, type: provides, source: { type: Service, id: SVC-KN }, target: { type: ServiceCapability, id: CAP-KN-ADD-FILE } }
+  - { id: REL-033, type: provides, source: { type: Service, id: SVC-KN }, target: { type: ServiceCapability, id: CAP-KN-VERSION } }
+  - { id: REL-034, type: provides, source: { type: Service, id: SVC-KN }, target: { type: ServiceCapability, id: CAP-KN-AUTHORITY } }
+  - { id: REL-035, type: provides, source: { type: Service, id: SVC-KN }, target: { type: ServiceCapability, id: CAP-KN-SHARE } }
+  # R08 exposed-by
+  - { id: REL-036, type: exposed-by, source: { type: ServiceCapability, id: CAP-FILE-UPLOAD }, target: { type: Interface, id: IF-FILE-UPLOAD } }
+  - { id: REL-037, type: exposed-by, source: { type: ServiceCapability, id: CAP-FILE-REVIEW }, target: { type: Interface, id: IF-FILE-REVIEW } }
+  - { id: REL-038, type: exposed-by, source: { type: ServiceCapability, id: CAP-FILE-MANAGE }, target: { type: Interface, id: IF-FILE-MANAGE } }
+  - { id: REL-039, type: exposed-by, source: { type: ServiceCapability, id: CAP-FILE-INGEST-CALLBACK }, target: { type: Interface, id: IF-FILE-INGEST-CALLBACK } }
+  - { id: REL-040, type: exposed-by, source: { type: ServiceCapability, id: CAP-FILE-INGEST-CHECK }, target: { type: Interface, id: IF-FILE-INGEST-CHECK } }
+  - { id: REL-041, type: exposed-by, source: { type: ServiceCapability, id: CAP-DOC-ACCESS }, target: { type: Interface, id: IF-DOC-ACCESS } }
+  - { id: REL-042, type: exposed-by, source: { type: ServiceCapability, id: CAP-DOC-SHARE-EMAIL }, target: { type: Interface, id: IF-DOC-SHARE-EMAIL } }
+  - { id: REL-043, type: exposed-by, source: { type: ServiceCapability, id: CAP-FILE-REPORT }, target: { type: Interface, id: IF-FILE-REPORT } }
+  - { id: REL-044, type: exposed-by, source: { type: ServiceCapability, id: CAP-AGENT-KB-LINK }, target: { type: Interface, id: IF-AGENT-KB-LINK } }
+  - { id: REL-045, type: exposed-by, source: { type: ServiceCapability, id: CAP-IAM-LOGIN }, target: { type: Interface, id: IF-IAM-LOGIN } }
+  - { id: REL-046, type: exposed-by, source: { type: ServiceCapability, id: CAP-IAM-USER }, target: { type: Interface, id: IF-IAM-USER } }
+  - { id: REL-047, type: exposed-by, source: { type: ServiceCapability, id: CAP-IAM-PERMISSION }, target: { type: Interface, id: IF-IAM-PERMISSION } }
+  - { id: REL-048, type: exposed-by, source: { type: ServiceCapability, id: CAP-IAM-VERIFY }, target: { type: Interface, id: IF-IAM-VERIFY } }
+  - { id: REL-049, type: exposed-by, source: { type: ServiceCapability, id: CAP-INT-SEARCH }, target: { type: Interface, id: IF-INT-SEARCH } }
+  - { id: REL-050, type: exposed-by, source: { type: ServiceCapability, id: CAP-INT-CATEGORY }, target: { type: Interface, id: IF-INT-CATEGORY } }
+  - { id: REL-051, type: exposed-by, source: { type: ServiceCapability, id: CAP-INT-INGEST }, target: { type: Interface, id: IF-INT-INGEST } }
+  - { id: REL-052, type: exposed-by, source: { type: ServiceCapability, id: CAP-INT-ANALYST }, target: { type: Interface, id: IF-INT-ANALYST } }
+  - { id: REL-053, type: exposed-by, source: { type: ServiceCapability, id: CAP-INT-CHUNK }, target: { type: Interface, id: IF-INT-CHUNK } }
+  - { id: REL-054, type: exposed-by, source: { type: ServiceCapability, id: CAP-KN-MANAGE }, target: { type: Interface, id: IF-KN-MANAGE } }
+  - { id: REL-055, type: exposed-by, source: { type: ServiceCapability, id: CAP-KN-ADD-FILE }, target: { type: Interface, id: IF-KN-ADD-FILE } }
+  - { id: REL-056, type: exposed-by, source: { type: ServiceCapability, id: CAP-KN-VERSION }, target: { type: Interface, id: IF-KN-VERSION } }
+  - { id: REL-057, type: exposed-by, source: { type: ServiceCapability, id: CAP-KN-AUTHORITY }, target: { type: Interface, id: IF-KN-AUTHORITY } }
+  - { id: REL-058, type: exposed-by, source: { type: ServiceCapability, id: CAP-KN-SHARE }, target: { type: Interface, id: IF-KN-SHARE } }
+  # R13 publishes
+  - { id: REL-059, type: publishes, source: { type: Service, id: SVC-FILE }, target: { type: Event, id: EVT-UPLOAD-STATUS } }              # ev: EV-012
+  - { id: REL-060, type: publishes, source: { type: System, id: SYS-INGESTION-ENGINE }, target: { type: Event, id: EVT-INGESTION-RESULT } } # as: AS-012
+  # R09 calls
+  - { id: REL-061, type: calls, source: { type: Service, id: SVC-FILE }, target: { type: Service, id: SVC-INT }, attributes: { interaction_pattern: sync, protocol: "HTTP/OpenFeign" } }   # ev: EV-005
+  - { id: REL-062, type: calls, source: { type: Service, id: SVC-KN }, target: { type: Service, id: SVC-FILE }, attributes: { interaction_pattern: sync, protocol: "HTTP/OpenFeign (Eureka)" } }   # ev: EV-051, EV-052
+  - { id: REL-063, type: calls, source: { type: Service, id: SVC-KN }, target: { type: Service, id: SVC-INT }, attributes: { interaction_pattern: sync, protocol: "HTTP/OpenFeign (Eureka)" } }    # ev: EV-053; as: AS-009
+  - { id: REL-064, type: calls, source: { type: Service, id: SVC-INT }, target: { type: System, id: SYS-RETRIEVAL-ENGINE }, attributes: { interaction_pattern: sync, protocol: "HTTP/OpenFeign" } }  # ev: EV-044
+  - { id: REL-065, type: calls, source: { type: Service, id: SVC-INT }, target: { type: System, id: SYS-INGESTION-ENGINE }, attributes: { interaction_pattern: sync, protocol: "HTTP/OpenFeign" } }  # ev: EV-045
+  - { id: REL-066, type: calls, source: { type: Service, id: SVC-INT }, target: { type: System, id: SYS-ANALYST-ENGINE }, attributes: { interaction_pattern: sync, protocol: "HTTP/OpenFeign" } }    # ev: EV-046
+  # R14 subscribes
+  - { id: REL-067, type: subscribes, source: { type: Service, id: SVC-FILE }, target: { type: Event, id: EVT-INGESTION-RESULT } }         # ev: EV-003
+  # R10 owns
+  - { id: REL-068, type: owns, source: { type: Service, id: SVC-FILE }, target: { type: DataEntity, id: DE-DOCUMENT } }
+  - { id: REL-069, type: owns, source: { type: Service, id: SVC-FILE }, target: { type: DataEntity, id: DE-DOCUMENT-VERSION } }
+  - { id: REL-070, type: owns, source: { type: Service, id: SVC-FILE }, target: { type: DataEntity, id: DE-DOCUMENT-ANALYST } }
+  - { id: REL-071, type: owns, source: { type: Service, id: SVC-FILE }, target: { type: DataEntity, id: DE-DOCUMENT-CHECKSUM } }
+  - { id: REL-072, type: owns, source: { type: Service, id: SVC-FILE }, target: { type: DataEntity, id: DE-DOCUMENT-SHARE } }
+  - { id: REL-073, type: owns, source: { type: Service, id: SVC-FILE }, target: { type: DataEntity, id: DE-SHARE-RECIPIENT } }
+  - { id: REL-074, type: owns, source: { type: Service, id: SVC-FILE }, target: { type: DataEntity, id: DE-AGENT-KB } }
+  - { id: REL-075, type: owns, source: { type: Service, id: SVC-FILE }, target: { type: DataEntity, id: DE-TAG } }
+  - { id: REL-076, type: owns, source: { type: Service, id: SVC-FILE }, target: { type: DataEntity, id: DE-FILE-OBJECT } }
+  - { id: REL-077, type: owns, source: { type: Service, id: SVC-KN }, target: { type: DataEntity, id: DE-KNOWLEDGE-BASE } }               # as: AS-017
+  - { id: REL-078, type: owns, source: { type: Service, id: SVC-KN }, target: { type: DataEntity, id: DE-KB-DOCUMENT } }                  # as: AS-017
+  - { id: REL-079, type: owns, source: { type: Service, id: SVC-KN }, target: { type: DataEntity, id: DE-KB-VERSION } }                   # as: AS-017
+  - { id: REL-080, type: owns, source: { type: Service, id: SVC-KN }, target: { type: DataEntity, id: DE-KB-VERSION-ACTION } }            # as: AS-017
+  - { id: REL-081, type: owns, source: { type: Service, id: SVC-KN }, target: { type: DataEntity, id: DE-KB-USER-ROLE } }                 # as: AS-017
+  - { id: REL-082, type: owns, source: { type: Service, id: SVC-IAM }, target: { type: DataEntity, id: DE-USER } }
+  - { id: REL-083, type: owns, source: { type: Service, id: SVC-IAM }, target: { type: DataEntity, id: DE-PERMISSION } }
+  - { id: REL-084, type: owns, source: { type: Service, id: SVC-IAM }, target: { type: DataEntity, id: DE-USER-PERMISSION } }
+  - { id: REL-085, type: owns, source: { type: Service, id: SVC-IAM }, target: { type: DataEntity, id: DE-API-KEY } }
+  - { id: REL-086, type: owns, source: { type: Service, id: SVC-IAM }, target: { type: DataEntity, id: DE-ACCESS-LOG } }
+  # R11 accesses
+  - { id: REL-087, type: accesses, source: { type: Service, id: SVC-FILE }, target: { type: DataStore, id: DS-KBM-POSTGRES }, attributes: { access_mode: read-write } }
+  - { id: REL-088, type: accesses, source: { type: Service, id: SVC-FILE }, target: { type: DataStore, id: DS-MINIO }, attributes: { access_mode: read-write } }
+  - { id: REL-089, type: accesses, source: { type: Service, id: SVC-KN }, target: { type: DataStore, id: DS-KBM-POSTGRES }, attributes: { access_mode: read-write } }
+  - { id: REL-090, type: accesses, source: { type: Service, id: SVC-INT }, target: { type: DataStore, id: DS-KBM-POSTGRES }, attributes: { access_mode: unknown } }   # ev: EV-047
+  - { id: REL-091, type: accesses, source: { type: Service, id: SVC-IAM }, target: { type: DataStore, id: DS-KBM-POSTGRES }, attributes: { access_mode: read-write } }
+  - { id: REL-092, type: accesses, source: { type: Service, id: SVC-IAM }, target: { type: DataStore, id: DS-IAM-REDIS }, attributes: { access_mode: read-write } }   # ev: EV-034
+  # R12 stored-in
+  - { id: REL-093, type: stored-in, source: { type: DataEntity, id: DE-DOCUMENT }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-094, type: stored-in, source: { type: DataEntity, id: DE-DOCUMENT-VERSION }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-095, type: stored-in, source: { type: DataEntity, id: DE-DOCUMENT-ANALYST }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-096, type: stored-in, source: { type: DataEntity, id: DE-DOCUMENT-CHECKSUM }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-097, type: stored-in, source: { type: DataEntity, id: DE-DOCUMENT-SHARE }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-098, type: stored-in, source: { type: DataEntity, id: DE-SHARE-RECIPIENT }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-099, type: stored-in, source: { type: DataEntity, id: DE-AGENT-KB }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-100, type: stored-in, source: { type: DataEntity, id: DE-TAG }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-101, type: stored-in, source: { type: DataEntity, id: DE-KNOWLEDGE-BASE }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-102, type: stored-in, source: { type: DataEntity, id: DE-KB-DOCUMENT }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-103, type: stored-in, source: { type: DataEntity, id: DE-KB-VERSION }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-104, type: stored-in, source: { type: DataEntity, id: DE-KB-VERSION-ACTION }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-105, type: stored-in, source: { type: DataEntity, id: DE-KB-USER-ROLE }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-106, type: stored-in, source: { type: DataEntity, id: DE-USER }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-107, type: stored-in, source: { type: DataEntity, id: DE-PERMISSION }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-108, type: stored-in, source: { type: DataEntity, id: DE-USER-PERMISSION }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-109, type: stored-in, source: { type: DataEntity, id: DE-API-KEY }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-110, type: stored-in, source: { type: DataEntity, id: DE-ACCESS-LOG }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-111, type: stored-in, source: { type: DataEntity, id: DE-ROLE }, target: { type: DataStore, id: DS-KBM-POSTGRES } }
+  - { id: REL-112, type: stored-in, source: { type: DataEntity, id: DE-FILE-OBJECT }, target: { type: DataStore, id: DS-MINIO } }          # as: AS-020
+  - { id: REL-113, type: stored-in, source: { type: DataEntity, id: DE-API-KEY }, target: { type: DataStore, id: DS-IAM-REDIS } }         # ev: EV-034 (cache)
+  # R15 participates-in
+  - { id: REL-114, type: participates-in, source: { type: Actor, id: ACT-USER }, target: { type: UseCase, id: UC-01 } }
+  - { id: REL-115, type: participates-in, source: { type: Actor, id: ACT-USER }, target: { type: UseCase, id: UC-02 } }
+  - { id: REL-116, type: participates-in, source: { type: Actor, id: ACT-GATEWAY }, target: { type: UseCase, id: UC-03 } }
+  - { id: REL-117, type: participates-in, source: { type: Actor, id: ACT-INGESTION-ENGINE }, target: { type: UseCase, id: UC-04 } }
+  # R16 realized-by
+  - { id: REL-118, type: realized-by, source: { type: UseCase, id: UC-01 }, target: { type: Flow, id: FL-01 }, attributes: { role: main } }
+  - { id: REL-119, type: realized-by, source: { type: UseCase, id: UC-02 }, target: { type: Flow, id: FL-02 }, attributes: { role: main } }
+  - { id: REL-120, type: realized-by, source: { type: UseCase, id: UC-03 }, target: { type: Flow, id: FL-03 }, attributes: { role: main } }
+  - { id: REL-121, type: realized-by, source: { type: UseCase, id: UC-04 }, target: { type: Flow, id: FL-04 }, attributes: { role: main } }
+  # R17 contains (flow → step)
+  - { id: REL-122, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-01 } }
+  - { id: REL-123, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-02 } }
+  - { id: REL-124, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-03 } }
+  - { id: REL-125, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-04 } }
+  - { id: REL-126, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-05 } }
+  - { id: REL-127, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-06 } }
+  - { id: REL-128, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-07 } }
+  - { id: REL-129, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-08 } }
+  - { id: REL-130, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-09 } }
+  - { id: REL-131, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-10 } }
+  - { id: REL-132, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-11 } }
+  - { id: REL-133, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-12 } }
+  - { id: REL-134, type: contains, source: { type: Flow, id: FL-01 }, target: { type: FlowStep, id: FS-01-13 } }
+  - { id: REL-135, type: contains, source: { type: Flow, id: FL-02 }, target: { type: FlowStep, id: FS-02-01 } }
+  - { id: REL-136, type: contains, source: { type: Flow, id: FL-02 }, target: { type: FlowStep, id: FS-02-02 } }
+  - { id: REL-137, type: contains, source: { type: Flow, id: FL-02 }, target: { type: FlowStep, id: FS-02-03 } }
+  - { id: REL-138, type: contains, source: { type: Flow, id: FL-02 }, target: { type: FlowStep, id: FS-02-04 } }
+  - { id: REL-139, type: contains, source: { type: Flow, id: FL-02 }, target: { type: FlowStep, id: FS-02-05 } }
+  - { id: REL-140, type: contains, source: { type: Flow, id: FL-02 }, target: { type: FlowStep, id: FS-02-06 } }
+  - { id: REL-141, type: contains, source: { type: Flow, id: FL-03 }, target: { type: FlowStep, id: FS-03-01 } }
+  - { id: REL-142, type: contains, source: { type: Flow, id: FL-03 }, target: { type: FlowStep, id: FS-03-02 } }
+  - { id: REL-143, type: contains, source: { type: Flow, id: FL-03 }, target: { type: FlowStep, id: FS-03-03 } }
+  - { id: REL-144, type: contains, source: { type: Flow, id: FL-03 }, target: { type: FlowStep, id: FS-03-04 } }
+  - { id: REL-145, type: contains, source: { type: Flow, id: FL-03 }, target: { type: FlowStep, id: FS-03-05 } }
+  - { id: REL-146, type: contains, source: { type: Flow, id: FL-03 }, target: { type: FlowStep, id: FS-03-06 } }
+  - { id: REL-147, type: contains, source: { type: Flow, id: FL-03 }, target: { type: FlowStep, id: FS-03-07 } }
+  - { id: REL-148, type: contains, source: { type: Flow, id: FL-04 }, target: { type: FlowStep, id: FS-04-01 } }
+  # R18 invokes (FS-02-03 cố ý không có, xem AS-008)
+  - { id: REL-149, type: invokes, source: { type: FlowStep, id: FS-01-07 }, target: { type: ServiceCapability, id: CAP-INT-ANALYST } }
+  - { id: REL-150, type: invokes, source: { type: FlowStep, id: FS-02-05 }, target: { type: ServiceCapability, id: CAP-INT-INGEST } }   # as: AS-009
+  - { id: REL-151, type: invokes, source: { type: FlowStep, id: FS-03-01 }, target: { type: ServiceCapability, id: CAP-IAM-VERIFY } }
+  # R19 triggers
+  - { id: REL-152, type: triggers, source: { type: FlowStep, id: FS-01-01 }, target: { type: Event, id: EVT-UPLOAD-STATUS } }
+  - { id: REL-153, type: triggers, source: { type: FlowStep, id: FS-01-03 }, target: { type: Event, id: EVT-UPLOAD-STATUS } }
+  - { id: REL-154, type: triggers, source: { type: FlowStep, id: FS-01-06 }, target: { type: Event, id: EVT-UPLOAD-STATUS } }
+  - { id: REL-155, type: triggers, source: { type: FlowStep, id: FS-01-12 }, target: { type: Event, id: EVT-UPLOAD-STATUS } }
+  - { id: REL-156, type: triggers, source: { type: FlowStep, id: FS-01-13 }, target: { type: Event, id: EVT-UPLOAD-STATUS } }
+  # R20 reads
+  - { id: REL-157, type: reads, source: { type: FlowStep, id: FS-01-04 }, target: { type: DataEntity, id: DE-DOCUMENT-CHECKSUM } }
+  - { id: REL-158, type: reads, source: { type: FlowStep, id: FS-03-03 }, target: { type: DataEntity, id: DE-API-KEY } }
+  - { id: REL-159, type: reads, source: { type: FlowStep, id: FS-03-05 }, target: { type: DataEntity, id: DE-USER } }
+  # R21 writes
+  - { id: REL-160, type: writes, source: { type: FlowStep, id: FS-01-01 }, target: { type: DataEntity, id: DE-DOCUMENT } }
+  - { id: REL-161, type: writes, source: { type: FlowStep, id: FS-01-03 }, target: { type: DataEntity, id: DE-FILE-OBJECT } }
+  - { id: REL-162, type: writes, source: { type: FlowStep, id: FS-01-10 }, target: { type: DataEntity, id: DE-DOCUMENT-ANALYST } }
+  - { id: REL-163, type: writes, source: { type: FlowStep, id: FS-01-12 }, target: { type: DataEntity, id: DE-DOCUMENT } }
+  - { id: REL-164, type: writes, source: { type: FlowStep, id: FS-01-12 }, target: { type: DataEntity, id: DE-DOCUMENT-VERSION } }
+  - { id: REL-165, type: writes, source: { type: FlowStep, id: FS-01-13 }, target: { type: DataEntity, id: DE-DOCUMENT } }
+  - { id: REL-166, type: writes, source: { type: FlowStep, id: FS-01-13 }, target: { type: DataEntity, id: DE-FILE-OBJECT } }
+  - { id: REL-167, type: writes, source: { type: FlowStep, id: FS-02-02 }, target: { type: DataEntity, id: DE-KNOWLEDGE-BASE } }
+  - { id: REL-168, type: writes, source: { type: FlowStep, id: FS-02-04 }, target: { type: DataEntity, id: DE-KB-DOCUMENT } }
+  - { id: REL-169, type: writes, source: { type: FlowStep, id: FS-04-01 }, target: { type: DataEntity, id: DE-DOCUMENT } }
+  # R22 transitions-to (chỉ tuần tự)
+  - { id: REL-170, type: transitions-to, source: { type: FlowStep, id: FS-01-01 }, target: { type: FlowStep, id: FS-01-02 } }
+  - { id: REL-171, type: transitions-to, source: { type: FlowStep, id: FS-01-02 }, target: { type: FlowStep, id: FS-01-03 } }
+  - { id: REL-172, type: transitions-to, source: { type: FlowStep, id: FS-01-03 }, target: { type: FlowStep, id: FS-01-04 } }
+  - { id: REL-173, type: transitions-to, source: { type: FlowStep, id: FS-01-04 }, target: { type: FlowStep, id: FS-01-05 } }
+  - { id: REL-174, type: transitions-to, source: { type: FlowStep, id: FS-01-07 }, target: { type: FlowStep, id: FS-01-08 } }
+  - { id: REL-175, type: transitions-to, source: { type: FlowStep, id: FS-01-08 }, target: { type: FlowStep, id: FS-01-09 } }
+  - { id: REL-176, type: transitions-to, source: { type: FlowStep, id: FS-01-10 }, target: { type: FlowStep, id: FS-01-11 } }
+  - { id: REL-177, type: transitions-to, source: { type: FlowStep, id: FS-02-01 }, target: { type: FlowStep, id: FS-02-02 } }
+  - { id: REL-178, type: transitions-to, source: { type: FlowStep, id: FS-02-02 }, target: { type: FlowStep, id: FS-02-03 } }
+  - { id: REL-179, type: transitions-to, source: { type: FlowStep, id: FS-02-03 }, target: { type: FlowStep, id: FS-02-04 } }
+  - { id: REL-180, type: transitions-to, source: { type: FlowStep, id: FS-02-04 }, target: { type: FlowStep, id: FS-02-05 } }
+  - { id: REL-181, type: transitions-to, source: { type: FlowStep, id: FS-02-05 }, target: { type: FlowStep, id: FS-02-06 } }
+  - { id: REL-182, type: transitions-to, source: { type: FlowStep, id: FS-03-01 }, target: { type: FlowStep, id: FS-03-02 } }
+  - { id: REL-183, type: transitions-to, source: { type: FlowStep, id: FS-03-03 }, target: { type: FlowStep, id: FS-03-04 } }
+  - { id: REL-184, type: transitions-to, source: { type: FlowStep, id: FS-03-05 }, target: { type: FlowStep, id: FS-03-07 } }
+  - { id: REL-185, type: transitions-to, source: { type: FlowStep, id: FS-03-06 }, target: { type: FlowStep, id: FS-03-07 } }
+  # R23 relates-to
+  - { id: REL-186, type: relates-to, source: { type: DataEntity, id: DE-DOCUMENT }, target: { type: DataEntity, id: DE-DOCUMENT-VERSION }, attributes: { cardinality: "1:N", relation_name: "có phiên bản" } }
+  - { id: REL-187, type: relates-to, source: { type: DataEntity, id: DE-DOCUMENT-VERSION }, target: { type: DataEntity, id: DE-DOCUMENT-ANALYST }, attributes: { cardinality: "1:1", relation_name: "có kết quả phân tích (id_raw_change)" } }
+  - { id: REL-188, type: relates-to, source: { type: DataEntity, id: DE-DOCUMENT }, target: { type: DataEntity, id: DE-DOCUMENT-CHECKSUM }, attributes: { cardinality: "1:N", relation_name: "có checksum" } }
+  - { id: REL-189, type: relates-to, source: { type: DataEntity, id: DE-DOCUMENT }, target: { type: DataEntity, id: DE-DOCUMENT-SHARE }, attributes: { cardinality: "1:N", relation_name: "được share" } }
+  - { id: REL-190, type: relates-to, source: { type: DataEntity, id: DE-DOCUMENT-SHARE }, target: { type: DataEntity, id: DE-SHARE-RECIPIENT }, attributes: { cardinality: "1:N", relation_name: "gửi tới" } }
+  - { id: REL-191, type: relates-to, source: { type: DataEntity, id: DE-KNOWLEDGE-BASE }, target: { type: DataEntity, id: DE-KB-DOCUMENT }, attributes: { cardinality: "1:N", relation_name: "gồm tài liệu" } }
+  - { id: REL-192, type: relates-to, source: { type: DataEntity, id: DE-DOCUMENT }, target: { type: DataEntity, id: DE-KB-DOCUMENT }, attributes: { cardinality: "1:N", relation_name: "thuộc KB (khác service owner)" } }
+  - { id: REL-193, type: relates-to, source: { type: DataEntity, id: DE-KNOWLEDGE-BASE }, target: { type: DataEntity, id: DE-KB-VERSION }, attributes: { cardinality: "1:N", relation_name: "có version" } }
+  - { id: REL-194, type: relates-to, source: { type: DataEntity, id: DE-KB-VERSION }, target: { type: DataEntity, id: DE-KB-VERSION-ACTION }, attributes: { cardinality: "1:N", relation_name: "ghi thao tác" } }
+  - { id: REL-195, type: relates-to, source: { type: DataEntity, id: DE-DOCUMENT }, target: { type: DataEntity, id: DE-KB-VERSION-ACTION }, attributes: { cardinality: "1:N", relation_name: "bị tác động" } }
+  - { id: REL-196, type: relates-to, source: { type: DataEntity, id: DE-KNOWLEDGE-BASE }, target: { type: DataEntity, id: DE-KB-USER-ROLE }, attributes: { cardinality: "1:N", relation_name: "phân quyền" } }
+  - { id: REL-197, type: relates-to, source: { type: DataEntity, id: DE-USER }, target: { type: DataEntity, id: DE-KB-USER-ROLE }, attributes: { cardinality: "1:N", relation_name: "được gán" } }
+  - { id: REL-198, type: relates-to, source: { type: DataEntity, id: DE-ROLE }, target: { type: DataEntity, id: DE-KB-USER-ROLE }, attributes: { cardinality: "1:N", relation_name: "áp dụng" } }
+  - { id: REL-199, type: relates-to, source: { type: DataEntity, id: DE-KNOWLEDGE-BASE }, target: { type: DataEntity, id: DE-AGENT-KB }, attributes: { cardinality: "1:N", relation_name: "liên kết agent" } }
+  - { id: REL-200, type: relates-to, source: { type: DataEntity, id: DE-USER }, target: { type: DataEntity, id: DE-USER-PERMISSION }, attributes: { cardinality: "1:N", relation_name: "có quyền" } }
+  - { id: REL-201, type: relates-to, source: { type: DataEntity, id: DE-PERMISSION }, target: { type: DataEntity, id: DE-USER-PERMISSION }, attributes: { cardinality: "1:N", relation_name: "được gán cho" } }
+  - { id: REL-202, type: relates-to, source: { type: DataEntity, id: DE-DOCUMENT }, target: { type: DataEntity, id: DE-CHUNK }, attributes: { cardinality: "1:N", relation_name: "được chia thành" } }
+  - { id: REL-203, type: relates-to, source: { type: DataEntity, id: DE-USER }, target: { type: DataEntity, id: DE-DOCUMENT }, attributes: { cardinality: "1:N", relation_name: "sở hữu (id_user_owner)" } }
+  - { id: REL-204, type: relates-to, source: { type: DataEntity, id: DE-DOCUMENT-VERSION }, target: { type: DataEntity, id: DE-FILE-OBJECT }, attributes: { cardinality: "1:N", relation_name: "trỏ tới file gốc và bản OCR" } }
+
+deployment_topology:   # as: AS-021, AS-022, AS-028 — toàn bộ là inference từ Dockerfile/deploy script
+  nodes:
+    - { id: TN-NET-KBM, name: "Mạng nội bộ (chưa rõ)", type: network }
+    - { id: TN-GATEWAY, name: "API Gateway", type: gateway, parent: TN-NET-KBM }
+    - { id: TN-VM-KBM, name: "VM deploy KBM", type: vm, parent: TN-NET-KBM, description: "Host không trích." }
+    - { id: TN-DOCKER-KBM, name: "Docker Compose", type: other, parent: TN-VM-KBM, description: "FILE, IAM, INT; image temurin 21." }
+    - { id: TN-EUREKA, name: "Eureka", type: other, parent: TN-NET-KBM }
+    - { id: TN-PG, name: "PostgreSQL", type: database, parent: TN-NET-KBM }
+    - { id: TN-MINIO, name: "MinIO", type: storage, parent: TN-NET-KBM }
+    - { id: TN-REDIS, name: "Redis", type: other, parent: TN-NET-KBM }
+  connections:
+    - { from: TN-GATEWAY, to: TN-DOCKER-KBM, type: route }
+    - { from: TN-DOCKER-KBM, to: TN-EUREKA, type: access }
+    - { from: TN-DOCKER-KBM, to: TN-PG, type: access }
+    - { from: TN-DOCKER-KBM, to: TN-MINIO, type: access }
+    - { from: TN-DOCKER-KBM, to: TN-REDIS, type: access }

@@ -1,0 +1,146 @@
+# URD-02 — Source ingestion: SourceArtifact[] + EvidenceFragment[]
+# Kiểu dữ liệu theo baseline/EVIDENCE-SPECIFICATION.md §3.
+# locator.type = code_location, value = "<repo>/<đường dẫn rút gọn>:<line>" tại commit ghi trong artifact.
+# Đường dẫn Java rút gọn: bỏ "src/main/java/com/msb/ai/kbm/<pkg>/".
+# Không lưu giá trị config (secret, host). Chỉ ghi tên key.
+
+source_artifacts:
+  - { id: SA-FILE, project_id: PRJ-KBM, name: kbm-file-service, source_type: source_code,
+      uri: "/Users/apple/Desktop/Work/msb/kbm-file-service/kbm-file-service", version: "e709b8a (dev)",
+      ingested_at: "2026-10-27", classification: internal }
+  - { id: SA-IAM, project_id: PRJ-KBM, name: kbm-iam-service, source_type: source_code,
+      uri: "/Users/apple/Desktop/Work/msb/kbm-file-service/kbm-iam-service", version: "ae0b062 (release/1.0.0)",
+      ingested_at: "2026-10-27", classification: internal }
+  - { id: SA-INT, project_id: PRJ-KBM, name: kbm-integration-service, source_type: source_code,
+      uri: "/Users/apple/Desktop/Work/msb/kbm-file-service/kbm-integration-service", version: "4cfa244 (release/1.0.0)",
+      ingested_at: "2026-10-27", classification: internal }
+  - { id: SA-KN, project_id: PRJ-KBM, name: kbm-knowledge-service, source_type: source_code,
+      uri: "/Users/apple/Desktop/Work/msb/kbm-file-service/kbm-knowledge-service", version: "c3e03d0 (dev)",
+      ingested_at: "2026-10-27", classification: internal }
+  - { id: SA-FILE-CFG, project_id: PRJ-KBM, name: "kbm-file-service application.properties", source_type: configuration,
+      uri: "kbm-file-service/src/main/resources/application.properties", version: "e709b8a",
+      ingested_at: "2026-10-27", classification: confidential,
+      metadata: { note: "Chứa secret. Chỉ trích tên key." } }
+  - { id: SA-FILE-DOC, project_id: PRJ-KBM, name: "knowledge-service-migration-plan.md", source_type: document,
+      uri: "kbm-file-service/docs/knowledge-service-migration-plan.md", version: "e709b8a",
+      ingested_at: "2026-10-27", classification: internal }
+  - { id: SA-IAM-SQL, project_id: PRJ-KBM, name: "kbm-iam-service schema.sql", source_type: database_schema,
+      uri: "kbm-iam-service/src/main/resources/schema.sql", version: "ae0b062",
+      ingested_at: "2026-10-27", classification: internal }
+
+evidence_fragments:
+  # ---------- kbm-file-service ----------
+  - { id: EV-001, artifact_id: SA-FILE, locator: { type: code_location, value: "controller/FileController.java:42,50" },
+      excerpt: '@RequestMapping("/api/v1/files") ... @PostMapping("/upload")' }
+  - { id: EV-002, artifact_id: SA-FILE, locator: { type: code_location, value: "controller/FileController.java:95,143,181,217,255,336,394" },
+      excerpt: "/review, /review/update, /get-detail, /update, /get-preview, /bulk-details, /status/change" }
+  - { id: EV-003, artifact_id: SA-FILE, locator: { type: code_location, value: "controller/FileController.java:291-292" },
+      excerpt: '@PostMapping("/ingestion/response") callbackIngestion(CallbackIngestionRequest)' }
+  - { id: EV-004, artifact_id: SA-FILE, locator: { type: code_location, value: "controller/FileController.java:313" },
+      excerpt: '@PostMapping("/ingestion/check")' }
+  - { id: EV-005, artifact_id: SA-FILE, locator: { type: code_location, value: "client/IntegrationServiceEngine.java:13" },
+      excerpt: "@FeignClient url = ${app.services.retrieval-url}; gọi /api/v1/analyst/quality-review, /api/v1/analyst/ocr-and-quality, /api/v1/retrieval/ingestion/upload, /api/v1/documents/{id}/chunks" }
+  - { id: EV-006, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileProcessingAsyncService.java:72" },
+      excerpt: "@Async processFileAsync(...)" }
+  - { id: EV-007, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileProcessingAsyncService.java:44" },
+      excerpt: "SCORE_THRESHOLD = 1.99" }
+  - { id: EV-008, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileProcessingAsyncService.java:96-118" },
+      excerpt: "MINIO_UPLOAD_STARTED → uploadToMinio → MINIO_UPLOAD_SUCCESS → OCR_PROCESSING → checksumService.isDuplicate(file) → DUPLICATED" }
+  - { id: EV-009, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileProcessingAsyncService.java:119-131" },
+      excerpt: "ocrResult.getTotalScore() == null → minIOService.deleteFile; documentsService.deleteDocumentById; FAILED" }
+  - { id: EV-010, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileProcessingAsyncService.java:132-180" },
+      excerpt: "save DocumentAnalyst; structure/semantic/retrieval/safety > SCORE_THRESHOLD → 'Đạt' | 'Không đạt'; status DRAFT; ANALYST_SAVED; COMPLETED|DUPLICATED" }
+  - { id: EV-011, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileProcessingAsyncService.java:182-189" },
+      excerpt: "catch Exception → UploadStatus.FAILED" }
+  - { id: EV-012, artifact_id: SA-FILE, locator: { type: code_location, value: "service/UploadNotificationService.java:35-50" },
+      excerpt: 'destination = "/topic/upload-status/" + userId; messagingTemplate.convertAndSend; if (redisEnabled) publishToRedis' }
+  - { id: EV-013, artifact_id: SA-FILE, locator: { type: code_location, value: "configuration/WebSocketConfig.java:38" },
+      excerpt: 'STOMP endpoint "/ws"; simple broker /topic, /queue' }
+  - { id: EV-014, artifact_id: SA-FILE, locator: { type: code_location, value: "model/websocket/UploadStatus.java" },
+      excerpt: "STARTED, METADATA_SAVED, MINIO_UPLOAD_STARTED, MINIO_UPLOAD_SUCCESS, OCR_PROCESSING, OCR_DONE, ANALYST_SAVED, COMPLETED, DUPLICATED, FAILED" }
+  - { id: EV-015, artifact_id: SA-FILE, locator: { type: code_location, value: "common/constants/Constants.java:6" },
+      excerpt: "/topic/documents/review-quality" }
+  - { id: EV-016, artifact_id: SA-FILE, locator: { type: code_location, value: "service/MinIOService.java:125" },
+      excerpt: "minioClient.putObject(...)" }
+  - { id: EV-017, artifact_id: SA-FILE-CFG, locator: { type: text_span, value: "application.properties:6,19,41-50,54" },
+      excerpt: "keys: spring.datasource.url, eureka.client.service-url.defaultZone, minio.endpoint, minio.bucket, minio.*.object.prefix, app.services.retrieval-url (giá trị không trích)" }
+  - { id: EV-018, artifact_id: SA-FILE, locator: { type: code_location, value: "controller/DocumentController.java:38,44,82,169,189,209" },
+      excerpt: "api/v1/documents: {id}, {id}/download, {documentId}/permissions, assign-authority, {documentId}/share/email" }
+  - { id: EV-019, artifact_id: SA-FILE, locator: { type: code_location, value: "service/DocumentShareService.java:45" },
+      excerpt: "shareByEmail: validate email, lưu document_share/recipient (chưa thấy gửi SMTP)" }
+  - { id: EV-020, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileService.java:625" },
+      excerpt: "callbackIngestion(...) cập nhật trạng thái document; dòng cập nhật knowledge status bị comment" }
+  - { id: EV-021, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileService.java:850-882" },
+      excerpt: "ingestionCheck → integrationService.ingestionUpload; trả description PROCESSING" }
+  - { id: EV-022, artifact_id: SA-FILE, locator: { type: code_location, value: "controller/ReportController.java:22,28,64" },
+      excerpt: "/api/v1/report/detail, /export/excel" }
+  - { id: EV-023, artifact_id: SA-FILE, locator: { type: code_location, value: "controller/AgentController.java:17,23,61,98" },
+      excerpt: "/api/v1/agents/{agent_id}/knowledge-bases/link|unlink, /detail" }
+  - { id: EV-024, artifact_id: SA-FILE, locator: { type: code_location, value: "entity/*.java @Table" },
+      excerpt: "DOCUMENTS, VERSION_DOCUMENT, DOCUMENT_ANALYST, CHECKSUM_DOCUMENT, document_share, document_share_recipient, AGENT_MANAGEMENT, TAGGING, file_metadata, users, roles, KNOWLEDGE_MANAGEMENT, KNOWLEDGE_MANAGEMENT_DETAIL, KNOWLEDGE_VERSION, knowledge_version_document(_action), user_role_*" }
+  - { id: EV-025, artifact_id: SA-FILE-DOC, locator: { type: section, value: "knowledge-service-migration-plan.md §Mục tiêu, PHASE 3-4" },
+      excerpt: "Xóa KnowledgeService/KnowledgeController/Knowledge entities khỏi file-service, gọi qua KnowledgeClient" }
+  - { id: EV-026, artifact_id: SA-FILE, locator: { type: code_location, value: "configuration/RestTemplateConfiguration.java:36" },
+      excerpt: "Interceptor đính kèm X-Request-ID và X-User-ID vào header" }
+  - { id: EV-027, artifact_id: SA-FILE, locator: { type: other, value: "Dockerfile; deploy.bat" },
+      excerpt: "Image temurin 21; docker save → scp → docker compose up trên VM từ xa (host/key không trích)" }
+  - { id: EV-028, artifact_id: SA-FILE, locator: { type: code_location, value: "adaptor/EmbeddingServiceClient.java; adaptor/PreProcessingServiceClient.java" },
+      excerpt: "Client tới embedding.service.url, processing.service.url (giá trị placeholder); chưa thấy caller" }
+
+  # ---------- kbm-iam-service ----------
+  - { id: EV-030, artifact_id: SA-IAM, locator: { type: code_location, value: "controller/AuthController.java:21,28" },
+      excerpt: 'auth/login' }
+  - { id: EV-031, artifact_id: SA-IAM, locator: { type: code_location, value: "controller/UserController.java:19,34,56,107,135,159,185,207,229" },
+      excerpt: "users: list, {userId}, update, delete, me, reset-password, change-password, /api-keys/generate" }
+  - { id: EV-032, artifact_id: SA-IAM, locator: { type: code_location, value: "controller/PermissionController.java:20" },
+      excerpt: "permissions GET/POST" }
+  - { id: EV-033, artifact_id: SA-IAM, locator: { type: code_location, value: "controller/InternalAuthController.java:20,27,30" },
+      excerpt: '/internal/verify; @RequestHeader("X-API-KEY", required=false)' }
+  - { id: EV-034, artifact_id: SA-IAM, locator: { type: code_location, value: "service/InternalAuthService.java:43,82,96-106" },
+      excerpt: "handleJwtAuthentication; handleApiKeyAuthentication: redis get(hashedKey) → fallback userRepository → redis set" }
+  - { id: EV-035, artifact_id: SA-IAM, locator: { type: code_location, value: "configuration/SecurityConfig.java:30,61,65" },
+      excerpt: "/internal/verify permitAll (Gateway chịu trách nhiệm auth ngoài biên); anyRequest().permitAll()" }
+  - { id: EV-036, artifact_id: SA-IAM-SQL, locator: { type: text_span, value: "schema.sql:1,11,22,33,41" },
+      excerpt: "api_keys, users, permissions, user_permission(user_id→users, permission_id→permissions), log_entity" }
+  - { id: EV-037, artifact_id: SA-IAM, locator: { type: other, value: "docker-compose.yml:1-20" },
+      excerpt: "postgres:17, redis:7, redisinsight (môi trường local)" }
+  - { id: EV-038, artifact_id: SA-IAM, locator: { type: other, value: "Jenkinsfile:1-8" },
+      excerpt: "k8sagent(maven3.9.6.jdk21+syft); PROJECT_NAME aip-kbm; kbm_pipeline_mvn() (CI build agent, không phải runtime)" }
+
+  # ---------- kbm-integration-service (artifactId retrieval-service, package iamservice) ----------
+  - { id: EV-040, artifact_id: SA-INT, locator: { type: code_location, value: "controller/RetrievalController.java:24,30,45,65" },
+      excerpt: "api/v1/retrieval: search, categories, /ingestion/upload" }
+  - { id: EV-041, artifact_id: SA-INT, locator: { type: code_location, value: "controller/AnalystController.java:18,24,36" },
+      excerpt: "api/v1/analyst: /quality-review, /ocr-and-quality" }
+  - { id: EV-042, artifact_id: SA-INT, locator: { type: code_location, value: "controller/DocumentController.java:19,26,59; controller/KnowledgeBaseController.java:15,20" },
+      excerpt: "api/v1/documents/{document_id}/chunks, {kb_id}/{document_id}/total-chunks; api/v1/knowledge-bases/{kb_id}/chunk_info" }
+  - { id: EV-043, artifact_id: SA-INT, locator: { type: code_location, value: "controller/CategoryController.java:19,25" },
+      excerpt: "api/v1/categories GET" }
+  - { id: EV-044, artifact_id: SA-INT, locator: { type: code_location, value: "client/RetrievalEngineClient.java:17,22,28,33,42,48" },
+      excerpt: "url ${service.retrieval.baseUrl}: /api/v1/retrieval/search, /api/v1/categories, /api/v1/{kb_id}/{document_id}/chunks, chunk_info, /v1/ingestion/upload" }
+  - { id: EV-045, artifact_id: SA-INT, locator: { type: code_location, value: "client/IngestionEngineClient.java:7,12" },
+      excerpt: "url ${service.ingestion.baseUrl}: POST /v1/ingestion/upload" }
+  - { id: EV-046, artifact_id: SA-INT, locator: { type: code_location, value: "client/AnalystEngineClient.java:11,14,20" },
+      excerpt: "url ${analyst.engine.url}: /quality-review, /ocr-and-quality" }
+  - { id: EV-047, artifact_id: SA-INT, locator: { type: code_location, value: "entity/DocumentsEntity.java:15; entity/Knowledge.java:14; entity/KnowledgeManagementDetail.java:13" },
+      excerpt: "@Table DOCUMENTS, KNOWLEDGE_MANAGEMENT, KNOWLEDGE_MANAGEMENT_DETAIL" }
+
+  # ---------- kbm-knowledge-service ----------
+  - { id: EV-050, artifact_id: SA-KN, locator: { type: code_location, value: "controller/KnowledgeController.java:32,56,87,104,121,139,157,175,192,208,230,252,277,310,337,358,380,402" },
+      excerpt: "/api/v1/knowledge: owner, versions, rollback, versions/create, authority, add, update, detail, search, documents, file/delete, share, files/update" }
+  - { id: EV-051, artifact_id: SA-KN, locator: { type: code_location, value: "client/DocumentServiceClient.java:18,21-63" },
+      excerpt: "@FeignClient FILE-SERVICE: /api/v1/internal/documents/{id}, tags, permissions, checksum, checksum/exists, checksum/save-if-not-exist, version, download" }
+  - { id: EV-052, artifact_id: SA-KN, locator: { type: code_location, value: "client/AgentServiceClient.java:14,17" },
+      excerpt: "@FeignClient FILE-SERVICE: /api/v1/internal/agents/by-knowledge" }
+  - { id: EV-053, artifact_id: SA-KN, locator: { type: code_location, value: "client/IntegrationServiceClient.java:13,16,19,27" },
+      excerpt: "@FeignClient INTEGRATION-ENGINE-SERVICE: POST /api/v1/ingestion/upload; /api/v1/documents/{id}/chunks; total-chunks" }
+  - { id: EV-054, artifact_id: SA-KN, locator: { type: code_location, value: "service/KnowledgeService.java:219-306" },
+      excerpt: "addFileKnowledge: validate → saveKnowledge → checksum exists/save → updateTag → findVersion → saveAll detail → ingestionUpload" }
+  - { id: EV-055, artifact_id: SA-KN, locator: { type: code_location, value: "entity/*.java @Table" },
+      excerpt: "KNOWLEDGE_MANAGEMENT(id_owner_manage, kb_name, status, is_public, ownership_unit), KNOWLEDGE_MANAGEMENT_DETAIL(id_knowledge, id_document, version, status), KNOWLEDGE_VERSION(id_knowledge, version, is_current), knowledge_version_document_action(version_id, document_id, action, note), user_role_knowledge_detail(id_user, id_role, id_knowledge), knowledge, roles" }
+  - { id: EV-056, artifact_id: SA-KN, locator: { type: code_location, value: "service/KnowledgeService.java:466" },
+      excerpt: "rollbackKnowledgeVersion(knowledgeId, versionId)" }
+
+  # ---------- chung ----------
+  - { id: EV-060, artifact_id: SA-FILE, locator: { type: other, value: "pom.xml của 4 repo + eureka.client.* trong config" },
+      excerpt: "Spring Boot, Java 21, spring-cloud eureka client, openfeign" }

@@ -1,0 +1,28 @@
+# URD-01 — Project và scope (Hướng 1, nhập tay)
+project:
+  id: PRJ-KBM
+  name: "KBM — Knowledge Base Management"
+  description: "Nền tảng quản lý tài liệu và knowledge base phục vụ AI retrieval (upload, kiểm tra chất lượng/OCR, ingestion, tìm kiếm)."
+  status: active
+  owner: "<Project Owner - chưa xác định>"
+
+scope:
+  in_scope:
+    - kbm-file-service        # FILE-SERVICE
+    - kbm-iam-service         # IAM-SERVICE
+    - kbm-integration-service # RETRIEVAL-SERVICE
+    - kbm-knowledge-service   # KNOWLEDGE-SERVICE
+  out_of_scope_but_referenced:   # chỉ thấy qua lời gọi/cấu hình, không có source
+    - "API Gateway (gọi /internal/verify, inject X-User-ID)"
+    - "Web frontend (client WebSocket /ws)"
+    - "Retrieval Engine, Ingestion Engine, Analyst/OCR Engine"
+    - "Eureka, PostgreSQL, MinIO, Redis"
+    - "kbm-base-starter (thư viện dùng chung của knowledge-service)"
+  environments: [prod]   # baseline chỉ có prod|dr; môi trường dev/test chưa mô hình hóa
+  model_lifecycle: draft
+
+members:   # ProjectAccessGrant[] — điền khi có người thật
+  - { role: project_owner,        user: "<TBD>" }
+  - { role: solution_architect,   user: "<TBD>" }
+  - { role: architecture_approver, user: "<TBD>" }
+  - { role: ai_workflow,          user: "claude (demo)", note: "chỉ đề xuất, không phê duyệt" }
