@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: ORDER-SERVICE
+clients:
+  inventory-url: https://inventory.shop-partner.test

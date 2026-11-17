@@ -1,0 +1,54 @@
+{
+  "manifest_version": 1,
+  "model": {
+    "id": "kbm",
+    "name": "KBM",
+    "lifecycle": "draft",
+    "fingerprint": "d83460bd14aa7ef2967e343fc1d89a56d7ad7ad5962dced52e4abcdc44f86a7b"
+  },
+  "validation": {
+    "profile": "draft",
+    "passed": true,
+    "errors": 0,
+    "warnings": 0
+  },
+  "deliverables": [
+    {
+      "path": "RTM.md",
+      "sha256": "824b461ab2696e8dfc021ca00d2c3f577c3b3417db0999d65b7244363fc53278",
+      "elements": {}
+    },
+    {
+      "path": "SAD.md",
+      "sha256": "f09a9c9dfad3fe81829f8664a9c66e4483cb94d519972c613e896bc5034ab4fd",
+      "elements": {
+        "Model": "337c77d8f5780471"
+      }
+    },
+    {
+      "path": "views/V01.mmd",
+      "sha256": "0849e4c31866a0bdf624f1e46b75c8880053c773c42bfd90a2f5436cff6da7f3",
+      "elements": {}
+    },
+    {
+      "path": "views/V02.mmd",
+      "sha256": "0849e4c31866a0bdf624f1e46b75c8880053c773c42bfd90a2f5436cff6da7f3",
+      "elements": {}
+    },
+    {
+      "path": "views/V03.mmd",
+      "sha256": "6261130015b3ac31497d8c833ca5d1fd2ccb876eefd2ec7ffc4d3e0a9b709a08",
+      "elements": {}
+    },
+    {
+      "path": "views/V04.mmd",
+      "sha256": "b534f8a9dcc66e6f57581678e5191bf925bec83fba6f75437a34eafb2969ee38",
+      "elements": {}
+    },
+    {
+      "path": "views/V06.mmd",
+      "sha256": "74ae87fd89fe0e9f4cfa8da895ab6527ef4da22c4cd1de2a703dd51149114558",
+      "elements": {}
+    }
+  ]
+}

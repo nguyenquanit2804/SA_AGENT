@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test
+      - name: JSON Schema is up to date
+        run: |
+          pnpm archi schema --out packages/engine/schema/architecture.schema.json
+          git diff --exit-code packages/engine/schema/architecture.schema.json
+      - name: Validate pilot workspace (draft)
+        run: pnpm archi validate workspaces/napas/model
+      - name: Performance budget (5k entities / 20k relationships, P95 ≤ 5 s)
+        run: pnpm perf

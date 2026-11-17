@@ -1,0 +1,93 @@
+# Synthetic change set against fixtures/models/complete.yaml: adds the "Cancel order" capability
+# found in fixtures/sources/orders-openapi.yaml. Tests and demos apply it to a temporary copy.
+id: CS-0001
+project_id: fixture-complete
+base_version: 6b93e5475dd5d3a560ae3ec931837e32d53857972a4e24ea23bb5b13d5f8a5a9
+status: approved
+created_by: skill:req-analyze
+created_at: "2026-10-28T09:00:00Z"
+reviewed_by: sa.reviewer
+approved_by: sa.lead
+reviews:
+  - { id: REV-1, action: submit, actor: "skill:req-analyze", at: "2026-10-28T09:05:00Z", content_hash: e6e29e1b747f64490ed51bf0b105fdb90913bd8212fbda1764e557161ca6f465 }
+  - { id: REV-2, action: approve, actor: sa.lead, at: "2026-10-28T10:00:00Z", rationale: Có bằng chứng OpenAPI cho cancelOrder., content_hash: e6e29e1b747f64490ed51bf0b105fdb90913bd8212fbda1764e557161ca6f465 }
+changes:
+  - id: CHG-1
+    target: { type: ServiceCapability, id: CAP-B }
+    operation: create
+    after: { id: CAP-B, name: Cancel order }
+    assertion_ids: [AS-1]
+    evidence_ids: [EV-2]
+    rationale: OpenAPI có operation cancelOrder.
+  - id: CHG-2
+    target: { type: Relationship, id: REL-07B }
+    operation: create
+    after: { id: REL-07B, type: provides, source: { type: Service, id: SVC-A }, target: { type: ServiceCapability, id: CAP-B } }
+    assertion_ids: [AS-2]
+    evidence_ids: []
+    rationale: Orders API thuộc Order Service, nên SVC-A cung cấp năng lực huỷ đơn.
+  - id: CHG-3
+    target: { type: Interface, id: IF-B }
+    operation: create
+    after: { id: IF-B, name: Orders API, type: rest, version: v2, protocol: HTTPS, contract: fixtures/sources/orders-openapi.yaml }
+    assertion_ids: [AS-3]
+    evidence_ids: [EV-1]
+    rationale: File OpenAPI là Orders API v2, server dùng https.
+  - id: CHG-4
+    target: { type: Relationship, id: REL-08B }
+    operation: create
+    after: { id: REL-08B, type: exposed-by, source: { type: ServiceCapability, id: CAP-B }, target: { type: Interface, id: IF-B } }
+    assertion_ids: [AS-4]
+    evidence_ids: [EV-2]
+    rationale: cancelOrder nằm trong Orders API v2.
+evidence:
+  artifacts:
+    - id: SA-1
+      project_id: fixture-complete
+      name: Orders API (OpenAPI)
+      source_type: api_specification
+      uri: fixtures/sources/orders-openapi.yaml
+      version: v2
+      ingested_at: "2026-10-28T08:55:00Z"
+  fragments:
+    - { id: EV-1, artifact_id: SA-1, locator: { type: json_path, value: "$.servers[0].url" }, excerpt: "https://orders.example.test/v2" }
+    - { id: EV-2, artifact_id: SA-1, locator: { type: json_path, value: "$.paths['/orders/{orderId}/cancel'].post" }, excerpt: "operationId: cancelOrder" }
+  assertions:
+    - id: AS-1
+      project_id: fixture-complete
+      subject: { type: ServiceCapability, id: CAP-B }
+      predicate: exists
+      proposed_value: { name: Cancel order }
+      evidence_ids: [EV-2]
+      assessment: fact
+      status: accepted
+      created_at: "2026-10-28T08:56:00Z"
+    - id: AS-2
+      project_id: fixture-complete
+      subject: { type: Relationship, id: REL-07B }
+      predicate: provided-by
+      proposed_value: { type: Service, id: SVC-A }
+      evidence_ids: [EV-2]
+      assessment: inference
+      confidence: 0.8
+      status: accepted
+      rationale: Orders API (IF-A) đã do SVC-A cung cấp qua CAP-A.
+      created_at: "2026-10-28T08:56:00Z"
+    - id: AS-3
+      project_id: fixture-complete
+      subject: { type: Interface, id: IF-B }
+      predicate: exists
+      proposed_value: { name: Orders API, version: v2, protocol: HTTPS }
+      evidence_ids: [EV-1]
+      assessment: fact
+      status: accepted
+      created_at: "2026-10-28T08:56:00Z"
+    - id: AS-4
+      project_id: fixture-complete
+      subject: { type: Relationship, id: REL-08B }
+      predicate: exposed-by
+      proposed_value: { type: Interface, id: IF-B }
+      evidence_ids: [EV-2]
+      assessment: fact
+      status: accepted
+      created_at: "2026-10-28T08:56:00Z"

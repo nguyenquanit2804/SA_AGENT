@@ -1,0 +1,107 @@
+# Synthetic, complete model: passes the approved profile with zero findings.
+# Not a real system. Tests mutate copies of it to trigger one rule at a time.
+model_version: "0.2"
+metadata:
+  id: fixture-complete
+  name: Synthetic order platform
+  lifecycle: approved
+
+entities:
+  systems:
+    - { id: SYS-A, name: Order Platform, type: internal, category: business, status: active }
+    - { id: SYS-X, name: Partner Gateway, type: external, category: integration, status: active }
+  applications:
+    - { id: APP-A, name: Order Web, type: web, status: active }
+  application_components:
+    - { id: CMP-A, name: Checkout Module, type: module }
+    - { id: CMP-B, name: Cart Module, type: module }
+  services:
+    - id: SVC-A
+      name: Order Service
+      status: active
+      deployment:
+        targets:
+          - { environment: prod, target: K8S-1, replicas: 2 }
+  service_capabilities:
+    - { id: CAP-A, name: Place order }
+  interfaces:
+    - { id: IF-A, name: Orders API, type: rest, version: v1 }
+  events:
+    - { id: EV-A, name: OrderPlaced, type: domain, delivery_type: messaging }
+  data_entities:
+    - id: DE-ORDER
+      name: Order
+      attributes:
+        - { name: order_id, role: pk }
+        - { name: amount, role: important }
+    - id: DE-LINE
+      name: Order line
+      attributes:
+        - { name: line_id, role: pk }
+        - { name: order_id, role: fk }
+  data_stores:
+    - { id: DS-A, name: Order DB, type: relational }
+  actors:
+    - { id: ACT-USER, name: Customer, type: human }
+    - { id: ACT-PARTNER, name: Partner, type: system, reference: { type: System, id: SYS-X } }
+  use_cases:
+    - { id: UC-A, name: Place an order, requirement_refs: [BR-01] }
+  flows:
+    - { id: FLOW-A, name: Place order main flow, trigger: user }
+  flow_steps:
+    - { id: STEP-1, name: Submit cart, type: action, source: { type: Actor, id: ACT-USER } }
+    - { id: STEP-2, name: Create order, type: invoke, source: { type: ApplicationComponent, id: CMP-A } }
+    - { id: STEP-3, name: Announce order, type: event, source: { type: Service, id: SVC-A } }
+
+relationships:
+  - { id: REL-01, type: contains, source: { type: System, id: SYS-A }, target: { type: Application, id: APP-A } }
+  - { id: REL-02, type: contains, source: { type: System, id: SYS-A }, target: { type: Service, id: SVC-A } }
+  - { id: REL-03, type: contains, source: { type: System, id: SYS-A }, target: { type: DataStore, id: DS-A } }
+  - { id: REL-04, type: contains, source: { type: Application, id: APP-A }, target: { type: ApplicationComponent, id: CMP-A } }
+  - { id: REL-04B, type: contains, source: { type: Application, id: APP-A }, target: { type: ApplicationComponent, id: CMP-B } }
+  - { id: REL-05, type: uses, source: { type: ApplicationComponent, id: CMP-A }, target: { type: Service, id: SVC-A } }
+  - { id: REL-06, type: depends-on, source: { type: ApplicationComponent, id: CMP-A }, target: { type: ApplicationComponent, id: CMP-B } }
+  - { id: REL-07, type: provides, source: { type: Service, id: SVC-A }, target: { type: ServiceCapability, id: CAP-A } }
+  - { id: REL-08, type: exposed-by, source: { type: ServiceCapability, id: CAP-A }, target: { type: Interface, id: IF-A } }
+  - id: REL-09
+    type: calls
+    source: { type: Service, id: SVC-A }
+    target: { type: System, id: SYS-X }
+    attributes: { interaction_pattern: sync, protocol: HTTPS }
+  - { id: REL-10, type: owns, source: { type: Service, id: SVC-A }, target: { type: DataEntity, id: DE-ORDER } }
+  - { id: REL-10B, type: owns, source: { type: Service, id: SVC-A }, target: { type: DataEntity, id: DE-LINE } }
+  - id: REL-11
+    type: accesses
+    source: { type: Service, id: SVC-A }
+    target: { type: DataStore, id: DS-A }
+    attributes: { access_mode: read-write }
+  - { id: REL-12, type: stored-in, source: { type: DataEntity, id: DE-ORDER }, target: { type: DataStore, id: DS-A } }
+  - { id: REL-13, type: publishes, source: { type: Service, id: SVC-A }, target: { type: Event, id: EV-A } }
+  - { id: REL-14, type: subscribes, source: { type: System, id: SYS-X }, target: { type: Event, id: EV-A } }
+  - { id: REL-15, type: participates-in, source: { type: Actor, id: ACT-USER }, target: { type: UseCase, id: UC-A } }
+  - id: REL-16
+    type: realized-by
+    source: { type: UseCase, id: UC-A }
+    target: { type: Flow, id: FLOW-A }
+    attributes: { role: main }
+  - { id: REL-17A, type: contains, source: { type: Flow, id: FLOW-A }, target: { type: FlowStep, id: STEP-1 } }
+  - { id: REL-17B, type: contains, source: { type: Flow, id: FLOW-A }, target: { type: FlowStep, id: STEP-2 } }
+  - { id: REL-17C, type: contains, source: { type: Flow, id: FLOW-A }, target: { type: FlowStep, id: STEP-3 } }
+  - { id: REL-18, type: invokes, source: { type: FlowStep, id: STEP-2 }, target: { type: ServiceCapability, id: CAP-A } }
+  - { id: REL-19, type: triggers, source: { type: FlowStep, id: STEP-3 }, target: { type: Event, id: EV-A } }
+  - { id: REL-20, type: reads, source: { type: FlowStep, id: STEP-2 }, target: { type: DataEntity, id: DE-LINE } }
+  - { id: REL-21, type: writes, source: { type: FlowStep, id: STEP-2 }, target: { type: DataEntity, id: DE-ORDER } }
+  - { id: REL-22A, type: transitions-to, source: { type: FlowStep, id: STEP-1 }, target: { type: FlowStep, id: STEP-2 } }
+  - { id: REL-22B, type: transitions-to, source: { type: FlowStep, id: STEP-2 }, target: { type: FlowStep, id: STEP-3 } }
+  - id: REL-23
+    type: relates-to
+    source: { type: DataEntity, id: DE-LINE }
+    target: { type: DataEntity, id: DE-ORDER }
+    attributes: { cardinality: "N:1", relation_name: belongs-to }
+
+deployment_topology:
+  nodes:
+    - { id: DC-1, name: Primary DC, type: datacenter }
+    - { id: K8S-1, name: App cluster, type: kubernetes, parent: DC-1 }
+  connections:
+    - { from: DC-1, to: K8S-1, type: network }

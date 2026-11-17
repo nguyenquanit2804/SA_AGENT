@@ -1,0 +1,11 @@
+{
+  "name": "@sa-agent/web",
+  "version": "0.1.0",
+  "description": "SA Workbench UI served by @sa-agent/bff (no bundler; tsc + static copy)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node copy-static.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

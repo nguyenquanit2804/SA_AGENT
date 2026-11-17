@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/coverage
+**/*.log
+.git
+.github
+.env
+workspaces
+sources
+architecture_ai/urds
+architecture_ai_vi
+fixtures
+**/test
+handoff.md

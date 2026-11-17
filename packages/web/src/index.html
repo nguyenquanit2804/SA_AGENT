@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SA Workbench</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{overflow:auto}
+  .simple{max-width:920px;margin:0 auto;padding:24px 16px 48px}
+  .simple header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+  .simple header a{margin-left:auto;font-size:13px;color:var(--muted)}
+  .simple textarea{width:100%;font-family:var(--fm);font-size:13px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);resize:vertical}
+  .simple .row{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .simple .hint{color:var(--muted);font-size:12.5px}
+  .item{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--surface)}
+  .item h4{font-size:14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .item .k{font-size:11.5px;color:var(--muted);font-family:var(--fm)}
+  .item p{margin:4px 0 0}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-2px}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="simple">
+  <header>
+    <div class="brand"><i aria-hidden="true"></i>SA Workbench</div>
+    <a href="quick-re.html">Xem lại kết quả Quick RE</a>
+    <a style="margin-left:0" href="workbench.html">Mở bản đầy đủ (duyệt, apply, tài liệu) →</a>
+  </header>
+  <main id="main"><p class="empty">Đang tải…</p></main>
+</div>
+<script type="module" src="simple.js"></script>
+</body>
+</html>

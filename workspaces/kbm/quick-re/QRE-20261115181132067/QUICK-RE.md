@@ -1,0 +1,539 @@
+# Báo cáo Quick RE QRE-20261115181132067
+
+> **Quick RE: tài liệu do công cụ và AI tự sinh, CHƯA có người duyệt.** Nội dung suy ra từ mã nguồn và tài liệu đầu vào; mục là suy luận (inference) hoặc giả định (assumption) cần SA kiểm tra trước khi dùng. Không phải model chính thức của dự án.
+
+## Tóm tắt
+
+- Đã quét 427 file, đọc nội dung 384 file, bỏ qua 16 file (build, nhị phân, quá lớn).
+- Đề xuất: 218 mục; đưa vào model tự sinh: 218; bị loại do không qua kiểm tra: 0.
+- AI: có (openai-claude-opus-5.5), 11 phần đọc song song, 384 file đã gửi.
+- Kiểm tra model tự sinh (mức draft): 139 lỗi, 140 cảnh báo.
+- Tài liệu: SAD.md, RTM.md, views/V01.mmd, views/V02.mmd, views/V03.mmd, views/V04.mmd, views/V06.mmd.
+
+## Sơ đồ chưa vẽ được
+
+- Kiến trúc ứng dụng (V01): Sơ đồ này cần biết các ứng dụng thuộc hệ thống (System) nào, nhưng model chưa có System. Đã tìm thấy 4 ứng dụng; chúng chưa được gom vào hệ thống nào. Cách làm: tạo System cho từng nhóm ứng dụng (theo sản phẩm hoặc nghiệp vụ) và nối System tới ứng dụng bằng quan hệ "contains". Phân tích bằng AI có thể gợi ý System; SA xem và duyệt.
+- Triển khai (prod / DR) (V04): Sơ đồ này cần biết mỗi thành phần chạy ở đâu (môi trường prod/DR, cụm máy, số bản chạy), nhưng model chưa có thông tin triển khai. Cách làm: thêm nguồn hạ tầng (Kubernetes, Helm, Terraform) vào lần quét, hoặc khai báo deployment cho từng ứng dụng/service.
+
+## Câu hỏi mở (nguồn chưa đủ bằng chứng)
+
+- Feign client tên IntegrationService nhưng base URL lấy từ RETRIEVAL_SERVICE_URL. Đích thật là retrieval-service hay kbm-integration-service? Model chưa có Application cho kbm-integration-service dù đã có các Interface của nó.
+- processing.service.url đang là http://pre-processing-serivce/abc, còn giá trị mặc định trỏ tới embedding-service. Pre-processing Service có thật và đang được dùng, hay đây là placeholder?
+- Embedding Service do ứng dụng nào triển khai, và có thuộc hệ thống KBM không?
+- Bên nào gọi callback POST /api/v1/files/ingestion/response và /ingestion/check? Hai endpoint này không đọc header người dùng hay trace.
+- Destination STOMP cụ thể (/topic/..., /user/queue/...) cho sự kiện trạng thái upload là gì? Redis pub/sub cho upload status đang bị comment: đã bỏ hẳn hay sẽ bật lại khi chạy nhiều instance?
+- CSDL PostgreSQL dùng riêng cho file-service hay dùng chung với iam-service và kbm-knowledge-service? Việc dùng ddl-auto=update trên môi trường production có được chấp nhận không?
+- Đích lưu trữ object là MinIO tự host hay vStorage/S3 của nhà cung cấp? Các prefix landing/staging/curated tương ứng với giai đoạn xử lý nào?
+- Chia sẻ tài liệu qua email có gửi mail thật không? Nếu có thì qua hệ thống mail hay notification nào (model có Notification API của file-service)?
+- Bảo mật cần SA xem xét: WebSocket cho phép mọi origin ('*'). Danh tính người dùng chỉ dựa vào header X-User-ID/X-User-Role, nên cần xác nhận Gateway luôn ghi đè hai header này. Logging org.hibernate.orm.jdbc.bind=TRACE ghi giá trị tham số SQL ra log. MinioConfig có giá trị mặc định cho thông tin đăng nhập trong code.
+- pom.xml có cả driver MySQL (runtime). Có môi trường nào dùng MySQL thay cho PostgreSQL không?
+- Embedding Service mà EmbeddingServiceClient gọi tương ứng với ứng dụng nào (retrieval-service, kbm-integration-service hay một dịch vụ khác)? Khối Javadoc "EmbeddingRequest" bị chép sang nhiều DTO không liên quan (DetailRequest, GetPreviewRequest, IngestionCheckRequest, UpdateFileRawRequest...), nên cần xác nhận lời gọi này có thật trong code client.
+- Ai gửi callback ingestion về file-service (CallbackIngestionRequest có upload_id, document_id, status_code, total_chunk, routing_path)? Endpoint nhận callback nằm ở controller nào?
+- Kết quả phân tích chất lượng và OCR (AnalystQualityAndOcrResponseDto: is_blurry, overall_score, semantics/structure/safety/retrieval) đến từ dịch vụ nào? Có phải từ Analyst API của kbm-integration-service không?
+- Bảng users và roles được file-service map dạng @Immutable. file-service có dùng chung CSDL với iam-service không, hay có cơ chế đồng bộ dữ liệu người dùng?
+- CSDL quan hệ của file-service dùng engine nào (PostgreSQL, Oracle, MySQL...)? Đó là một schema riêng hay dùng chung với các service khác?
+- Email chia sẻ tài liệu được gửi qua dịch vụ hoặc mail server nào (SMTP nội bộ, dịch vụ notification chung)? Việc gửi là đồng bộ hay bất đồng bộ?
+- AGENT_MANAGEMENT.id_agent và chỉ số linkChatBot tham chiếu đến hệ thống agent/chatbot nào? Hệ thống đó có phải bên tiêu thụ tri thức qua Agent API không?
+- DigiSale và eDocman (docDigiSale, docEdocman trong báo cáo) có phải các hệ thống nguồn tài liệu bên ngoài không? Tài liệu từ hai hệ thống này được đưa vào KBM bằng cơ chế nào?
+- Cột id_knowledge trong các bảng của file-service trỏ tới KNOWLEDGE_MANAGEMENT, hay tới bảng knowledge (DE-KNOWLEDGE, có thể thuộc kbm-knowledge-service)?
+- Endpoint DELETE delete-authority dùng cùng summary với assign-authority ("Cấp quyền..."). Cần xác nhận ý nghĩa thực của endpoint này là thu hồi quyền.
+- File-service đọc trực tiếp bảng users và roles (UserRepository, RoleRepository). Hai bảng này có nằm chung CSDL với iam-service không, hay mỗi service có bản sao riêng? Nếu dùng chung CSDL thì ranh giới sở hữu dữ liệu giữa APP-FILE-SERVICE và APP-IAM-SERVICE cần được xác nhận.
+- Embedding Service và Pre Processing Service là hai service khác nhau hay cùng một service? Javadoc của PreProcessingResponse ghi 'EmbeddingRequest', có thể là chép nhầm.
+- Bước OCR (OCR_PROCESSING, OCR_DONE) do service nào thực hiện: Pre Processing Service hay một OCR service riêng?
+- UploadStatusMessage có được gửi qua topic /topic/documents/review-quality không? Đoạn code gửi WebSocket không có trong phần nguồn này.
+- Các hằng số MinIO 'documents', 'landing', 'staging' là bucket riêng hay prefix trong một bucket? File di chuyển giữa chúng ở bước nào? moveFileBetweenBuckets hiện chỉ copy, không xoá nguồn.
+- DataEntity KNOWLEDGE_DOCUMENT_DETAIL và KNOWLEDGE_MANAGEMENT_DETAIL có trùng nhau không? KnowledgeDocumentDetailRepository dùng entity KnowledgeDocumentDetail nhưng native query lại trỏ bảng knowledge_management_detail.
+- Ingress/API Gateway cụ thể là gì? Header X-User-ID và X-User-Role được xác thực ở đâu (gateway hay iam-service InternalAuth API)?
+- Agent (id_agent trong agent_management) do hệ thống nào quản lý? Trong model chưa có phần tử Agent ngoài Agent API của file-service.
+- ErrorCode có log 'SSL Trust All is ENABLED'. Cần xác nhận cấu hình trust-all SSL có bị tắt ở môi trường production không.
+- FileMetadataEntity (file_metadata) lưu minioPath. Nó quan hệ thế nào với bảng documents (DOCUMENTS)? Cả hai cùng lưu thông tin file upload.
+- Service nào thực sự cung cấp integrationService.qualityAndOcrDocument (có phải kbm-integration-service không), và gọi qua giao thức nào (Feign hay RestTemplate)? IntegrationService không có trong phần nguồn này.
+- @EnableFeignClients đã được bật. Các Feign client của file-service gọi tới những service nào (ví dụ iam-service, knowledge-service, retrieval-service)?
+- RestTemplateInterceptor đính header X-Request-ID và X-User-ID khi gọi sang service khác. Những service đích cụ thể là gì?
+- Việc gửi email chia sẻ tài liệu chưa được tích hợp (TODO dòng 97). Có kế hoạch dùng queue hay email service cụ thể nào không?
+- file-service có entity User, Role và UserRepository riêng. Các bảng này dùng chung database với iam-service (users, roles) hay là bản sao hoặc đồng bộ?
+- File-service dùng database quan hệ nào (PostgreSQL, Oracle...) và có chung schema với các service khác không?
+- Kênh WebSocket dùng broker và endpoint nào (STOMP?), và giá trị của Constants.Document.REVIEW_DOCUMENT_QUALITY_TOPIC là gì?
+- Trong fileQualityReviewAsync, tài liệu bị đánh dấu isDeleted=true sau khi chấm điểm. Đây có phải chủ đích (chỉ kiểm tra thử chất lượng) không?
+- Pipeline upload file lên MinIO trước khi kiểm tra trùng. Khi phát hiện DUPLICATED, file trên MinIO và DocumentsEntity không bị xoá. Checksum của tài liệu mới được lưu ở đâu (saveChecksumIfNotExist được gọi từ chỗ nào)?
+- Tài liệu đạt hay không đạt ngưỡng 1.99 đều được đặt status DRAFT. Kết quả 'Đạt/Không đạt' có ảnh hưởng tới luồng phê duyệt sau đó không (updateDocumentById là callback từ hệ thống nào)?
+- Agent được quản lý ở hệ thống nào? AgentService chỉ lưu agentId mà không gọi ra ngoài.
+- Eureka server được triển khai ở đâu, và có phải dùng chung cho mọi service KBM không?
+- Comment trong FileService nói service 'Gọi Embedding Service sau khi upload thành công', nhưng code chỉ gọi IntegrationServiceEngine. Embedding Service là một service riêng, là kbm-integration-service, hay comment đã lỗi thời?
+- IntegrationServiceEngine trỏ tới service nào (base URL, Feign/RestTemplate) và dùng endpoint cụ thể nào cho qualityDocument, qualityAndOcrDocument, ingestionUpload, getDocumentChunks? Cần file client và cấu hình để gắn đúng với các Interface của kbm-integration-service.
+- Bên nào gửi callback ingestion tới kbm-file-service (kbm-integration-service, retrieval-service hay pipeline ingestion khác)? Callback đi qua endpoint nào?
+- kbm-file-service đọc trực tiếp bảng users và roles qua UserRepository/RoleRepository. Database có dùng chung với iam-service không, hay đây là bản sao dữ liệu?
+- Kênh WebSocket upload status có trùng với Notification API (kbm-file-service) đã có trong model không? Giá trị thực của REVIEW_DOCUMENT_QUALITY_TOPIC và topic mặc định là gì?
+- Ai và khi nào kích hoạt ingestionCheck (gửi tài liệu vào KB): người dùng, kbm-knowledge-service hay quy trình duyệt?
+- uploadMinioStagingBucket có @Async nhưng được gọi nội bộ trong cùng class. Với proxy Spring mặc định, lời gọi này chạy đồng bộ. SA có cần xác nhận hành vi thực tế không?
+- Đoạn cập nhật trạng thái KB khi ingestion hoàn tất đang bị comment out trong callbackIngestion. Trạng thái knowledge hiện được cập nhật ở đâu?
+- KBM là viết tắt của gì, và hệ thống KBM gồm những ứng dụng nào?
+- Lớp IntegrationService (cùng package service) và client IntegrationServiceEngine gọi tới endpoint nào? Có phải các Interface '(kbm-integration-service)' đã có trong model (Document API, KnowledgeBase API...) không? Nguồn phần này không có cấu hình URL.
+- kbm-integration-service là ứng dụng riêng hay là tên gọi khác của retrieval-service (APP-RETRIEVAL-SERVICE)? Model chưa có Application cho kbm-integration-service.
+- kbm-integration-service tự đọc file từ MinIO theo minioPath, hay chuyển đường dẫn cho một hệ thống khác (ví dụ pipeline embedding)? Hai hệ thống có dùng chung bucket minio.bucket không?
+- kbm-file-service dùng UserRepository và RoleRepository trên các bảng users và roles. Các bảng này có dùng chung CSDL với iam-service không, hay kbm-file-service có bản sao riêng? CSDL quan hệ là loại gì?
+- Trạng thái KnowledgeManagement có các giá trị STATUS_IS_DRAFT → STATUS_NOT_YET_APPLIED → STATUS_APPLIED. SA có muốn mô hình hoá vòng đời trạng thái này (transitions-to) không? Giá trị cụ thể của các hằng ErrorCode chưa thấy trong nguồn.
+- Ở dòng 1439, updateFileByKnowledgeId lưu UserRoleKnowledgeDetail với roleId là UUID ngẫu nhiên và không có status (comment ghi cần sửa logic). Đây có phải lỗi đã biết không?
+- Ở dòng 1150 và 1183, updateKnowledge kiểm tra existsKnowledgeManagementByKbName theo tên cũ (knowledge.getKbName()) thay vì tên mới, và shareKnowledge (dòng 1497) so role.getName() với mã UPDATE_KNOWLEDGE. Hành vi này có đúng ý đồ không?
+- AGENT_MANAGEMENT liên kết knowledge với agent (idAgent). Agent là thực thể nội bộ của kbm-file-service hay đại diện cho agent ở một hệ thống AI bên ngoài?
+- Các use case trong KnowledgeService được public qua Interface nào? Có thể là Knowledge API hoặc UserKnowledge API (kbm-file-service), nhưng controller không có trong phần nguồn này.
+- Kế hoạch migration Knowledge (tạo KnowledgeClient, xoá KnowledgeService/KnowledgeController khỏi file-service) đã được triển khai chưa? Hiện file-service vẫn đọc trực tiếp knowledge_management và user_role_knowledge_detail trong ReportService.
+- file-service và knowledge-service dùng chung một database PostgreSQL hay mỗi service có DB riêng?
+- file-service có bảng/entity User riêng (UserRepository) hay đọc chung bảng users của iam-service?
+- Bước 'OCR/analyst' trong pipeline upload gọi tới service nào: kbm-integration-service (Analyst API) hay một hệ thống OCR bên ngoài?
+- DigiSale và eDocman tích hợp với KBM thế nào: đẩy tài liệu vào qua API, hay được kbm-integration-service kéo về?
+- iam-service dùng Redis để làm gì (cache token, blacklist, session, khoá tài khoản)?
+- Redis pub/sub channel kbm:file:upload-status trong file-service hiện bị comment. Có kế hoạch bật cho scale-out không, và ai sẽ là consumer?
+- API Gateway là sản phẩm/ứng dụng nào (Spring Cloud Gateway, Kong...)? Gateway có gắn header X-User-ID sau khi gọi /internal/verify không?
+- Endpoint /actuator/** và mọi request khác của iam-service đang permitAll. Đây là thiết kế chủ đích, dựa vào Gateway bảo vệ biên, hay là cấu hình tạm?
+- AuthController ghi log cả password của người dùng khi đăng nhập lỗi (LOG_CANNOT_LOGIN). Cần SA xác nhận và yêu cầu sửa vì vi phạm quy tắc không log dữ liệu nhạy cảm.
+- API Gateway dùng sản phẩm gì (Spring Cloud Gateway, Kong, Ingress controller...) và thuộc hệ thống KBM hay hạ tầng dùng chung? Gateway có gọi /internal/verify cho mọi request tới các service khác (file-service, knowledge-service, retrieval-service...) không?
+- Các ứng dụng file-service, retrieval-service, kbm-knowledge-service và kbm-integration-service có cùng thuộc hệ thống aip-kbm không? Phần nguồn này chỉ chứng minh cho iam-service.
+- PostgreSQL và Redis trong docker-compose chỉ dùng cho môi trường local hay cũng phản ánh production? Database 'kbm' là riêng của iam-service hay dùng chung với các service KBM khác?
+- Việc phân quyền theo path/method của bảng permissions được thực thi ở đâu: Gateway, từng service hay iam-service? Nguồn hiện tại không thấy chỗ kiểm tra quyền.
+- Quyền seed mặc định khai báo UPDATE_USER là PUT /users và DELETE_USER là DELETE /users/*, nhưng UserController dùng POST /users/update/{userId} và POST /users/delete/{userId}. Đây là sai lệch cần xác nhận.
+- Khi xác thực bằng API Key, danh sách quyền chưa được nạp (dòng setPermissions đang bị comment). Request dùng API Key được phân quyền thế nào?
+- InternalAuthService đọc claim 'active' từ JWT, nhưng JWTProvider.generateAccessToken không ghi claim này. User xác thực bằng JWT có luôn bị coi là active = false không?
+- Cache user trong Redis theo API key không đặt TTL và không thấy cơ chế invalidate. User bị khoá (soft-delete, status LOCK) có còn được coi là active qua API Key không?
+- Phần nguồn này không có AuthController (login) và InternalAuthController, nên luồng đăng nhập và verify chưa được mô tả đầy đủ ở lượt này.
+- docker-compose.yml của iam-service chứa mật khẩu PostgreSQL dạng plaintext. Nên kiểm tra cách quản lý secret ở các môi trường thật.
+- LOG_SYSTEM_GENERATOR_PROMPT.md nhắc tới centralized logging (ELK/Loki), nhưng đây là prompt mẫu, không phải mô tả hiện trạng. Hệ thống thu gom log thực tế là gì?
+- APP-RETRIEVAL-SERVICE có đúng là module kbm-integration-service không? Trong pom, artifactId là retrieval-service và spring.application.name là RETRIEVAL-SERVICE, nhưng Jenkinsfile đặt SERVICE_NAME là integration-service và các Interface trong model gắn hậu tố kbm-integration-service.
+- Retrieval Engine và Ingestion Engine là hai hệ thống riêng hay cùng một engine? RetrievalEngineClient cũng khai báo /v1/ingestion/upload trên RETRIEVAL_ENGINE_URL, còn code service dùng IngestionEngineClient với INGESTION_ENGINE_URL. Các engine này (cùng Analyst Engine) thuộc hệ thống nào và do đội nào vận hành?
+- Các bảng DOCUMENTS, KNOWLEDGE_MANAGEMENT và KNOWLEDGE_MANAGEMENT_DETAIL có nằm trong database dùng chung với service sở hữu chúng (có thể là file-service hoặc kbm-knowledge-service) không? DocumentsEntity được đánh dấu @Immutable nhưng cấu hình ddl-auto bằng update vẫn có thể thay đổi schema bảng dùng chung.
+- Retrieval Engine định danh knowledge base bằng tên (kbName) hay bằng UUID? RetrievalService.getChunks truyền kbName vào tham số kb_id và có ghi chú TODO 'temporary fix'. Các endpoint khác lại truyền thẳng kb_id từ client.
+- Spring Security bị comment trong pom. Ai xác thực request đến service này? LoggingFilter nhắc X-Trace-ID do Gateway set và đọc X-User-ID từ header. API Gateway đã có trong model ở phần khác chưa?
+- Ứng dụng nào gọi các API của kbm-integration-service (Analyst, Category, Document, KnowledgeBase, Retrieval)? Phần nguồn này không cho thấy bên gọi.
+- logback-spring.xml ghi log ra iam-service.log và package Java là com.msb.ai.kbm.iamservice, có vẻ sao chép từ iam-service. Tên file log có cần sửa để không nhầm với log của iam-service trong hệ thống logging tập trung không?
+- Feign client INTEGRATION-ENGINE-SERVICE có phải là module kbm-integration-service (đã có các Interface IF-*-KBM-INTEGRATION-SERVICE nhưng chưa có Application) không? Nếu đúng, nên gộp 'Integration Engine Service' vào Application tương ứng.
+- Các endpoint /api/v1/internal/documents/* và /api/v1/internal/agents/by-knowledge của kbm-file-service thuộc Interface nào đã có (Document API, Agent API) hay là một Internal API riêng?
+- kbm-knowledge-service join trực tiếp bảng users (và có thể dùng chung CSDL với iam-service, file-service). Các service có dùng chung một CSDL PostgreSQL hay mỗi service có schema hoặc database riêng?
+- Bảng KNOWLEDGE_MANAGEMENT_DETAIL được map bởi class KnowledgeDocumentDetail, trong khi model có cả DE-KNOWLEDGE-DOCUMENT-DETAIL (KNOWLEDGE_DOCUMENT_DETAIL). Đây là hai bảng khác nhau hay trùng nghĩa?
+- Entity Knowledge (bảng 'knowledge', có title, content, category) và KnowledgeRepository không được KnowledgeController dùng. Đây là mô hình cũ hay còn được dùng ở nơi khác?
+- Controller tin trực tiếp header X-User-ID và X-User-Role. Có API Gateway hoặc iam-service xác thực và gán các header này trước khi request tới knowledge-service không?
+- Integration Engine đọc file từ MinIO theo minio_path trong yêu cầu ingestion phải không? Bucket aiep-kbm-prod do service nào quản lý (file-service)?
+- LOG_SYSTEM_GENERATOR_PROMPT.md mô tả một thiết kế logging (LogService bất đồng bộ, JSON logback, ELK hoặc Loki). Thiết kế này đã được áp dụng trong kbm-integration-service hay chỉ là prompt mẫu? Hệ thống thu thập log tập trung thực tế là gì?
+- Agent (idAgent trong AgentManagementDTO) là hệ thống hoặc ứng dụng AI agent nào sử dụng knowledge base? Agent có gọi Retrieval API không?
+- Endpoint /add và /files/update gọi ingestion đồng bộ hay bất đồng bộ (trả traceId)? Có Event hoặc callback báo trạng thái ingestion (PROCESSING/COMPLETED) không?
+- DocumentServiceClient và AgentServiceClient trỏ tới service nào (URL hoặc tên Feign)? Có phải lần lượt là Document API và Agent API của kbm-file-service không?
+- IntegrationServiceClient có tương ứng với kbm-integration-service không? Model có các Interface của kbm-integration-service nhưng chưa có Application tương ứng. Tài liệu tách getTotalChunksByKnowledgeId sang IntegrationEngineClient, còn code gọi qua IntegrationServiceClient. Service nào thực sự cung cấp năng lực này?
+- Hiện cả kbm-file-service (IF-KNOWLEDGE-API-KBM-FILE-SERVICE, IF-USERKNOWLEDGE-API-KBM-FILE-SERVICE) và kbm-knowledge-service đều có Knowledge API, trong khi tài liệu ghi chức năng đang được migrate từ file-service. Bản nào đang phục vụ traffic? UserKnowledge API (/api/v1/users/{user_id}/knowledge-bases) đã chuyển sang knowledge-service chưa?
+- Tài liệu mô tả việc đồng bộ quyền xuống document (syncRoleToDocumentsInternal, syncRoleToNewDocumentsOnly), xoá user_role_document_detail khi thu hồi quyền và đồng bộ isPublic xuống document. Code knowledge-service hiện không làm các việc này, chỉ ghi log. Phần này do service nào đảm nhận, hay đang là khoảng trống sau migrate?
+- validateOwnershipUnitAsDepartmentTag hiện là no-op, nên ownershipUnit không còn được kiểm tra với bảng tagging. Có kế hoạch gọi kbm-file-service để kiểm tra không?
+- deleteKnowledgePermission dùng username làm userId. Việc resolve username sang userId sẽ do iam-service hay service khác đảm nhận?
+- Knowledge-service dùng CSDL nào, và có dùng chung schema với iam-service không? Projection trả username/fullName (join bảng users), và bảng roles được đọc trực tiếp qua RoleRepository.
+- DE-KNOWLEDGE (knowledge) và DE-KNOWLEDGE-MANAGEMENT (KNOWLEDGE_MANAGEMENT) là hai bảng khác nhau hay trùng khái niệm?
+- addFileKnowledge, updateKnowledge và updateFileByKnowledgeId gọi đồng bộ document service và ingestion bên trong @Transactional. Nếu ingestion lỗi sau khi DB local đã ghi, hoặc ghi local rollback sau khi checksum hay tag đã cập nhật ở service khác, thì có cơ chế bù trừ nào không?
+- Bucket MinIO (ErrorCode.MINIO_BUCKET) thuộc quyền quản lý của service nào?
+
+## Ý AI bị engine loại (không khớp nguồn)
+
+- elements[0] System "KBM": sai schema System: type: Invalid option: expected one of "internal"|"external"; category: Invalid option: expected one of "business"|"application-platform"|"data-platform"|"integration"|"observability"|"security"|"infrastructure"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"
+- elements[1] DataStore "PostgreSQL (file-service)": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized keys: "technology", "access"
+- elements[2] DataStore "MinIO / S3 Object Storage": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized keys: "technology", "zones"
+- elements[3] Service "Eureka Service Registry": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "technology"
+- elements[4] Service "Embedding Service": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized keys: "endpoint_default", "protocol"
+- elements[5] Service "Pre Processing Service": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized keys: "response_dto", "returns"
+- elements[6] Service "API Gateway": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"
+- elements[7] Application "KBM Frontend": sai schema Application: type: Invalid option: expected one of "web"|"mobile"|"backend"|"desktop"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"
+- elements[8] Interface "WebSocket STOMP (kbm-file-service)": sai schema Interface: type: Invalid option: expected one of "rest"|"grpc"|"event"|"messaging"|"batch"|"other"; : Unrecognized keys: "endpoint", "broker_prefixes", "app_prefix", "user_prefix"
+- elements[9] Event "File processing status (upload/review)": sai schema Event: type: Invalid option: expected one of "domain"|"integration"|"system"; delivery_type: Invalid option: expected one of "messaging"|"webhook"|"callback"|"other"
+- elements[10] Actor "Người dùng KBM": sai schema Actor: type: Invalid option: expected one of "human"|"application"|"system"
+- elements[12] ServiceCapability "Đánh giá chất lượng tài liệu (quality review / OCR)": root#0:kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java:28: không tìm thấy đoạn trích dẫn trong nguồn
+- elements[22] Flow "Upload và ingestion tài liệu": sai schema Flow: trigger: Invalid option: expected one of "api"|"event"|"schedule"|"user"|"system"; : Unrecognized key: "steps"
+- elements[23] DataStore "MinIO Object Storage": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized keys: "technology", "buckets_constants", "default_bucket_config"
+- elements[24] DataStore "CSDL quan hệ của kbm-file-service": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized key: "access"
+- elements[25] Service "Dịch vụ gửi email": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"
+- elements[26] System "DigiSale": sai schema System: type: Invalid option: expected one of "internal"|"external"; category: Invalid option: expected one of "business"|"application-platform"|"data-platform"|"integration"|"observability"|"security"|"infrastructure"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "role"
+- elements[27] System "eDocman": sai schema System: type: Invalid option: expected one of "internal"|"external"; category: Invalid option: expected one of "business"|"application-platform"|"data-platform"|"integration"|"observability"|"security"|"infrastructure"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "role"
+- elements[28] UseCase "Xem danh sách tri thức đã tạo hoặc được chia sẻ": sai schema UseCase: : Unrecognized key: "endpoint"
+- elements[29] UseCase "Tạo và cập nhật tri thức từ tài liệu đã tải lên": sai schema UseCase: : Unrecognized key: "endpoints"
+- elements[30] UseCase "Quản lý phiên bản tri thức": sai schema UseCase: : Unrecognized key: "endpoints"
+- elements[31] UseCase "Cấp và thu hồi quyền thao tác trên tri thức": sai schema UseCase: : Unrecognized key: "endpoints"
+- elements[32] UseCase "Đặt chế độ chia sẻ công khai/riêng tư cho tri thức": sai schema UseCase: : Unrecognized key: "endpoint"
+- elements[33] UseCase "Tìm kiếm tri thức và tài liệu theo từ khoá": sai schema UseCase: : Unrecognized key: "endpoints"
+- elements[34] UseCase "Xem tri thức của một người dùng": sai schema UseCase: : Unrecognized key: "endpoint"
+- elements[36] UseCase "Xem thông báo chia sẻ tài liệu": sai schema UseCase: : Unrecognized key: "endpoint"
+- elements[37] UseCase "Xem chỉ số dashboard tri thức": sai schema UseCase: : Unrecognized key: "endpoint"
+- elements[38] UseCase "Xuất báo cáo tổng hợp ra Excel": sai schema UseCase: : Unrecognized key: "endpoint"
+- elements[39] DataStore "KBM PostgreSQL database": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized keys: "technology", "extensions"
+- elements[40] Event "UploadStatusMessage": sai schema Event: type: Invalid option: expected one of "domain"|"integration"|"system"; delivery_type: Invalid option: expected one of "messaging"|"webhook"|"callback"|"other"; : Unrecognized keys: "statuses", "payload"
+- elements[41] Interface "WebSocket topic /topic/documents/review-quality": sai schema Interface: type: Invalid option: expected one of "rest"|"grpc"|"event"|"messaging"|"batch"|"other"; : Unrecognized key: "destination"
+- elements[42] Flow "Luồng xử lý upload tài liệu (UploadStatus)": sai schema Flow: trigger: Invalid option: expected one of "api"|"event"|"schedule"|"user"|"system"; : Unrecognized keys: "steps", "terminal_alternatives"
+- elements[43] Application "Ingress/API Gateway": sai schema Application: type: Invalid option: expected one of "web"|"mobile"|"backend"|"desktop"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "headers"
+- elements[44] UseCase "Upload tài liệu và đánh giá chất lượng": sai schema UseCase: : Unrecognized key: "scores"
+- elements[46] UseCase "Phân quyền người dùng trên knowledge base và tài liệu": sai schema UseCase: : Unrecognized key: "roles_seen"
+- elements[50] ServiceCapability "Tạo presigned URL tải file": sai schema ServiceCapability: : Unrecognized key: "default_expiry_days"
+- elements[51] Application "Eureka Service Registry": sai schema Application: type: Invalid option: expected one of "web"|"mobile"|"backend"|"desktop"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "technology"
+- elements[52] ServiceCapability "Đánh giá chất lượng và OCR tài liệu": sai schema ServiceCapability: : Unrecognized keys: "metrics", "pass_threshold"
+- elements[53] ServiceCapability "Phát hiện tài liệu trùng lặp bằng checksum SHA-256": sai schema ServiceCapability: : Unrecognized key: "algorithm"
+- elements[54] ServiceCapability "Kiểm tra định dạng nội dung file bằng Apache Tika": sai schema ServiceCapability: : Unrecognized key: "allowed_types"
+- elements[55] Flow "Pipeline xử lý tài liệu tải lên (bất đồng bộ)": sai schema Flow: trigger: Invalid option: expected one of "api"|"event"|"schedule"|"user"|"system"; : Unrecognized keys: "steps", "compensation"
+- elements[56] Interface "WebSocket thông báo trạng thái upload (kbm-file-service)": sai schema Interface: type: Invalid option: expected one of "rest"|"grpc"|"event"|"messaging"|"batch"|"other"
+- elements[60] UseCase "Phân quyền xem/sửa tài liệu cho người dùng": sai schema UseCase: : Unrecognized key: "rules"
+- elements[65] Service "kbm-integration-service": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized keys: "client_class", "local_wrapper"
+- elements[66] DataStore "Database của kbm-file-service": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"
+- elements[67] Interface "WebSocket upload status (kbm-file-service)": sai schema Interface: type: Invalid option: expected one of "rest"|"grpc"|"event"|"messaging"|"batch"|"other"; : Unrecognized key: "topics_seen"
+- elements[68] Event "Callback ingestion tài liệu": sai schema Event: type: Invalid option: expected one of "domain"|"integration"|"system"; delivery_type: Invalid option: expected one of "messaging"|"webhook"|"callback"|"other"; : Unrecognized key: "payload_fields_seen"
+- elements[69] ServiceCapability "Upload tài liệu (xử lý OCR/Analyst bất đồng bộ)": sai schema ServiceCapability: : Unrecognized keys: "allowed_types", "sync_response_status"
+- elements[70] ServiceCapability "Đánh giá chất lượng tài liệu": sai schema ServiceCapability: : Unrecognized key: "scores"
+- elements[74] ServiceCapability "Gửi tài liệu vào ingestion cho knowledge base": sai schema ServiceCapability: : Unrecognized key: "request_fields_seen"
+- elements[75] ServiceCapability "Phân quyền người dùng trên tài liệu": sai schema ServiceCapability: : Unrecognized key: "roles_seen"
+- elements[78] Actor "Người dùng tải tài liệu": sai schema Actor: type: Invalid option: expected one of "human"|"application"|"system"; : Unrecognized key: "identity_headers"
+- elements[80] Flow "Vòng đời tài liệu: upload → ingestion → staging": sai schema Flow: trigger: Invalid option: expected one of "api"|"event"|"schedule"|"user"|"system"; : Unrecognized key: "steps"
+- elements[81] ServiceCapability "Ingestion tài liệu vào knowledge base": sai schema ServiceCapability: : Unrecognized keys: "operation", "payload"
+- elements[82] ServiceCapability "Truy vấn số chunk của tài liệu theo knowledge": sai schema ServiceCapability: : Unrecognized key: "operation"
+- elements[83] Actor "Chủ sở hữu tri thức": sai schema Actor: type: Invalid option: expected one of "human"|"application"|"system"
+- elements[84] Actor "Đồng sở hữu tri thức": sai schema Actor: type: Invalid option: expected one of "human"|"application"|"system"
+- elements[85] Actor "Người dùng được chia sẻ tri thức": sai schema Actor: type: Invalid option: expected one of "human"|"application"|"system"
+- elements[94] Flow "Nạp tài liệu vào tri thức (ingestion)": sai schema Flow: trigger: Invalid option: expected one of "api"|"event"|"schedule"|"user"|"system"; : Unrecognized key: "steps"
+- elements[95] System "KBM (Knowledge Base Management)": sai schema System: type: Invalid option: expected one of "internal"|"external"; category: Invalid option: expected one of "business"|"application-platform"|"data-platform"|"integration"|"observability"|"security"|"infrastructure"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"
+- elements[96] Application "API Gateway": sai schema Application: type: Invalid option: expected one of "web"|"mobile"|"backend"|"desktop"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"
+- elements[97] Service "Eureka Service Discovery (eureka-service)": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "port"
+- elements[98] DataStore "Redis (iam-service)": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized key: "client"
+- elements[99] DataStore "IAM PostgreSQL Database": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized key: "engine"
+- elements[100] DataStore "File Service PostgreSQL Database": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized key: "engine"
+- elements[101] Interface "Upload Status WebSocket (kbm-file-service)": sai schema Interface: type: Invalid option: expected one of "rest"|"grpc"|"event"|"messaging"|"batch"|"other"; : Unrecognized keys: "endpoint", "topic"
+- elements[102] Event "UploadStatusMessage (upload status)": sai schema Event: type: Invalid option: expected one of "domain"|"integration"|"system"; delivery_type: Invalid option: expected one of "messaging"|"webhook"|"callback"|"other"; : Unrecognized keys: "destination", "statuses"
+- elements[103] Actor "Người dùng Frontend": sai schema Actor: type: Invalid option: expected one of "human"|"application"|"system"; : Unrecognized key: "auth"
+- elements[104] Actor "Đối tác B2B (API key)": sai schema Actor: type: Invalid option: expected one of "human"|"application"|"system"; : Unrecognized key: "auth"
+- elements[106] ServiceCapability "Xác thực token/API key cho Gateway": sai schema ServiceCapability: : Unrecognized key: "endpoint"
+- elements[107] ServiceCapability "Đăng nhập và cấp token": sai schema ServiceCapability: : Unrecognized key: "endpoint"
+- elements[110] System "KBM (aip-kbm)": sai schema System: type: Invalid option: expected one of "internal"|"external"; category: Invalid option: expected one of "business"|"application-platform"|"data-platform"|"integration"|"observability"|"security"|"infrastructure"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized keys: "project_name", "package_root"
+- elements[111] DataStore "PostgreSQL (kbm)": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized keys: "technology", "database"
+- elements[112] DataStore "Redis (cache user theo API key)": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized keys: "technology", "key", "value"
+- elements[113] Actor "Quản trị viên (Admin)": sai schema Actor: type: Invalid option: expected one of "human"|"application"|"system"
+- elements[114] UseCase "Quản lý người dùng": sai schema UseCase: : Unrecognized key: "operations"
+- elements[116] UseCase "Quản lý danh mục quyền (Permission)": sai schema UseCase: : Unrecognized key: "operations"
+- elements[119] UseCase "Cấp API Key cho người dùng": sai schema UseCase: : Unrecognized key: "rule"
+- elements[121] ServiceCapability "Xác thực JWT": sai schema ServiceCapability: : Unrecognized keys: "algorithm", "token_ttl", "claims"
+- elements[122] ServiceCapability "Xác thực API Key": sai schema ServiceCapability: : Unrecognized key: "hashing"
+- elements[123] ServiceCapability "Ghi audit log request/response bất đồng bộ": sai schema ServiceCapability: : Unrecognized key: "mechanism"
+- elements[124] System "aip-kbm": sai schema System: type: Invalid option: expected one of "internal"|"external"; category: Invalid option: expected one of "business"|"application-platform"|"data-platform"|"integration"|"observability"|"security"|"infrastructure"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"
+- elements[125] Service "Analyst Engine": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized keys: "base_url_env", "protocol"
+- elements[126] Service "Retrieval Engine": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized keys: "base_url_env", "protocol"
+- elements[127] Service "Ingestion Engine": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized keys: "base_url_env", "protocol"
+- elements[128] Service "Eureka Service Discovery": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "url_env"
+- elements[129] ServiceCapability "Quality Review (Analyst Engine)": sai schema ServiceCapability: : Unrecognized key: "endpoint"
+- elements[130] ServiceCapability "OCR and Quality (Analyst Engine)": sai schema ServiceCapability: : Unrecognized keys: "endpoint", "content_type"
+- elements[131] ServiceCapability "Retrieval Search (Retrieval Engine)": sai schema ServiceCapability: : Unrecognized key: "endpoint"
+- elements[132] ServiceCapability "Get Categories (Retrieval Engine)": sai schema ServiceCapability: : Unrecognized key: "endpoint"
+- elements[133] ServiceCapability "Get Document Chunks (Retrieval Engine)": sai schema ServiceCapability: : Unrecognized key: "endpoint"
+- elements[134] ServiceCapability "Get Chunk Info (Retrieval Engine)": sai schema ServiceCapability: : Unrecognized key: "endpoint"
+- elements[135] ServiceCapability "Ingestion Upload (Ingestion Engine)": sai schema ServiceCapability: : Unrecognized key: "endpoint"
+- elements[136] DataStore "PostgreSQL (kbm-integration-service)": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized keys: "technology", "url_env", "ddl_auto"
+- elements[141] Application "Integration Engine Service": sai schema Application: type: Invalid option: expected one of "web"|"mobile"|"backend"|"desktop"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized keys: "service_id", "url_config"
+- elements[142] Application "Eureka Server": sai schema Application: type: Invalid option: expected one of "web"|"mobile"|"backend"|"desktop"|"other"; status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "role"
+- elements[143] ApplicationComponent "kbm-base-starter": sai schema ApplicationComponent: type: Invalid option: expected one of "frontend-shell"|"module"|"micro-frontend"|"shared-library"|"plugin"|"other"; : Unrecognized key: "version"
+- elements[144] DataStore "PostgreSQL database (kbm-knowledge-service)": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized keys: "technology", "ddl_auto"
+- elements[145] DataStore "MinIO bucket aiep-kbm-prod": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized key: "technology"
+- elements[146] Service "Knowledge Service": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "base_path"
+- elements[147] Service "Dịch vụ tài liệu nội bộ (kbm-file-service)": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "base_path"
+- elements[148] Service "Dịch vụ ingestion tài liệu (Integration Engine)": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "endpoints"
+- elements[150] ServiceCapability "Quản lý phiên bản tri thức": sai schema ServiceCapability: : Unrecognized key: "actions"
+- elements[151] ServiceCapability "Phân quyền trên tri thức": sai schema ServiceCapability: : Unrecognized key: "roles"
+- elements[158] Service "IntegrationService": sai schema Service: status: Invalid option: expected one of "active"|"planned"|"deprecated"; : Unrecognized key: "client"
+- elements[161] DataStore "MinIO": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized key: "kind"
+- elements[162] DataStore "CSDL quan hệ kbm-knowledge-service": sai schema DataStore: type: Invalid option: expected one of "relational"|"nosql"|"cache"|"object-storage"|"file"|"vector"|"search"|"message-store"|"other"; : Unrecognized key: "access"
+- elements[163] UseCase "Tạo knowledge base kèm tài liệu và gửi ingestion": sai schema UseCase: : Unrecognized key: "endpoint"
+- elements[164] UseCase "Cấp và thu hồi quyền user trên knowledge": sai schema UseCase: : Unrecognized key: "endpoints"
+- elements[166] UseCase "Thay đổi visibility (public/private) của knowledge": sai schema UseCase: : Unrecognized key: "endpoint"
+- relationships[0] KBM -contains-> APP-FILE-SERVICE: không tìm thấy KBM trong model hay trong các phần tử được giữ lại
+- relationships[1] APP-FILE-SERVICE -accesses-> PostgreSQL (file-service): không tìm thấy PostgreSQL (file-service) trong model hay trong các phần tử được giữ lại
+- relationships[2] APP-FILE-SERVICE -writes-> MinIO / S3 Object Storage: không tìm thấy MinIO / S3 Object Storage trong model hay trong các phần tử được giữ lại
+- relationships[3] DE-FILE-METADATA -stored-in-> PostgreSQL (file-service): không tìm thấy PostgreSQL (file-service) trong model hay trong các phần tử được giữ lại
+- relationships[4] APP-FILE-SERVICE -depends-on-> Eureka Service Registry: không tìm thấy Eureka Service Registry trong model hay trong các phần tử được giữ lại
+- relationships[5] APP-FILE-SERVICE -calls-> Embedding Service: không tìm thấy Embedding Service trong model hay trong các phần tử được giữ lại
+- relationships[6] APP-FILE-SERVICE -calls-> Pre Processing Service: không tìm thấy Pre Processing Service trong model hay trong các phần tử được giữ lại
+- relationships[11] WebSocket STOMP (kbm-file-service) -exposed-by-> APP-FILE-SERVICE: không tìm thấy WebSocket STOMP (kbm-file-service) trong model hay trong các phần tử được giữ lại
+- relationships[12] APP-FILE-SERVICE -publishes-> File processing status (upload/review): không tìm thấy File processing status (upload/review) trong model hay trong các phần tử được giữ lại
+- relationships[13] KBM Frontend -subscribes-> File processing status (upload/review): không tìm thấy KBM Frontend trong model hay trong các phần tử được giữ lại
+- relationships[14] KBM Frontend -uses-> API Gateway: không tìm thấy KBM Frontend trong model hay trong các phần tử được giữ lại
+- relationships[16] APP-FILE-SERVICE -provides-> Đánh giá chất lượng tài liệu (quality review / OCR): không tìm thấy Đánh giá chất lượng tài liệu (quality review / OCR) trong model hay trong các phần tử được giữ lại
+- relationships[24] Người dùng KBM -participates-in-> Upload và kiểm tra chất lượng tài liệu: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[25] Người dùng KBM -participates-in-> Chia sẻ và phân quyền tài liệu: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[26] Người dùng KBM -participates-in-> Gán knowledge base cho agent: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[27] Upload và kiểm tra chất lượng tài liệu -realized-by-> Upload và ingestion tài liệu: không tìm thấy Upload và ingestion tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[30] APP-FILE-SERVICE -accesses-> MinIO Object Storage: không tìm thấy MinIO Object Storage trong model hay trong các phần tử được giữ lại
+- relationships[31] APP-FILE-SERVICE -accesses-> CSDL quan hệ của kbm-file-service: không tìm thấy CSDL quan hệ của kbm-file-service trong model hay trong các phần tử được giữ lại
+- relationships[32] DE-FILE-METADATA -stored-in-> CSDL quan hệ của kbm-file-service: không tìm thấy CSDL quan hệ của kbm-file-service trong model hay trong các phần tử được giữ lại
+- relationships[33] APP-FILE-SERVICE -uses-> Dịch vụ gửi email: không tìm thấy Dịch vụ gửi email trong model hay trong các phần tử được giữ lại
+- relationships[37] DE-KNOWLEDGE-VERSION-DOCUMENT-ACTION -relates-to-> DE-DOCUMENTS: root#0:kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/entity/KnowledgeVersionDocumentAction.java:36-38: không tìm thấy đoạn trích dẫn trong nguồn
+- relationships[59] Người dùng KBM -participates-in-> Xem danh sách tri thức đã tạo hoặc được chia sẻ: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[60] Người dùng KBM -participates-in-> Tạo và cập nhật tri thức từ tài liệu đã tải lên: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[61] Người dùng KBM -participates-in-> Quản lý phiên bản tri thức: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[62] Người dùng KBM -participates-in-> Cấp và thu hồi quyền thao tác trên tri thức: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[63] Người dùng KBM -participates-in-> Đặt chế độ chia sẻ công khai/riêng tư cho tri thức: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[64] Người dùng KBM -participates-in-> Tìm kiếm tri thức và tài liệu theo từ khoá: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[65] Người dùng KBM -participates-in-> Xem thông báo chia sẻ tài liệu: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[66] Người dùng KBM -participates-in-> Chia sẻ tài liệu qua email hoặc username: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[67] Người dùng KBM -participates-in-> Xem chỉ số dashboard tri thức: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[68] Người dùng KBM -participates-in-> Xuất báo cáo tổng hợp ra Excel: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[69] Người dùng KBM -participates-in-> Xem tri thức của một người dùng: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[70] Xem danh sách tri thức đã tạo hoặc được chia sẻ -realized-by-> IF-KNOWLEDGE-API-KBM-FILE-SERVICE: không tìm thấy Xem danh sách tri thức đã tạo hoặc được chia sẻ trong model hay trong các phần tử được giữ lại
+- relationships[71] Tạo và cập nhật tri thức từ tài liệu đã tải lên -realized-by-> IF-KNOWLEDGE-API-KBM-FILE-SERVICE: không tìm thấy Tạo và cập nhật tri thức từ tài liệu đã tải lên trong model hay trong các phần tử được giữ lại
+- relationships[72] Quản lý phiên bản tri thức -realized-by-> IF-KNOWLEDGE-API-KBM-FILE-SERVICE: không tìm thấy Quản lý phiên bản tri thức trong model hay trong các phần tử được giữ lại
+- relationships[73] Cấp và thu hồi quyền thao tác trên tri thức -realized-by-> IF-KNOWLEDGE-API-KBM-FILE-SERVICE: không tìm thấy Cấp và thu hồi quyền thao tác trên tri thức trong model hay trong các phần tử được giữ lại
+- relationships[74] Đặt chế độ chia sẻ công khai/riêng tư cho tri thức -realized-by-> IF-KNOWLEDGE-API-KBM-FILE-SERVICE: không tìm thấy Đặt chế độ chia sẻ công khai/riêng tư cho tri thức trong model hay trong các phần tử được giữ lại
+- relationships[75] Tìm kiếm tri thức và tài liệu theo từ khoá -realized-by-> IF-KNOWLEDGE-API-KBM-FILE-SERVICE: không tìm thấy Tìm kiếm tri thức và tài liệu theo từ khoá trong model hay trong các phần tử được giữ lại
+- relationships[76] Xem thông báo chia sẻ tài liệu -realized-by-> IF-NOTIFICATION-API-KBM-FILE-SERVICE: không tìm thấy Xem thông báo chia sẻ tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[77] Xem chỉ số dashboard tri thức -realized-by-> IF-REPORT-API-KBM-FILE-SERVICE: không tìm thấy Xem chỉ số dashboard tri thức trong model hay trong các phần tử được giữ lại
+- relationships[78] Xuất báo cáo tổng hợp ra Excel -realized-by-> IF-REPORT-API-KBM-FILE-SERVICE: không tìm thấy Xuất báo cáo tổng hợp ra Excel trong model hay trong các phần tử được giữ lại
+- relationships[79] Xem tri thức của một người dùng -realized-by-> IF-USERKNOWLEDGE-API-KBM-FILE-SERVICE: không tìm thấy Xem tri thức của một người dùng trong model hay trong các phần tử được giữ lại
+- relationships[80] APP-FILE-SERVICE -accesses-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[81] APP-FILE-SERVICE -publishes-> UploadStatusMessage: không tìm thấy UploadStatusMessage trong model hay trong các phần tử được giữ lại
+- relationships[82] WebSocket topic /topic/documents/review-quality -exposed-by-> APP-FILE-SERVICE: không tìm thấy WebSocket topic /topic/documents/review-quality trong model hay trong các phần tử được giữ lại
+- relationships[83] UploadStatusMessage -relates-to-> WebSocket topic /topic/documents/review-quality: không tìm thấy UploadStatusMessage trong model hay trong các phần tử được giữ lại
+- relationships[84] Ingress/API Gateway -calls-> APP-FILE-SERVICE: không tìm thấy Ingress/API Gateway trong model hay trong các phần tử được giữ lại
+- relationships[85] Người dùng KBM -participates-in-> Upload tài liệu và đánh giá chất lượng: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[86] Người dùng KBM -participates-in-> Chia sẻ tài liệu qua email và nhận thông báo: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[87] Người dùng KBM -participates-in-> Phân quyền người dùng trên knowledge base và tài liệu: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[88] Người dùng KBM -participates-in-> Quản lý phiên bản knowledge base: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[89] Upload tài liệu và đánh giá chất lượng -realized-by-> Luồng xử lý upload tài liệu (UploadStatus): không tìm thấy Upload tài liệu và đánh giá chất lượng trong model hay trong các phần tử được giữ lại
+- relationships[90] Upload tài liệu và đánh giá chất lượng -realized-by-> APP-FILE-SERVICE: không tìm thấy Upload tài liệu và đánh giá chất lượng trong model hay trong các phần tử được giữ lại
+- relationships[92] Phân quyền người dùng trên knowledge base và tài liệu -realized-by-> APP-FILE-SERVICE: không tìm thấy Phân quyền người dùng trên knowledge base và tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[96] APP-FILE-SERVICE -provides-> Tạo presigned URL tải file: không tìm thấy Tạo presigned URL tải file trong model hay trong các phần tử được giữ lại
+- relationships[100] DE-DOCUMENTS -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[101] DE-USERS -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[102] DE-ROLES -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[103] DE-KNOWLEDGE-MANAGEMENT -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[104] DE-KNOWLEDGE-MANAGEMENT-DETAIL -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[105] DE-KNOWLEDGE-VERSION -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[106] DE-KNOWLEDGE-VERSION-DOCUMENT -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[107] DE-USER-ROLE-DOCUMENTS-DETAIL -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[108] DE-USER-ROLE-KNOWLEDGE-DETAIL -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[109] DE-AGENT-MANAGEMENT -stored-in-> KBM PostgreSQL database: không tìm thấy KBM PostgreSQL database trong model hay trong các phần tử được giữ lại
+- relationships[110] APP-FILE-SERVICE -writes-> MinIO Object Storage: không tìm thấy MinIO Object Storage trong model hay trong các phần tử được giữ lại
+- relationships[111] APP-FILE-SERVICE -reads-> MinIO Object Storage: không tìm thấy MinIO Object Storage trong model hay trong các phần tử được giữ lại
+- relationships[112] DE-VERSION-DOCUMENT -relates-to-> MinIO Object Storage: không tìm thấy MinIO Object Storage trong model hay trong các phần tử được giữ lại
+- relationships[113] APP-FILE-SERVICE -depends-on-> Eureka Service Registry: không tìm thấy Eureka Service Registry trong model hay trong các phần tử được giữ lại
+- relationships[114] APP-FILE-SERVICE -uses-> Đánh giá chất lượng và OCR tài liệu: không tìm thấy Đánh giá chất lượng và OCR tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[115] APP-FILE-SERVICE -provides-> Phát hiện tài liệu trùng lặp bằng checksum SHA-256: không tìm thấy Phát hiện tài liệu trùng lặp bằng checksum SHA-256 trong model hay trong các phần tử được giữ lại
+- relationships[116] Phát hiện tài liệu trùng lặp bằng checksum SHA-256 -writes-> DE-CHECKSUM-DOCUMENT: không tìm thấy Phát hiện tài liệu trùng lặp bằng checksum SHA-256 trong model hay trong các phần tử được giữ lại
+- relationships[117] APP-FILE-SERVICE -provides-> Kiểm tra định dạng nội dung file bằng Apache Tika: không tìm thấy Kiểm tra định dạng nội dung file bằng Apache Tika trong model hay trong các phần tử được giữ lại
+- relationships[118] WebSocket thông báo trạng thái upload (kbm-file-service) -exposed-by-> APP-FILE-SERVICE: không tìm thấy WebSocket thông báo trạng thái upload (kbm-file-service) trong model hay trong các phần tử được giữ lại
+- relationships[119] Tải lên tài liệu -realized-by-> Pipeline xử lý tài liệu tải lên (bất đồng bộ): không tìm thấy Pipeline xử lý tài liệu tải lên (bất đồng bộ) trong model hay trong các phần tử được giữ lại
+- relationships[120] Pipeline xử lý tài liệu tải lên (bất đồng bộ) -uses-> Phát hiện tài liệu trùng lặp bằng checksum SHA-256: không tìm thấy Pipeline xử lý tài liệu tải lên (bất đồng bộ) trong model hay trong các phần tử được giữ lại
+- relationships[121] Pipeline xử lý tài liệu tải lên (bất đồng bộ) -uses-> Đánh giá chất lượng và OCR tài liệu: không tìm thấy Pipeline xử lý tài liệu tải lên (bất đồng bộ) trong model hay trong các phần tử được giữ lại
+- relationships[122] Pipeline xử lý tài liệu tải lên (bất đồng bộ) -writes-> DE-DOCUMENT-ANALYST: không tìm thấy Pipeline xử lý tài liệu tải lên (bất đồng bộ) trong model hay trong các phần tử được giữ lại
+- relationships[123] Pipeline xử lý tài liệu tải lên (bất đồng bộ) -writes-> DE-VERSION-DOCUMENT: không tìm thấy Pipeline xử lý tài liệu tải lên (bất đồng bộ) trong model hay trong các phần tử được giữ lại
+- relationships[124] Pipeline xử lý tài liệu tải lên (bất đồng bộ) -writes-> DE-DOCUMENTS: không tìm thấy Pipeline xử lý tài liệu tải lên (bất đồng bộ) trong model hay trong các phần tử được giữ lại
+- relationships[125] Pipeline xử lý tài liệu tải lên (bất đồng bộ) -writes-> MinIO Object Storage: không tìm thấy Pipeline xử lý tài liệu tải lên (bất đồng bộ) trong model hay trong các phần tử được giữ lại
+- relationships[126] Kiểm tra chất lượng tài liệu (review) -uses-> Đánh giá chất lượng và OCR tài liệu: không tìm thấy Đánh giá chất lượng và OCR tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[127] Người dùng KBM -participates-in-> Xem thông báo tài liệu được chia sẻ: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[128] Người dùng KBM -participates-in-> Tải lên tài liệu: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[129] Người dùng KBM -subscribes-> UploadStatusMessage: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[134] Phân quyền xem/sửa tài liệu cho người dùng -writes-> DE-USER-ROLE-DOCUMENTS-DETAIL: không tìm thấy Phân quyền xem/sửa tài liệu cho người dùng trong model hay trong các phần tử được giữ lại
+- relationships[135] Phân quyền xem/sửa tài liệu cho người dùng -reads-> DE-ROLES: không tìm thấy Phân quyền xem/sửa tài liệu cho người dùng trong model hay trong các phần tử được giữ lại
+- relationships[138] Tải xuống tài liệu -reads-> MinIO Object Storage: không tìm thấy MinIO Object Storage trong model hay trong các phần tử được giữ lại
+- relationships[142] APP-FILE-SERVICE -calls-> kbm-integration-service: không tìm thấy kbm-integration-service trong model hay trong các phần tử được giữ lại
+- relationships[143] APP-FILE-SERVICE -accesses-> Database của kbm-file-service: không tìm thấy Database của kbm-file-service trong model hay trong các phần tử được giữ lại
+- relationships[144] DE-DOCUMENTS -stored-in-> Database của kbm-file-service: không tìm thấy Database của kbm-file-service trong model hay trong các phần tử được giữ lại
+- relationships[151] WebSocket upload status (kbm-file-service) -exposed-by-> APP-FILE-SERVICE: không tìm thấy WebSocket upload status (kbm-file-service) trong model hay trong các phần tử được giữ lại
+- relationships[152] Callback ingestion tài liệu -triggers-> Xử lý callback ingestion và chuyển file sang staging: không tìm thấy Callback ingestion tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[153] APP-FILE-SERVICE -provides-> Upload tài liệu (xử lý OCR/Analyst bất đồng bộ): không tìm thấy Upload tài liệu (xử lý OCR/Analyst bất đồng bộ) trong model hay trong các phần tử được giữ lại
+- relationships[154] APP-FILE-SERVICE -provides-> Đánh giá chất lượng tài liệu: không tìm thấy Đánh giá chất lượng tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[158] APP-FILE-SERVICE -provides-> Gửi tài liệu vào ingestion cho knowledge base: không tìm thấy Gửi tài liệu vào ingestion cho knowledge base trong model hay trong các phần tử được giữ lại
+- relationships[159] APP-FILE-SERVICE -provides-> Phân quyền người dùng trên tài liệu: không tìm thấy Phân quyền người dùng trên tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[162] Người dùng tải tài liệu -participates-in-> Upload và đánh giá chất lượng tài liệu: không tìm thấy Người dùng tải tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[163] Upload và đánh giá chất lượng tài liệu -realized-by-> Đánh giá chất lượng tài liệu: không tìm thấy Đánh giá chất lượng tài liệu trong model hay trong các phần tử được giữ lại
+- relationships[164] Upload và đánh giá chất lượng tài liệu -realized-by-> Upload tài liệu (xử lý OCR/Analyst bất đồng bộ): không tìm thấy Upload tài liệu (xử lý OCR/Analyst bất đồng bộ) trong model hay trong các phần tử được giữ lại
+- relationships[165] kbm-integration-service -provides-> Ingestion tài liệu vào knowledge base: không tìm thấy kbm-integration-service trong model hay trong các phần tử được giữ lại
+- relationships[166] kbm-integration-service -provides-> Truy vấn số chunk của tài liệu theo knowledge: không tìm thấy kbm-integration-service trong model hay trong các phần tử được giữ lại
+- relationships[167] kbm-integration-service -reads-> MinIO Object Storage: không tìm thấy kbm-integration-service trong model hay trong các phần tử được giữ lại
+- relationships[168] DE-KNOWLEDGE-MANAGEMENT -stored-in-> CSDL quan hệ của kbm-file-service: không tìm thấy CSDL quan hệ của kbm-file-service trong model hay trong các phần tử được giữ lại
+- relationships[169] DE-KNOWLEDGE-VERSION -stored-in-> CSDL quan hệ của kbm-file-service: không tìm thấy CSDL quan hệ của kbm-file-service trong model hay trong các phần tử được giữ lại
+- relationships[170] DE-KNOWLEDGE-DOCUMENT-DETAIL -stored-in-> CSDL quan hệ của kbm-file-service: không tìm thấy CSDL quan hệ của kbm-file-service trong model hay trong các phần tử được giữ lại
+- relationships[171] DE-USER-ROLE-KNOWLEDGE-DETAIL -stored-in-> CSDL quan hệ của kbm-file-service: không tìm thấy CSDL quan hệ của kbm-file-service trong model hay trong các phần tử được giữ lại
+- relationships[173] Chủ sở hữu tri thức -participates-in-> Tạo tri thức và nạp tài liệu: không tìm thấy Chủ sở hữu tri thức trong model hay trong các phần tử được giữ lại
+- relationships[174] Chủ sở hữu tri thức -participates-in-> Phân quyền người dùng trên tri thức: không tìm thấy Chủ sở hữu tri thức trong model hay trong các phần tử được giữ lại
+- relationships[175] Chủ sở hữu tri thức -participates-in-> Đặt chế độ công khai/riêng tư cho tri thức: không tìm thấy Chủ sở hữu tri thức trong model hay trong các phần tử được giữ lại
+- relationships[176] Đồng sở hữu tri thức -participates-in-> Cập nhật tri thức và bổ sung tài liệu: không tìm thấy Đồng sở hữu tri thức trong model hay trong các phần tử được giữ lại
+- relationships[177] Người dùng được chia sẻ tri thức -participates-in-> Tìm kiếm và xem chi tiết tri thức: không tìm thấy Người dùng được chia sẻ tri thức trong model hay trong các phần tử được giữ lại
+- relationships[183] Quản lý phiên bản tri thức -realized-by-> APP-FILE-SERVICE: không tìm thấy Quản lý phiên bản tri thức trong model hay trong các phần tử được giữ lại
+- relationships[187] Tạo tri thức và nạp tài liệu -realized-by-> Nạp tài liệu vào tri thức (ingestion): không tìm thấy Nạp tài liệu vào tri thức (ingestion) trong model hay trong các phần tử được giữ lại
+- relationships[188] Cập nhật tri thức và bổ sung tài liệu -realized-by-> Nạp tài liệu vào tri thức (ingestion): không tìm thấy Nạp tài liệu vào tri thức (ingestion) trong model hay trong các phần tử được giữ lại
+- relationships[189] Nạp tài liệu vào tri thức (ingestion) -invokes-> Ingestion tài liệu vào knowledge base: không tìm thấy Nạp tài liệu vào tri thức (ingestion) trong model hay trong các phần tử được giữ lại
+- relationships[190] Nạp tài liệu vào tri thức (ingestion) -writes-> DE-CHECKSUM-DOCUMENT: không tìm thấy Nạp tài liệu vào tri thức (ingestion) trong model hay trong các phần tử được giữ lại
+- relationships[191] Nạp tài liệu vào tri thức (ingestion) -writes-> DE-KNOWLEDGE-DOCUMENT-DETAIL: không tìm thấy Nạp tài liệu vào tri thức (ingestion) trong model hay trong các phần tử được giữ lại
+- relationships[192] KBM (Knowledge Base Management) -contains-> APP-FILE-SERVICE: không tìm thấy KBM (Knowledge Base Management) trong model hay trong các phần tử được giữ lại
+- relationships[193] KBM (Knowledge Base Management) -contains-> APP-IAM-SERVICE: không tìm thấy KBM (Knowledge Base Management) trong model hay trong các phần tử được giữ lại
+- relationships[194] API Gateway -calls-> IF-INTERNALAUTH-API-KBM-IAM-SERVICE: không tìm thấy API Gateway trong model hay trong các phần tử được giữ lại
+- relationships[195] API Gateway -calls-> APP-FILE-SERVICE: không tìm thấy API Gateway trong model hay trong các phần tử được giữ lại
+- relationships[196] APP-FILE-SERVICE -depends-on-> Eureka Service Discovery (eureka-service): không tìm thấy Eureka Service Discovery (eureka-service) trong model hay trong các phần tử được giữ lại
+- relationships[197] APP-IAM-SERVICE -depends-on-> Eureka Service Discovery (eureka-service): không tìm thấy Eureka Service Discovery (eureka-service) trong model hay trong các phần tử được giữ lại
+- relationships[198] APP-IAM-SERVICE -accesses-> Redis (iam-service): không tìm thấy Redis (iam-service) trong model hay trong các phần tử được giữ lại
+- relationships[199] DE-API-KEYS -stored-in-> IAM PostgreSQL Database: không tìm thấy IAM PostgreSQL Database trong model hay trong các phần tử được giữ lại
+- relationships[200] DE-USERS -stored-in-> IAM PostgreSQL Database: không tìm thấy IAM PostgreSQL Database trong model hay trong các phần tử được giữ lại
+- relationships[201] DE-PERMISSIONS -stored-in-> IAM PostgreSQL Database: không tìm thấy IAM PostgreSQL Database trong model hay trong các phần tử được giữ lại
+- relationships[202] DE-USER-PERMISSION -stored-in-> IAM PostgreSQL Database: không tìm thấy IAM PostgreSQL Database trong model hay trong các phần tử được giữ lại
+- relationships[203] DE-LOG-ENTITY -stored-in-> IAM PostgreSQL Database: không tìm thấy IAM PostgreSQL Database trong model hay trong các phần tử được giữ lại
+- relationships[206] DE-KNOWLEDGE-MANAGEMENT -stored-in-> File Service PostgreSQL Database: không tìm thấy File Service PostgreSQL Database trong model hay trong các phần tử được giữ lại
+- relationships[207] DE-DOCUMENTS -stored-in-> File Service PostgreSQL Database: không tìm thấy File Service PostgreSQL Database trong model hay trong các phần tử được giữ lại
+- relationships[213] APP-IAM-SERVICE -provides-> Xác thực token/API key cho Gateway: không tìm thấy Xác thực token/API key cho Gateway trong model hay trong các phần tử được giữ lại
+- relationships[214] Xác thực token/API key cho Gateway -exposed-by-> IF-INTERNALAUTH-API-KBM-IAM-SERVICE: không tìm thấy Xác thực token/API key cho Gateway trong model hay trong các phần tử được giữ lại
+- relationships[215] APP-IAM-SERVICE -provides-> Đăng nhập và cấp token: không tìm thấy Đăng nhập và cấp token trong model hay trong các phần tử được giữ lại
+- relationships[216] Đăng nhập và cấp token -exposed-by-> IF-AUTH-API-KBM-IAM-SERVICE: không tìm thấy Đăng nhập và cấp token trong model hay trong các phần tử được giữ lại
+- relationships[217] Upload Status WebSocket (kbm-file-service) -exposed-by-> APP-FILE-SERVICE: không tìm thấy Upload Status WebSocket (kbm-file-service) trong model hay trong các phần tử được giữ lại
+- relationships[218] APP-FILE-SERVICE -publishes-> UploadStatusMessage (upload status): không tìm thấy UploadStatusMessage (upload status) trong model hay trong các phần tử được giữ lại
+- relationships[219] KBM Frontend -subscribes-> UploadStatusMessage (upload status): không tìm thấy KBM Frontend trong model hay trong các phần tử được giữ lại
+- relationships[220] KBM Frontend -uses-> IF-FILE-API-KBM-FILE-SERVICE: không tìm thấy KBM Frontend trong model hay trong các phần tử được giữ lại
+- relationships[221] Người dùng Frontend -participates-in-> Upload tài liệu và theo dõi tiến trình realtime: không tìm thấy Người dùng Frontend trong model hay trong các phần tử được giữ lại
+- relationships[223] Người dùng Frontend -participates-in-> Đăng nhập: không tìm thấy Người dùng Frontend trong model hay trong các phần tử được giữ lại
+- relationships[225] Đối tác B2B (API key) -uses-> Xác thực token/API key cho Gateway: không tìm thấy Đối tác B2B (API key) trong model hay trong các phần tử được giữ lại
+- relationships[227] KBM (aip-kbm) -contains-> APP-IAM-SERVICE: không tìm thấy KBM (aip-kbm) trong model hay trong các phần tử được giữ lại
+- relationships[228] APP-IAM-SERVICE -provides-> Xác thực JWT: không tìm thấy Xác thực JWT trong model hay trong các phần tử được giữ lại
+- relationships[229] APP-IAM-SERVICE -provides-> Xác thực API Key: không tìm thấy Xác thực API Key trong model hay trong các phần tử được giữ lại
+- relationships[230] APP-IAM-SERVICE -provides-> Ghi audit log request/response bất đồng bộ: không tìm thấy Ghi audit log request/response bất đồng bộ trong model hay trong các phần tử được giữ lại
+- relationships[231] Xác thực JWT -exposed-by-> IF-INTERNALAUTH-API-KBM-IAM-SERVICE: không tìm thấy Xác thực JWT trong model hay trong các phần tử được giữ lại
+- relationships[232] Xác thực API Key -exposed-by-> IF-INTERNALAUTH-API-KBM-IAM-SERVICE: không tìm thấy Xác thực API Key trong model hay trong các phần tử được giữ lại
+- relationships[233] API Gateway -uses-> IF-INTERNALAUTH-API-KBM-IAM-SERVICE: không tìm thấy API Gateway trong model hay trong các phần tử được giữ lại
+- relationships[234] KBM Frontend -uses-> IF-PERMISSION-API-KBM-IAM-SERVICE: không tìm thấy KBM Frontend trong model hay trong các phần tử được giữ lại
+- relationships[235] KBM Frontend -uses-> IF-USER-API-KBM-IAM-SERVICE: không tìm thấy KBM Frontend trong model hay trong các phần tử được giữ lại
+- relationships[236] APP-IAM-SERVICE -accesses-> Redis (cache user theo API key): không tìm thấy Redis (cache user theo API key) trong model hay trong các phần tử được giữ lại
+- relationships[237] APP-IAM-SERVICE -accesses-> PostgreSQL (kbm): không tìm thấy PostgreSQL (kbm) trong model hay trong các phần tử được giữ lại
+- relationships[238] DE-USERS -stored-in-> PostgreSQL (kbm): không tìm thấy PostgreSQL (kbm) trong model hay trong các phần tử được giữ lại
+- relationships[239] DE-PERMISSIONS -stored-in-> PostgreSQL (kbm): không tìm thấy PostgreSQL (kbm) trong model hay trong các phần tử được giữ lại
+- relationships[240] DE-USER-PERMISSION -stored-in-> PostgreSQL (kbm): không tìm thấy PostgreSQL (kbm) trong model hay trong các phần tử được giữ lại
+- relationships[241] DE-API-KEYS -stored-in-> PostgreSQL (kbm): không tìm thấy PostgreSQL (kbm) trong model hay trong các phần tử được giữ lại
+- relationships[242] DE-LOG-ENTITY -stored-in-> PostgreSQL (kbm): không tìm thấy PostgreSQL (kbm) trong model hay trong các phần tử được giữ lại
+- relationships[244] Xác thực API Key -reads-> DE-API-KEYS: không tìm thấy Xác thực API Key trong model hay trong các phần tử được giữ lại
+- relationships[245] Xác thực API Key -reads-> DE-USERS: không tìm thấy Xác thực API Key trong model hay trong các phần tử được giữ lại
+- relationships[246] Ghi audit log request/response bất đồng bộ -writes-> DE-LOG-ENTITY: không tìm thấy Ghi audit log request/response bất đồng bộ trong model hay trong các phần tử được giữ lại
+- relationships[249] Quản trị viên (Admin) -participates-in-> Quản lý người dùng: không tìm thấy Quản trị viên (Admin) trong model hay trong các phần tử được giữ lại
+- relationships[250] Quản trị viên (Admin) -participates-in-> Gán quyền cho người dùng: không tìm thấy Quản trị viên (Admin) trong model hay trong các phần tử được giữ lại
+- relationships[251] Quản trị viên (Admin) -participates-in-> Quản lý danh mục quyền (Permission): không tìm thấy Quản trị viên (Admin) trong model hay trong các phần tử được giữ lại
+- relationships[252] Quản trị viên (Admin) -participates-in-> Reset mật khẩu người dùng: không tìm thấy Quản trị viên (Admin) trong model hay trong các phần tử được giữ lại
+- relationships[253] Người dùng KBM -participates-in-> Đổi mật khẩu: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[254] API Gateway -participates-in-> Xác thực request cho Gateway (JWT / API Key): không tìm thấy API Gateway trong model hay trong các phần tử được giữ lại
+- relationships[255] Quản lý người dùng -realized-by-> IF-USER-API-KBM-IAM-SERVICE: không tìm thấy Quản lý người dùng trong model hay trong các phần tử được giữ lại
+- relationships[257] Quản lý danh mục quyền (Permission) -realized-by-> IF-PERMISSION-API-KBM-IAM-SERVICE: không tìm thấy Quản lý danh mục quyền (Permission) trong model hay trong các phần tử được giữ lại
+- relationships[260] Cấp API Key cho người dùng -realized-by-> IF-USER-API-KBM-IAM-SERVICE: không tìm thấy Cấp API Key cho người dùng trong model hay trong các phần tử được giữ lại
+- relationships[262] AIP KBM -contains-> APP-RETRIEVAL-SERVICE: không tìm thấy AIP KBM trong model hay trong các phần tử được giữ lại
+- relationships[263] APP-RETRIEVAL-SERVICE -calls-> Analyst Engine: không tìm thấy Analyst Engine trong model hay trong các phần tử được giữ lại
+- relationships[264] APP-RETRIEVAL-SERVICE -calls-> Retrieval Engine: không tìm thấy Retrieval Engine trong model hay trong các phần tử được giữ lại
+- relationships[265] APP-RETRIEVAL-SERVICE -calls-> Ingestion Engine: không tìm thấy Ingestion Engine trong model hay trong các phần tử được giữ lại
+- relationships[266] APP-RETRIEVAL-SERVICE -depends-on-> Eureka Service Discovery: không tìm thấy Eureka Service Discovery trong model hay trong các phần tử được giữ lại
+- relationships[267] Analyst Engine -provides-> Quality Review (Analyst Engine): không tìm thấy Analyst Engine trong model hay trong các phần tử được giữ lại
+- relationships[268] Analyst Engine -provides-> OCR and Quality (Analyst Engine): không tìm thấy Analyst Engine trong model hay trong các phần tử được giữ lại
+- relationships[269] Retrieval Engine -provides-> Retrieval Search (Retrieval Engine): không tìm thấy Retrieval Engine trong model hay trong các phần tử được giữ lại
+- relationships[270] Retrieval Engine -provides-> Get Categories (Retrieval Engine): không tìm thấy Retrieval Engine trong model hay trong các phần tử được giữ lại
+- relationships[271] Retrieval Engine -provides-> Get Document Chunks (Retrieval Engine): không tìm thấy Retrieval Engine trong model hay trong các phần tử được giữ lại
+- relationships[272] Retrieval Engine -provides-> Get Chunk Info (Retrieval Engine): không tìm thấy Retrieval Engine trong model hay trong các phần tử được giữ lại
+- relationships[273] Ingestion Engine -provides-> Ingestion Upload (Ingestion Engine): không tìm thấy Ingestion Engine trong model hay trong các phần tử được giữ lại
+- relationships[274] IF-ANALYST-API-KBM-INTEGRATION-SERVICE -invokes-> Quality Review (Analyst Engine): không tìm thấy Quality Review (Analyst Engine) trong model hay trong các phần tử được giữ lại
+- relationships[275] IF-ANALYST-API-KBM-INTEGRATION-SERVICE -invokes-> OCR and Quality (Analyst Engine): không tìm thấy OCR and Quality (Analyst Engine) trong model hay trong các phần tử được giữ lại
+- relationships[276] IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE -invokes-> Retrieval Search (Retrieval Engine): không tìm thấy Retrieval Search (Retrieval Engine) trong model hay trong các phần tử được giữ lại
+- relationships[277] IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE -invokes-> Get Categories (Retrieval Engine): không tìm thấy Get Categories (Retrieval Engine) trong model hay trong các phần tử được giữ lại
+- relationships[278] IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE -invokes-> Ingestion Upload (Ingestion Engine): không tìm thấy Ingestion Upload (Ingestion Engine) trong model hay trong các phần tử được giữ lại
+- relationships[279] IF-CATEGORY-API-KBM-INTEGRATION-SERVICE -invokes-> Get Categories (Retrieval Engine): không tìm thấy Get Categories (Retrieval Engine) trong model hay trong các phần tử được giữ lại
+- relationships[280] IF-DOCUMENT-API-KBM-INTEGRATION-SERVICE -invokes-> Get Document Chunks (Retrieval Engine): không tìm thấy Get Document Chunks (Retrieval Engine) trong model hay trong các phần tử được giữ lại
+- relationships[281] IF-KNOWLEDGEBASE-API-KBM-INTEGRATION-SERVICE -invokes-> Get Chunk Info (Retrieval Engine): không tìm thấy Get Chunk Info (Retrieval Engine) trong model hay trong các phần tử được giữ lại
+- relationships[286] APP-RETRIEVAL-SERVICE -accesses-> PostgreSQL (kbm-integration-service): không tìm thấy PostgreSQL (kbm-integration-service) trong model hay trong các phần tử được giữ lại
+- relationships[287] DE-DOCUMENTS -stored-in-> PostgreSQL (kbm-integration-service): không tìm thấy PostgreSQL (kbm-integration-service) trong model hay trong các phần tử được giữ lại
+- relationships[288] DE-KNOWLEDGE-MANAGEMENT -stored-in-> PostgreSQL (kbm-integration-service): không tìm thấy PostgreSQL (kbm-integration-service) trong model hay trong các phần tử được giữ lại
+- relationships[289] DE-KNOWLEDGE-MANAGEMENT-DETAIL -stored-in-> PostgreSQL (kbm-integration-service): không tìm thấy PostgreSQL (kbm-integration-service) trong model hay trong các phần tử được giữ lại
+- relationships[290] DE-LOG-ENTITY -stored-in-> PostgreSQL (kbm-integration-service): không tìm thấy PostgreSQL (kbm-integration-service) trong model hay trong các phần tử được giữ lại
+- relationships[295] KBM -contains-> APP-KBM-KNOWLEDGE-SERVICE: không tìm thấy KBM trong model hay trong các phần tử được giữ lại
+- relationships[297] APP-KBM-KNOWLEDGE-SERVICE -calls-> Integration Engine Service: không tìm thấy Integration Engine Service trong model hay trong các phần tử được giữ lại
+- relationships[298] APP-KBM-KNOWLEDGE-SERVICE -provides-> Knowledge Service: không tìm thấy Knowledge Service trong model hay trong các phần tử được giữ lại
+- relationships[299] APP-FILE-SERVICE -provides-> Dịch vụ tài liệu nội bộ (kbm-file-service): không tìm thấy Dịch vụ tài liệu nội bộ (kbm-file-service) trong model hay trong các phần tử được giữ lại
+- relationships[300] Integration Engine Service -provides-> Dịch vụ ingestion tài liệu (Integration Engine): không tìm thấy Integration Engine Service trong model hay trong các phần tử được giữ lại
+- relationships[301] Knowledge Service -calls-> Dịch vụ tài liệu nội bộ (kbm-file-service): không tìm thấy Knowledge Service trong model hay trong các phần tử được giữ lại
+- relationships[302] Knowledge Service -calls-> Dịch vụ ingestion tài liệu (Integration Engine): không tìm thấy Knowledge Service trong model hay trong các phần tử được giữ lại
+- relationships[303] Knowledge Service -contains-> Quản lý knowledge base: không tìm thấy Knowledge Service trong model hay trong các phần tử được giữ lại
+- relationships[304] Knowledge Service -contains-> Quản lý phiên bản tri thức: không tìm thấy Knowledge Service trong model hay trong các phần tử được giữ lại
+- relationships[305] Knowledge Service -contains-> Phân quyền trên tri thức: không tìm thấy Knowledge Service trong model hay trong các phần tử được giữ lại
+- relationships[306] Knowledge Service -contains-> Tìm kiếm tri thức: không tìm thấy Knowledge Service trong model hay trong các phần tử được giữ lại
+- relationships[307] Knowledge Service -contains-> Chia sẻ tri thức: không tìm thấy Knowledge Service trong model hay trong các phần tử được giữ lại
+- relationships[308] Knowledge Service -exposed-by-> IF-KNOWLEDGE-API-KBM-KNOWLEDGE-SERVICE: không tìm thấy Knowledge Service trong model hay trong các phần tử được giữ lại
+- relationships[309] APP-KBM-KNOWLEDGE-SERVICE -depends-on-> Eureka Server: không tìm thấy Eureka Server trong model hay trong các phần tử được giữ lại
+- relationships[310] APP-KBM-KNOWLEDGE-SERVICE -depends-on-> kbm-base-starter: không tìm thấy kbm-base-starter trong model hay trong các phần tử được giữ lại
+- relationships[311] APP-KBM-KNOWLEDGE-SERVICE -accesses-> PostgreSQL database (kbm-knowledge-service): không tìm thấy PostgreSQL database (kbm-knowledge-service) trong model hay trong các phần tử được giữ lại
+- relationships[312] DE-KNOWLEDGE-MANAGEMENT -stored-in-> PostgreSQL database (kbm-knowledge-service): không tìm thấy PostgreSQL database (kbm-knowledge-service) trong model hay trong các phần tử được giữ lại
+- relationships[313] DE-KNOWLEDGE-VERSION -stored-in-> PostgreSQL database (kbm-knowledge-service): không tìm thấy PostgreSQL database (kbm-knowledge-service) trong model hay trong các phần tử được giữ lại
+- relationships[314] DE-USER-ROLE-KNOWLEDGE-DETAIL -stored-in-> PostgreSQL database (kbm-knowledge-service): không tìm thấy PostgreSQL database (kbm-knowledge-service) trong model hay trong các phần tử được giữ lại
+- relationships[315] DE-USERS -stored-in-> PostgreSQL database (kbm-knowledge-service): không tìm thấy PostgreSQL database (kbm-knowledge-service) trong model hay trong các phần tử được giữ lại
+- relationships[319] Người dùng KBM -participates-in-> Tạo knowledge base từ tài liệu đã tải lên: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[320] Người dùng KBM -participates-in-> Tạo và rollback phiên bản tri thức: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[321] Người dùng KBM -participates-in-> Cấp và thu hồi quyền tri thức cho người dùng: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[322] Người dùng KBM -participates-in-> Tìm kiếm tri thức theo từ khoá: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[324] Tạo và rollback phiên bản tri thức -realized-by-> Quản lý phiên bản tri thức: không tìm thấy Quản lý phiên bản tri thức trong model hay trong các phần tử được giữ lại
+- relationships[325] Cấp và thu hồi quyền tri thức cho người dùng -realized-by-> Phân quyền trên tri thức: không tìm thấy Phân quyền trên tri thức trong model hay trong các phần tử được giữ lại
+- relationships[327] aip-kbm -contains-> APP-KBM-KNOWLEDGE-SERVICE: không tìm thấy aip-kbm trong model hay trong các phần tử được giữ lại
+- relationships[328] APP-KBM-KNOWLEDGE-SERVICE -calls-> IntegrationService: không tìm thấy IntegrationService trong model hay trong các phần tử được giữ lại
+- relationships[329] IntegrationService -provides-> ingestionUpload: không tìm thấy IntegrationService trong model hay trong các phần tử được giữ lại
+- relationships[330] IntegrationService -provides-> getTotalChunksByKnowledgeId: không tìm thấy IntegrationService trong model hay trong các phần tử được giữ lại
+- relationships[331] IntegrationService -reads-> MinIO: không tìm thấy IntegrationService trong model hay trong các phần tử được giữ lại
+- relationships[339] DE-KNOWLEDGE-MANAGEMENT -stored-in-> CSDL quan hệ kbm-knowledge-service: không tìm thấy CSDL quan hệ kbm-knowledge-service trong model hay trong các phần tử được giữ lại
+- relationships[340] Tạo knowledge base kèm tài liệu và gửi ingestion -realized-by-> APP-KBM-KNOWLEDGE-SERVICE: không tìm thấy Tạo knowledge base kèm tài liệu và gửi ingestion trong model hay trong các phần tử được giữ lại
+- relationships[341] Cấp và thu hồi quyền user trên knowledge -realized-by-> APP-KBM-KNOWLEDGE-SERVICE: không tìm thấy Cấp và thu hồi quyền user trên knowledge trong model hay trong các phần tử được giữ lại
+- relationships[343] Thay đổi visibility (public/private) của knowledge -realized-by-> APP-KBM-KNOWLEDGE-SERVICE: không tìm thấy Thay đổi visibility (public/private) của knowledge trong model hay trong các phần tử được giữ lại
+- relationships[344] Người dùng KBM -participates-in-> Tạo knowledge base kèm tài liệu và gửi ingestion: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+- relationships[345] Người dùng KBM -participates-in-> Thay đổi visibility (public/private) của knowledge: không tìm thấy Người dùng KBM trong model hay trong các phần tử được giữ lại
+
+## Ghi nhận trong mã, chưa đưa vào model
+
+- calls-service: kbm-file-service gọi IntegrationService (${app.services.retrieval-url:http://localhost:5519}), 5 endpoint (kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java)
+- calls-service: kbm-integration-service gọi AnalystEngine (${analyst.engine.url}), 2 endpoint (kbm-file-service/kbm-integration-service/src/main/java/com/msb/ai/kbm/iamservice/client/AnalystEngineClient.java)
+- calls-service: kbm-integration-service gọi IngestionEngine (${service.ingestion.baseUrl}), 1 endpoint (kbm-file-service/kbm-integration-service/src/main/java/com/msb/ai/kbm/iamservice/client/IngestionEngineClient.java)
+- calls-service: kbm-integration-service gọi RetrievalEngine (${service.retrieval.baseUrl}), 5 endpoint (kbm-file-service/kbm-integration-service/src/main/java/com/msb/ai/kbm/iamservice/client/RetrievalEngineClient.java)
+- calls-service: kbm-knowledge-service gọi FILE-SERVICE (${feign.client.file-service.url}), 1 endpoint (kbm-file-service/kbm-knowledge-service/src/main/java/com/msb/ai/kbm/knowledgeservice/client/AgentServiceClient.java)
+- calls-service: kbm-knowledge-service gọi FILE-SERVICE (${feign.client.file-service.url}), 10 endpoint (kbm-file-service/kbm-knowledge-service/src/main/java/com/msb/ai/kbm/knowledgeservice/client/DocumentServiceClient.java)
+- calls-service: kbm-knowledge-service gọi INTEGRATION-ENGINE-SERVICE (${feign.client.integration-service.url}), 3 endpoint (kbm-file-service/kbm-knowledge-service/src/main/java/com/msb/ai/kbm/knowledgeservice/client/IntegrationServiceClient.java)
+- calls-host: mvnrepository.com (kbm-file-service/kbm-file-service/pom.xml, kbm-file-service/kbm-integration-service/pom.xml)
+
+## Mức độ đọc nguồn của AI
+
+| Phần | Module | File | Ký tự | Kết quả |
+|---|---|---|---|---|
+| 1 | kbm-file-service | 19 | 94575 | 23 thành phần, 30 quan hệ |
+| 2 | kbm-file-service | 89 | 119784 | 19 thành phần, 52 quan hệ |
+| 3 | kbm-file-service | 54 | 118742 | 17 thành phần, 52 quan hệ |
+| 4 | kbm-file-service | 13 | 76024 | 18 thành phần, 34 quan hệ |
+| 5 | kbm-file-service | 2 | 48659 | 19 thành phần, 38 quan hệ |
+| 6 | kbm-file-service | 2 | 114817 | 18 thành phần, 47 quan hệ |
+| 7 | kbm-file-service, kbm-iam-service | 20 | 118588 | 19 thành phần, 39 quan hệ |
+| 8 | kbm-iam-service | 46 | 119399 | 17 thành phần, 35 quan hệ |
+| 9 | kbm-integration-service | 49 | 112826 | 17 thành phần, 35 quan hệ |
+| 10 | kbm-integration-service, kbm-knowledge-service | 77 | 119061 | 19 thành phần, 42 quan hệ |
+| 11 | kbm-knowledge-service | 13 | 111901 | 11 thành phần, 30 quan hệ |
+
+## File không đọc (có thể chứa mật khẩu/khoá)
+
+- kbm-file-service/kbm-file-service/.env: Tệp khoá hoặc biến môi trường
+- kbm-file-service/kbm-file-service/.env.local.example: Tệp khoá hoặc biến môi trường
+- kbm-file-service/kbm-file-service/mvnw: Nội dung giống mật khẩu / khoá
+- kbm-file-service/kbm-iam-service/mvnw: Nội dung giống mật khẩu / khoá
+- kbm-file-service/kbm-iam-service/src/main/java/com/msb/ai/kbm/iamservice/service/AuthService.java: Nội dung giống mật khẩu / khoá
+- kbm-file-service/kbm-iam-service/src/main/java/com/msb/ai/kbm/iamservice/service/UserService.java: Nội dung giống mật khẩu / khoá
+- kbm-file-service/kbm-iam-service/src/main/resources/application-dev.yml: Nội dung giống mật khẩu / khoá
+- kbm-file-service/kbm-iam-service/src/main/resources/application.yml: Nội dung giống mật khẩu / khoá
+- kbm-file-service/kbm-integration-service/mvnw: Nội dung giống mật khẩu / khoá
+- kbm-file-service/kbm-knowledge-service/.env: Tệp khoá hoặc biến môi trường
+- kbm-file-service/kbm-knowledge-service/mvnw: Nội dung giống mật khẩu / khoá
+
+## File bộ đọc có sẵn chưa phân tích
+
+- kbm-file-service/kbm-file-service/CONVENTION.md (doc)
+- kbm-file-service/kbm-file-service/Dockerfile (infra)
+- kbm-file-service/kbm-file-service/EUREKA_CONFIG_CHECK.md (doc)
+- kbm-file-service/kbm-file-service/EUREKA_TROUBLESHOOTING.md (doc)
+- kbm-file-service/kbm-file-service/LOG_SYSTEM_GENERATOR_PROMPT.md (doc)
+- kbm-file-service/kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md (doc)
+- kbm-file-service/kbm-file-service/check-eureka-config.md (doc)
+- kbm-file-service/kbm-file-service/docs/knowledge-service-migration-plan.md (doc)
+- kbm-file-service/kbm-iam-service/CONVENTION.md (doc)
+- kbm-file-service/kbm-iam-service/Dockerfile (infra)
+- kbm-file-service/kbm-iam-service/Jenkinsfile (infra)
+- kbm-file-service/kbm-iam-service/LOG_SYSTEM_GENERATOR_PROMPT.md (doc)
+- kbm-file-service/kbm-iam-service/docker-compose.yml (infra)
+- kbm-file-service/kbm-integration-service/CONVENTION.md (doc)
+- kbm-file-service/kbm-integration-service/Dockerfile (infra)
+- kbm-file-service/kbm-integration-service/Jenkinsfile (infra)
+- kbm-file-service/kbm-integration-service/LOG_SYSTEM_GENERATOR_PROMPT.md (doc)
+- kbm-file-service/kbm-knowledge-service/Dockerfile (infra)
+- kbm-file-service/kbm-knowledge-service/HELP.md (doc)
+- kbm-file-service/kbm-knowledge-service/Jenkinsfile (infra)
+- kbm-file-service/kbm-knowledge-service/KNOWLEDGE_SERVICE_FUNCTIONS.md (doc)
+- kbm-file-service/kbm-knowledge-service/README.md (doc)

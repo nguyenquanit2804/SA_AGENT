@@ -1,0 +1,16 @@
+{
+  "name": "@sa-agent/bff",
+  "version": "0.1.0",
+  "description": "Thin HTTP backend-for-frontend over @sa-agent/engine for the SA Workbench UI",
+  "type": "module",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@sa-agent/engine": "workspace:*",
+    "zod": "^4.1.0"
+  }
+}

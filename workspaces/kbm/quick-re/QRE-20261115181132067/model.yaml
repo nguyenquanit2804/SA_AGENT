@@ -1,0 +1,1442 @@
+# Quick RE QRE-20261115181132067: model tự sinh, chưa duyệt. Không phải model chính thức.
+model_version: "0.2"
+metadata:
+  id: kbm
+  name: KBM
+  lifecycle: draft
+entities:
+  systems: []
+  applications:
+    - id: APP-FILE-SERVICE
+      name: file-service
+      type: backend
+      architecture: Java, Maven, Spring Boot
+      status: active
+    - id: APP-IAM-SERVICE
+      name: iam-service
+      type: backend
+      architecture: Java, Maven, Spring Boot
+      status: active
+    - id: APP-RETRIEVAL-SERVICE
+      name: retrieval-service
+      type: backend
+      architecture: Java, Maven, Spring Boot
+      status: active
+    - id: APP-KBM-KNOWLEDGE-SERVICE
+      name: kbm-knowledge-service
+      type: backend
+      architecture: Java, Maven, Spring Boot
+      status: active
+  application_components: []
+  services: []
+  service_capabilities:
+    - id: CAP-UPLOAD-TAI-LIEU-LEN-OBJECT-STORAGE
+      name: Upload tài liệu lên object storage
+    - id: CAP-NHAN-CALLBACK-VA-KIEM-TRA-TRANG-THAI-INGESTION
+      name: Nhận callback và kiểm tra trạng thái ingestion
+    - id: CAP-TAI-VAN-BAN
+      name: Tải văn bản
+    - id: CAP-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+      name: Chia sẻ tài liệu qua email hoặc userName
+    - id: CAP-QUAN-LY-QUYEN-TRUY-CAP-TAI-LIEU
+      name: Quản lý quyền truy cập tài liệu
+    - id: CAP-CAP-NHAT-TRANG-THAI-HIEU-LUC-VAN-BAN
+      name: Cập nhật trạng thái hiệu lực văn bản
+    - id: CAP-LIEN-KET-HUY-LIEN-KET-KNOWLEDGE-BASE-VOI-AGENT
+      name: Liên kết / huỷ liên kết knowledge base với agent
+    - id: CAP-PHAT-HIEN-TAI-LIEU-TRUNG-LAP-THEO-CHECKSUM
+      name: Phát hiện tài liệu trùng lặp theo checksum
+    - id: CAP-CAP-NHAT-FILE-RAW-CUA-VERSION-TAI-LIEU
+      name: Cập nhật file raw của version tài liệu
+    - id: CAP-XEM-PREVIEW-TAI-LIEU
+      name: Xem preview tài liệu
+    - id: CAP-XU-LY-CALLBACK-INGESTION-VA-CHUYEN-FILE-SANG-STAGING
+      name: Xử lý callback ingestion và chuyển file sang staging
+    - id: CAP-THAY-DOI-TRANG-THAI-TAI-LIEU-PUBLIC-HET-HAN
+      name: Thay đổi trạng thái tài liệu (public/hết hạn)
+    - id: CAP-LAY-CHI-TIET-TAI-LIEU
+      name: Lấy chi tiết tài liệu
+    - id: CAP-BAO-CAO-TONG-HOP-TRI-THUC-VA-XUAT-EXCEL
+      name: Báo cáo tổng hợp tri thức và xuất Excel
+    - id: CAP-QUAN-LY-KNOWLEDGE-BASE
+      name: Quản lý knowledge base
+    - id: CAP-TIM-KIEM-TRI-THUC
+      name: Tìm kiếm tri thức
+    - id: CAP-CHIA-SE-TRI-THUC
+      name: Chia sẻ tri thức
+    - id: CAP-INGESTIONUPLOAD
+      name: ingestionUpload
+    - id: CAP-GETTOTALCHUNKSBYKNOWLEDGEID
+      name: getTotalChunksByKnowledgeId
+  interfaces:
+    - id: IF-AGENT-API-KBM-FILE-SERVICE
+      name: Agent API (kbm-file-service)
+      description: "3 endpoint: POST /api/v1/agents/{agent_id}/knowledge-bases/link, POST /api/v1/agents/{agent_id}/knowledge-bases/unlink, POST /api/v1/agents/detail."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/AgentController.java
+    - id: IF-CONTACT-API-KBM-FILE-SERVICE
+      name: Contact API (kbm-file-service)
+      description: "1 endpoint: GET /api/v1/contacts."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/ContactController.java
+    - id: IF-DOCUMENT-API-KBM-FILE-SERVICE
+      name: Document API (kbm-file-service)
+      description: "6 endpoint: GET /api/v1/documents/{id}, GET /api/v1/documents/{id}/download, GET /api/v1/documents, GET /api/v1/documents/{documentId}/permissions, POST /api/v1/documents/assign-authority, POST /api/v1/documents/{documentId}/share/email."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/DocumentController.java
+    - id: IF-FILE-API-KBM-FILE-SERVICE
+      name: File API (kbm-file-service)
+      description: "11 endpoint: POST /api/v1/files/upload, POST /api/v1/files/review, POST /api/v1/files/review/update, POST /api/v1/files/get-detail, POST /api/v1/files/update, POST /api/v1/files/get-preview, POST /api/v1/files/ingestion/response, POST /api/v1/files/ingestion/check, POST /api/v1/files/bulk-details, POST /api/v1/files/assign-authority, POST /api/v1/files/status/change."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/FileController.java
+    - id: IF-KNOWLEDGE-API-KBM-FILE-SERVICE
+      name: Knowledge API (kbm-file-service)
+      description: "17 endpoint: GET /api/v1/knowledge, GET /api/v1/knowledge/{knowledgeId}/versions, POST /api/v1/knowledge/{knowledgeId}/versions/{versionId}/rollback, POST /api/v1/knowledge/{knowledgeId}/versions/create, GET /api/v1/knowledge/{knowledgeId}/versions/{versionId}/detail, POST /api/v1/knowledge/assign-authority, DELETE /api/v1/knowledge/delete-authority, GET /api/v1/knowledge/list-authority, POST /api/v1/knowledge/add, POST /api/v1/knowledge/update/{knowledge_id}, GET /api/v1/knowledge/{kb_id}/detail, POST /api/v1/knowledge/search, GET /api/v1/knowledge/{kb_id}/documents, GET /api/v1/knowledge/detail/{knowledgeId}, POST /api/v1/knowledge/{knowledgeId}/file/delete và 2 endpoint khác."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/KnowledgeController.java
+    - id: IF-NOTIFICATION-API-KBM-FILE-SERVICE
+      name: Notification API (kbm-file-service)
+      description: "1 endpoint: GET /api/v1/notifications/shares."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/NotificationController.java
+    - id: IF-REPORT-API-KBM-FILE-SERVICE
+      name: Report API (kbm-file-service)
+      description: "2 endpoint: POST /api/v1/report/detail, POST /api/v1/report/export/excel."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/ReportController.java
+    - id: IF-USERKNOWLEDGE-API-KBM-FILE-SERVICE
+      name: UserKnowledge API (kbm-file-service)
+      description: "1 endpoint: GET /api/v1/users/{user_id}/knowledge-bases."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/UserKnowledgeController.java
+    - id: IF-AUTH-API-KBM-IAM-SERVICE
+      name: Auth API (kbm-iam-service)
+      description: "1 endpoint: POST /auth/login."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-iam-service/src/main/java/com/msb/ai/kbm/iamservice/controller/AuthController.java
+    - id: IF-INTERNALAUTH-API-KBM-IAM-SERVICE
+      name: InternalAuth API (kbm-iam-service)
+      description: "1 endpoint: GET /internal/verify."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-iam-service/src/main/java/com/msb/ai/kbm/iamservice/controller/InternalAuthController.java
+    - id: IF-PERMISSION-API-KBM-IAM-SERVICE
+      name: Permission API (kbm-iam-service)
+      description: "2 endpoint: GET /permissions, POST /permissions."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-iam-service/src/main/java/com/msb/ai/kbm/iamservice/controller/PermissionController.java
+    - id: IF-USER-API-KBM-IAM-SERVICE
+      name: User API (kbm-iam-service)
+      description: "9 endpoint: POST /users/list, GET /users/{userId}, POST /users, POST /users/update/{userId}, POST /users/delete/{userId}, GET /users/me, POST /users/reset-password, POST /users/change-password, POST /users/api-keys/generate."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-iam-service/src/main/java/com/msb/ai/kbm/iamservice/controller/UserController.java
+    - id: IF-ANALYST-API-KBM-INTEGRATION-SERVICE
+      name: Analyst API (kbm-integration-service)
+      description: "2 endpoint: POST /api/v1/analyst/quality-review, POST /api/v1/analyst/ocr-and-quality."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-integration-service/src/main/java/com/msb/ai/kbm/iamservice/controller/AnalystController.java
+    - id: IF-CATEGORY-API-KBM-INTEGRATION-SERVICE
+      name: Category API (kbm-integration-service)
+      description: "1 endpoint: GET /api/v1/categories."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-integration-service/src/main/java/com/msb/ai/kbm/iamservice/controller/CategoryController.java
+    - id: IF-DOCUMENT-API-KBM-INTEGRATION-SERVICE
+      name: Document API (kbm-integration-service)
+      description: "2 endpoint: GET /api/v1/documents/{document_id}/chunks, GET /api/v1/documents/{kb_id}/{document_id}/total-chunks."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-integration-service/src/main/java/com/msb/ai/kbm/iamservice/controller/DocumentController.java
+    - id: IF-KNOWLEDGEBASE-API-KBM-INTEGRATION-SERVICE
+      name: KnowledgeBase API (kbm-integration-service)
+      description: "1 endpoint: POST /api/v1/knowledge-bases/{kb_id}/chunk_info."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-integration-service/src/main/java/com/msb/ai/kbm/iamservice/controller/KnowledgeBaseController.java
+    - id: IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE
+      name: Retrieval API (kbm-integration-service)
+      description: "3 endpoint: POST /api/v1/retrieval/search, GET /api/v1/retrieval/categories, POST /api/v1/retrieval/ingestion/upload."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-integration-service/src/main/java/com/msb/ai/kbm/iamservice/controller/RetrievalController.java
+    - id: IF-KNOWLEDGE-API-KBM-KNOWLEDGE-SERVICE
+      name: Knowledge API (kbm-knowledge-service)
+      description: "18 endpoint: GET /api/v1/knowledge, GET /api/v1/knowledge/owner/{user_id}, GET /api/v1/knowledge/{knowledgeId}/versions, POST /api/v1/knowledge/{knowledgeId}/versions/{versionId}/rollback, POST /api/v1/knowledge/{knowledgeId}/versions/create, GET /api/v1/knowledge/{knowledgeId}/versions/{versionId}/detail, POST /api/v1/knowledge/assign-authority, DELETE /api/v1/knowledge/delete-authority, GET /api/v1/knowledge/list-authority, POST /api/v1/knowledge/add, POST /api/v1/knowledge/update/{knowledge_id}, GET /api/v1/knowledge/{kb_id}/detail, POST /api/v1/knowledge/search, GET /api/v1/knowledge/{kb_id}/documents, GET /api/v1/knowledge/detail/{knowledgeId} và 3 endpoint khác."
+      type: rest
+      protocol: HTTP
+      contract: kbm-file-service/kbm-knowledge-service/src/main/java/com/msb/ai/kbm/knowledgeservice/controller/KnowledgeController.java
+  events: []
+  data_entities:
+    - id: DE-API-KEYS
+      name: api_keys
+      attributes:
+        - name: id
+          role: pk
+        - name: created_at
+        - name: expired_at
+        - name: active
+        - name: service
+    - id: DE-USERS
+      name: users
+      attributes:
+        - name: id
+          role: pk
+        - name: username
+        - name: password
+        - name: email
+        - name: active
+        - name: created_at
+        - name: updated_at
+    - id: DE-PERMISSIONS
+      name: permissions
+      attributes:
+        - name: id
+          role: pk
+        - name: name
+        - name: path
+        - name: description
+        - name: method
+        - name: created_at
+        - name: updated_at
+    - id: DE-USER-PERMISSION
+      name: user_permission
+      attributes:
+        - name: id
+          role: pk
+        - name: user_id
+          role: fk
+        - name: permission_id
+          role: fk
+        - name: assigned_at
+    - id: DE-LOG-ENTITY
+      name: log_entity
+      attributes:
+        - name: id
+          role: pk
+        - name: request_id
+        - name: user_id
+        - name: pod_name
+        - name: url
+        - name: method
+        - name: request_body
+        - name: response_body
+        - name: status
+        - name: duration_ms
+        - name: timestamp
+    - id: DE-AGENT-MANAGEMENT
+      name: AGENT_MANAGEMENT
+      attributes:
+        - name: id
+          role: pk
+        - name: id_Knowledge
+        - name: id_version
+        - name: id_agent
+        - name: status
+    - id: DE-CHECKSUM-DOCUMENT
+      name: CHECKSUM_DOCUMENT
+      attributes:
+        - name: id
+          role: pk
+        - name: id_document
+        - name: code_checksum
+        - name: status
+    - id: DE-DOCUMENT-ANALYST
+      name: DOCUMENT_ANALYST
+      attributes:
+        - name: id
+          role: pk
+        - name: id_raw_change
+        - name: document_analyst
+        - name: total_score
+        - name: semantic_score
+        - name: structure_score
+        - name: retrieval_score
+        - name: safety_score
+        - name: raw_ocr_document
+        - name: status
+    - id: DE-KNOWLEDGE-DOCUMENT-DETAIL
+      name: KNOWLEDGE_DOCUMENT_DETAIL
+      attributes:
+        - name: id
+          role: pk
+        - name: id_knowledge
+        - name: id_document
+    - id: DE-DOCUMENT-SHARE
+      name: document_share
+      attributes:
+        - name: id
+          role: pk
+        - name: document_id
+        - name: shared_by
+        - name: share_type
+        - name: status
+    - id: DE-DOCUMENT-SHARE-RECIPIENT
+      name: document_share_recipient
+      attributes:
+        - name: id
+          role: pk
+        - name: share_id
+        - name: recipient_email
+        - name: status
+        - name: sent_at
+        - name: error_message
+    - id: DE-DOCUMENTS
+      name: DOCUMENTS
+      attributes:
+        - name: id
+          role: pk
+        - name: file_name
+        - name: file_type
+        - name: file_size
+        - name: id_user_owner
+        - name: status
+        - name: approval_status
+        - name: approval_at
+        - name: tag_department
+        - name: tag_document
+        - name: expired_date
+        - name: content_url
+        - name: num_page_document
+        - name: num_document
+        - name: title_document
+        - name: is_expired_date
+        - name: is_public
+        - name: is_deleted
+        - name: trace_id
+    - id: DE-FILE-METADATA
+      name: file_metadata
+      attributes:
+        - name: id
+          role: pk
+        - name: name
+        - name: size
+        - name: minio_path
+        - name: owner_id
+        - name: role_access
+        - name: status
+        - name: trace_id
+    - id: DE-KNOWLEDGE-MANAGEMENT-DETAIL
+      name: KNOWLEDGE_MANAGEMENT_DETAIL
+      attributes:
+        - name: id
+          role: pk
+        - name: id_knowledge
+        - name: id_document
+        - name: version
+        - name: status
+    - id: DE-KNOWLEDGE-MANAGEMENT
+      name: KNOWLEDGE_MANAGEMENT
+      attributes:
+        - name: id
+          role: pk
+        - name: id_owner_manage
+        - name: kb_name
+        - name: kb_description
+        - name: status
+        - name: is_public
+        - name: ownership_unit
+    - id: DE-KNOWLEDGE-VERSION
+      name: KNOWLEDGE_VERSION
+      attributes:
+        - name: id
+          role: pk
+        - name: id_knowledge
+        - name: version
+        - name: is_current
+        - name: status
+    - id: DE-KNOWLEDGE-VERSION-DOCUMENT
+      name: knowledge_version_document
+      attributes:
+        - name: id
+          role: pk
+        - name: version_id
+        - name: document_id
+    - id: DE-KNOWLEDGE-VERSION-DOCUMENT-ACTION
+      name: knowledge_version_document_action
+      attributes:
+        - name: id
+          role: pk
+        - name: version_id
+        - name: document_id
+        - name: action
+        - name: note
+    - id: DE-ROLES
+      name: roles
+      attributes:
+        - name: id
+          role: pk
+        - name: code
+        - name: name
+        - name: type
+    - id: DE-TAGGING
+      name: TAGGING
+      attributes:
+        - name: id
+          role: pk
+        - name: tag_code
+        - name: tag_name
+        - name: tag_type
+    - id: DE-USER-ROLE-DOCUMENTS-DETAIL
+      name: user_role_documents_detail
+      attributes:
+        - name: id
+          role: pk
+        - name: id_user
+        - name: id_role
+        - name: id_document
+        - name: status
+    - id: DE-USER-ROLE-KNOWLEDGE-DETAIL
+      name: user_role_knowledge_detail
+      attributes:
+        - name: id
+          role: pk
+        - name: id_user
+        - name: id_role
+        - name: id_knowledge
+        - name: status
+    - id: DE-VERSION-DOCUMENT
+      name: VERSION_DOCUMENT
+      attributes:
+        - name: id
+          role: pk
+        - name: id_document
+        - name: id_raw_originl
+        - name: id_raw_change
+        - name: raw_original
+        - name: raw_change
+        - name: file_path
+        - name: version
+        - name: bucket
+    - id: DE-KNOWLEDGE
+      name: knowledge
+      attributes:
+        - name: id
+          role: pk
+        - name: title
+        - name: content
+        - name: source_url
+        - name: category
+        - name: status
+        - name: created_by
+        - name: created_at
+        - name: updated_at
+  data_stores: []
+  actors: []
+  use_cases:
+    - id: UC-UPLOAD-VA-KIEM-TRA-CHAT-LUONG-TAI-LIEU
+      name: Upload và kiểm tra chất lượng tài liệu
+    - id: UC-CHIA-SE-VA-PHAN-QUYEN-TAI-LIEU
+      name: Chia sẻ và phân quyền tài liệu
+    - id: UC-GAN-KNOWLEDGE-BASE-CHO-AGENT
+      name: Gán knowledge base cho agent
+    - id: UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+      name: Chia sẻ tài liệu qua email hoặc username
+    - id: UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-VA-NHAN-THONG-BAO
+      name: Chia sẻ tài liệu qua email và nhận thông báo
+    - id: UC-QUAN-LY-PHIEN-BAN-KNOWLEDGE-BASE
+      name: Quản lý phiên bản knowledge base
+    - id: UC-LIEN-KET-AGENT-VOI-KNOWLEDGE-BASE
+      name: Liên kết agent với knowledge base
+    - id: UC-TAI-LEN-TAI-LIEU
+      name: Tải lên tài liệu
+    - id: UC-KIEM-TRA-CHAT-LUONG-TAI-LIEU-REVIEW
+      name: Kiểm tra chất lượng tài liệu (review)
+    - id: UC-XEM-THONG-BAO-TAI-LIEU-DUOC-CHIA-SE
+      name: Xem thông báo tài liệu được chia sẻ
+    - id: UC-LIEN-KET-VA-HUY-LIEN-KET-TRI-THUC-VOI-AGENT
+      name: Liên kết và huỷ liên kết tri thức với Agent
+    - id: UC-TAI-XUONG-TAI-LIEU
+      name: Tải xuống tài liệu
+    - id: UC-GAN-TAG-PHONG-BAN-VA-LOAI-TAI-LIEU
+      name: Gắn tag phòng ban và loại tài liệu
+    - id: UC-TRA-CUU-DANH-BA-NGUOI-DUNG
+      name: Tra cứu danh bạ người dùng
+    - id: UC-UPLOAD-VA-DANH-GIA-CHAT-LUONG-TAI-LIEU
+      name: Upload và đánh giá chất lượng tài liệu
+    - id: UC-TAO-TRI-THUC-VA-NAP-TAI-LIEU
+      name: Tạo tri thức và nạp tài liệu
+    - id: UC-CAP-NHAT-TRI-THUC-VA-BO-SUNG-TAI-LIEU
+      name: Cập nhật tri thức và bổ sung tài liệu
+    - id: UC-PHAN-QUYEN-NGUOI-DUNG-TREN-TRI-THUC
+      name: Phân quyền người dùng trên tri thức
+    - id: UC-THU-HOI-QUYEN-NGUOI-DUNG-TREN-TRI-THUC
+      name: Thu hồi quyền người dùng trên tri thức
+    - id: UC-DAT-CHE-DO-CONG-KHAI-RIENG-TU-CHO-TRI-THUC
+      name: Đặt chế độ công khai/riêng tư cho tri thức
+    - id: UC-AP-DUNG-TRI-THUC
+      name: Áp dụng tri thức
+    - id: UC-TIM-KIEM-VA-XEM-CHI-TIET-TRI-THUC
+      name: Tìm kiếm và xem chi tiết tri thức
+    - id: UC-GO-TAI-LIEU-KHOI-TRI-THUC
+      name: Gỡ tài liệu khỏi tri thức
+    - id: UC-UPLOAD-TAI-LIEU-VA-THEO-DOI-TIEN-TRINH-REALTIME
+      name: Upload tài liệu và theo dõi tiến trình realtime
+    - id: UC-DANG-NHAP
+      name: Đăng nhập
+    - id: UC-GAN-QUYEN-CHO-NGUOI-DUNG
+      name: Gán quyền cho người dùng
+    - id: UC-RESET-MAT-KHAU-NGUOI-DUNG
+      name: Reset mật khẩu người dùng
+    - id: UC-DOI-MAT-KHAU
+      name: Đổi mật khẩu
+    - id: UC-XAC-THUC-REQUEST-CHO-GATEWAY-JWT-API-KEY
+      name: Xác thực request cho Gateway (JWT / API Key)
+    - id: UC-TIM-KIEM-TRI-THUC-TRONG-KNOWLEDGE-BASE
+      name: Tìm kiếm tri thức trong knowledge base
+    - id: UC-DANH-GIA-CHAT-LUONG-TAI-LIEU-KEM-OCR
+      name: Đánh giá chất lượng tài liệu (kèm OCR)
+    - id: UC-XEM-CHUNKS-CUA-TAI-LIEU
+      name: Xem chunks của tài liệu
+    - id: UC-NAP-TAI-LIEU-VAO-ENGINE-INGESTION
+      name: Nạp tài liệu vào engine (ingestion)
+    - id: UC-TAO-KNOWLEDGE-BASE-TU-TAI-LIEU-DA-TAI-LEN
+      name: Tạo knowledge base từ tài liệu đã tải lên
+    - id: UC-TAO-VA-ROLLBACK-PHIEN-BAN-TRI-THUC
+      name: Tạo và rollback phiên bản tri thức
+    - id: UC-CAP-VA-THU-HOI-QUYEN-TRI-THUC-CHO-NGUOI-DUNG
+      name: Cấp và thu hồi quyền tri thức cho người dùng
+    - id: UC-TIM-KIEM-TRI-THUC-THEO-TU-KHOA
+      name: Tìm kiếm tri thức theo từ khoá
+    - id: UC-QUAN-LY-VERSION-VA-ROLLBACK-KNOWLEDGE
+      name: Quản lý version và rollback knowledge
+  flows: []
+  flow_steps: []
+relationships:
+  - id: REL-USER-PERMISSION-USERS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-USER-PERMISSION
+    target:
+      type: DataEntity
+      id: DE-USERS
+    attributes:
+      cardinality: N:1
+      relation_name: user_permission.user_id → users
+  - id: REL-USER-PERMISSION-PERMISSIONS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-USER-PERMISSION
+    target:
+      type: DataEntity
+      id: DE-PERMISSIONS
+    attributes:
+      cardinality: N:1
+      relation_name: user_permission.permission_id → permissions
+  - id: REL-APP-FILE-SERVICE-USES-IF-ANALYST-API-KBM-INTEGRATION-SERVICE
+    type: uses
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: Interface
+      id: IF-ANALYST-API-KBM-INTEGRATION-SERVICE
+  - id: REL-APP-FILE-SERVICE-USES-IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE
+    type: uses
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: Interface
+      id: IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE
+  - id: REL-APP-FILE-SERVICE-USES-IF-DOCUMENT-API-KBM-INTEGRATION-SERVICE
+    type: uses
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: Interface
+      id: IF-DOCUMENT-API-KBM-INTEGRATION-SERVICE
+  - id: REL-APP-FILE-SERVICE-CALLS-APP-RETRIEVAL-SERVICE
+    type: calls
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: Application
+      id: APP-RETRIEVAL-SERVICE
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-UPLOAD-TAI-LIEU-LEN-OBJECT-STORAGE
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-UPLOAD-TAI-LIEU-LEN-OBJECT-STORAGE
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-NHAN-CALLBACK-VA-KIEM-TRA-TRANG-THAI-INGESTION
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-NHAN-CALLBACK-VA-KIEM-TRA-TRANG-THAI-INGESTION
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-TAI-VAN-BAN
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-TAI-VAN-BAN
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+  - id: REL-CAP-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME-WRITES-DE-DOCUMENT-SHARE
+    type: writes
+    source:
+      type: ServiceCapability
+      id: CAP-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+    target:
+      type: DataEntity
+      id: DE-DOCUMENT-SHARE
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-QUAN-LY-QUYEN-TRUY-CAP-TAI-LIEU
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-QUAN-LY-QUYEN-TRUY-CAP-TAI-LIEU
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-CAP-NHAT-TRANG-THAI-HIEU-LUC-VAN-BAN
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-CAP-NHAT-TRANG-THAI-HIEU-LUC-VAN-BAN
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-LIEN-KET-HUY-LIEN-KET-KNOWLEDGE-BASE-VOI-AGENT
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-LIEN-KET-HUY-LIEN-KET-KNOWLEDGE-BASE-VOI-AGENT
+  - id: REL-UC-CHIA-SE-VA-PHAN-QUYEN-TAI-LIEU-REALIZED-BY-CAP-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-CHIA-SE-VA-PHAN-QUYEN-TAI-LIEU
+    target:
+      type: ServiceCapability
+      id: CAP-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+  - id: REL-UC-GAN-KNOWLEDGE-BASE-CHO-AGENT-REALIZED-BY-CAP-LIEN-KET-HUY-LIEN-KET-KNOWLEDGE-BASE-VOI-AGENT
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-GAN-KNOWLEDGE-BASE-CHO-AGENT
+    target:
+      type: ServiceCapability
+      id: CAP-LIEN-KET-HUY-LIEN-KET-KNOWLEDGE-BASE-VOI-AGENT
+  - id: REL-APP-FILE-SERVICE-READS-DE-USERS
+    type: reads
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-APP-FILE-SERVICE-READS-DE-ROLES
+    type: reads
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-ROLES
+  - id: REL-DE-KNOWLEDGE-VERSION-DOCUMENT-ACTION-RELATES-TO-DE-KNOWLEDGE-VERSION
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION-DOCUMENT-ACTION
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION
+  - id: REL-DE-KNOWLEDGE-VERSION-DOCUMENT-RELATES-TO-DE-KNOWLEDGE-VERSION
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION-DOCUMENT
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION
+  - id: REL-DE-KNOWLEDGE-VERSION-DOCUMENT-RELATES-TO-DE-DOCUMENTS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION-DOCUMENT
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-DE-KNOWLEDGE-VERSION-RELATES-TO-DE-KNOWLEDGE-MANAGEMENT
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+  - id: REL-DE-KNOWLEDGE-MANAGEMENT-DETAIL-RELATES-TO-DE-KNOWLEDGE-MANAGEMENT
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT-DETAIL
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+  - id: REL-DE-KNOWLEDGE-MANAGEMENT-DETAIL-RELATES-TO-DE-DOCUMENTS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT-DETAIL
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-DE-KNOWLEDGE-DOCUMENT-DETAIL-RELATES-TO-DE-KNOWLEDGE-MANAGEMENT
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-DOCUMENT-DETAIL
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+  - id: REL-DE-KNOWLEDGE-DOCUMENT-DETAIL-RELATES-TO-DE-DOCUMENTS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-DOCUMENT-DETAIL
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-DE-DOCUMENT-SHARE-RELATES-TO-DE-DOCUMENTS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-DOCUMENT-SHARE
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-DE-DOCUMENT-SHARE-RECIPIENT-RELATES-TO-DE-DOCUMENT-SHARE
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-DOCUMENT-SHARE-RECIPIENT
+    target:
+      type: DataEntity
+      id: DE-DOCUMENT-SHARE
+  - id: REL-DE-DOCUMENT-SHARE-RECIPIENT-RELATES-TO-DE-USERS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-DOCUMENT-SHARE-RECIPIENT
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-DE-USER-ROLE-KNOWLEDGE-DETAIL-RELATES-TO-DE-USERS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-USER-ROLE-KNOWLEDGE-DETAIL
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-DE-USER-ROLE-KNOWLEDGE-DETAIL-RELATES-TO-DE-ROLES
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-USER-ROLE-KNOWLEDGE-DETAIL
+    target:
+      type: DataEntity
+      id: DE-ROLES
+  - id: REL-DE-USER-ROLE-KNOWLEDGE-DETAIL-RELATES-TO-DE-KNOWLEDGE-MANAGEMENT
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-USER-ROLE-KNOWLEDGE-DETAIL
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+  - id: REL-DE-USER-ROLE-DOCUMENTS-DETAIL-RELATES-TO-DE-USERS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-USER-ROLE-DOCUMENTS-DETAIL
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-DE-USER-ROLE-DOCUMENTS-DETAIL-RELATES-TO-DE-ROLES
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-USER-ROLE-DOCUMENTS-DETAIL
+    target:
+      type: DataEntity
+      id: DE-ROLES
+  - id: REL-DE-USER-ROLE-DOCUMENTS-DETAIL-RELATES-TO-DE-DOCUMENTS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-USER-ROLE-DOCUMENTS-DETAIL
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-DE-CHECKSUM-DOCUMENT-RELATES-TO-DE-DOCUMENTS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-CHECKSUM-DOCUMENT
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-DE-VERSION-DOCUMENT-RELATES-TO-DE-DOCUMENTS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-VERSION-DOCUMENT
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-DE-DOCUMENT-ANALYST-RELATES-TO-DE-VERSION-DOCUMENT
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-DOCUMENT-ANALYST
+    target:
+      type: DataEntity
+      id: DE-VERSION-DOCUMENT
+  - id: REL-DE-AGENT-MANAGEMENT-RELATES-TO-DE-KNOWLEDGE-MANAGEMENT
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-AGENT-MANAGEMENT
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+  - id: REL-DE-AGENT-MANAGEMENT-RELATES-TO-DE-KNOWLEDGE-VERSION
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-AGENT-MANAGEMENT
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION
+  - id: REL-UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-VA-NHAN-THONG-BAO-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-VA-NHAN-THONG-BAO
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-QUAN-LY-PHIEN-BAN-KNOWLEDGE-BASE-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-QUAN-LY-PHIEN-BAN-KNOWLEDGE-BASE
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-LIEN-KET-AGENT-VOI-KNOWLEDGE-BASE-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-LIEN-KET-AGENT-VOI-KNOWLEDGE-BASE
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-PHAT-HIEN-TAI-LIEU-TRUNG-LAP-THEO-CHECKSUM
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-PHAT-HIEN-TAI-LIEU-TRUNG-LAP-THEO-CHECKSUM
+  - id: REL-DE-DOCUMENTS-RELATES-TO-DE-USERS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-DOCUMENTS
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-DE-KNOWLEDGE-VERSION-RELATES-TO-DE-USERS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-DE-KNOWLEDGE-MANAGEMENT-RELATES-TO-DE-USERS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME-WRITES-DE-DOCUMENT-SHARE
+    type: writes
+    source:
+      type: UseCase
+      id: UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+    target:
+      type: DataEntity
+      id: DE-DOCUMENT-SHARE
+  - id: REL-UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME-WRITES-DE-DOCUMENT-SHARE-RECIPIENT
+    type: writes
+    source:
+      type: UseCase
+      id: UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+    target:
+      type: DataEntity
+      id: DE-DOCUMENT-SHARE-RECIPIENT
+  - id: REL-UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME-READS-DE-USER-ROLE-DOCUMENTS-DETAIL
+    type: reads
+    source:
+      type: UseCase
+      id: UC-CHIA-SE-TAI-LIEU-QUA-EMAIL-HOAC-USERNAME
+    target:
+      type: DataEntity
+      id: DE-USER-ROLE-DOCUMENTS-DETAIL
+  - id: REL-UC-XEM-THONG-BAO-TAI-LIEU-DUOC-CHIA-SE-READS-DE-DOCUMENT-SHARE-RECIPIENT
+    type: reads
+    source:
+      type: UseCase
+      id: UC-XEM-THONG-BAO-TAI-LIEU-DUOC-CHIA-SE
+    target:
+      type: DataEntity
+      id: DE-DOCUMENT-SHARE-RECIPIENT
+  - id: REL-UC-LIEN-KET-VA-HUY-LIEN-KET-TRI-THUC-VOI-AGENT-WRITES-DE-AGENT-MANAGEMENT
+    type: writes
+    source:
+      type: UseCase
+      id: UC-LIEN-KET-VA-HUY-LIEN-KET-TRI-THUC-VOI-AGENT
+    target:
+      type: DataEntity
+      id: DE-AGENT-MANAGEMENT
+  - id: REL-UC-TAI-XUONG-TAI-LIEU-READS-DE-VERSION-DOCUMENT
+    type: reads
+    source:
+      type: UseCase
+      id: UC-TAI-XUONG-TAI-LIEU
+    target:
+      type: DataEntity
+      id: DE-VERSION-DOCUMENT
+  - id: REL-UC-GAN-TAG-PHONG-BAN-VA-LOAI-TAI-LIEU-READS-DE-TAGGING
+    type: reads
+    source:
+      type: UseCase
+      id: UC-GAN-TAG-PHONG-BAN-VA-LOAI-TAI-LIEU
+    target:
+      type: DataEntity
+      id: DE-TAGGING
+  - id: REL-UC-GAN-TAG-PHONG-BAN-VA-LOAI-TAI-LIEU-WRITES-DE-DOCUMENTS
+    type: writes
+    source:
+      type: UseCase
+      id: UC-GAN-TAG-PHONG-BAN-VA-LOAI-TAI-LIEU
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-UC-TRA-CUU-DANH-BA-NGUOI-DUNG-READS-DE-USERS
+    type: reads
+    source:
+      type: UseCase
+      id: UC-TRA-CUU-DANH-BA-NGUOI-DUNG
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-APP-FILE-SERVICE-WRITES-DE-DOCUMENTS
+    type: writes
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-APP-FILE-SERVICE-WRITES-DE-VERSION-DOCUMENT
+    type: writes
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-VERSION-DOCUMENT
+  - id: REL-APP-FILE-SERVICE-WRITES-DE-DOCUMENT-ANALYST
+    type: writes
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-DOCUMENT-ANALYST
+  - id: REL-APP-FILE-SERVICE-WRITES-DE-USER-ROLE-DOCUMENTS-DETAIL
+    type: writes
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-USER-ROLE-DOCUMENTS-DETAIL
+  - id: REL-APP-FILE-SERVICE-READS-DE-KNOWLEDGE-MANAGEMENT
+    type: reads
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+  - id: REL-APP-FILE-SERVICE-READS-DE-KNOWLEDGE-DOCUMENT-DETAIL
+    type: reads
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-DOCUMENT-DETAIL
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-CAP-NHAT-FILE-RAW-CUA-VERSION-TAI-LIEU
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-CAP-NHAT-FILE-RAW-CUA-VERSION-TAI-LIEU
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-XEM-PREVIEW-TAI-LIEU
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-XEM-PREVIEW-TAI-LIEU
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-XU-LY-CALLBACK-INGESTION-VA-CHUYEN-FILE-SANG-STAGING
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-XU-LY-CALLBACK-INGESTION-VA-CHUYEN-FILE-SANG-STAGING
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-THAY-DOI-TRANG-THAI-TAI-LIEU-PUBLIC-HET-HAN
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-THAY-DOI-TRANG-THAI-TAI-LIEU-PUBLIC-HET-HAN
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-LAY-CHI-TIET-TAI-LIEU
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-LAY-CHI-TIET-TAI-LIEU
+  - id: REL-DE-KNOWLEDGE-MANAGEMENT-RELATES-TO-DE-TAGGING
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+    target:
+      type: DataEntity
+      id: DE-TAGGING
+  - id: REL-UC-TAO-TRI-THUC-VA-NAP-TAI-LIEU-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-TAO-TRI-THUC-VA-NAP-TAI-LIEU
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-CAP-NHAT-TRI-THUC-VA-BO-SUNG-TAI-LIEU-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-CAP-NHAT-TRI-THUC-VA-BO-SUNG-TAI-LIEU
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-PHAN-QUYEN-NGUOI-DUNG-TREN-TRI-THUC-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-PHAN-QUYEN-NGUOI-DUNG-TREN-TRI-THUC
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-THU-HOI-QUYEN-NGUOI-DUNG-TREN-TRI-THUC-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-THU-HOI-QUYEN-NGUOI-DUNG-TREN-TRI-THUC
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-DAT-CHE-DO-CONG-KHAI-RIENG-TU-CHO-TRI-THUC-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-DAT-CHE-DO-CONG-KHAI-RIENG-TU-CHO-TRI-THUC
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-AP-DUNG-TRI-THUC-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-AP-DUNG-TRI-THUC
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-TIM-KIEM-VA-XEM-CHI-TIET-TRI-THUC-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-TIM-KIEM-VA-XEM-CHI-TIET-TRI-THUC
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-GO-TAI-LIEU-KHOI-TRI-THUC-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-GO-TAI-LIEU-KHOI-TRI-THUC
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-APP-IAM-SERVICE-WRITES-DE-LOG-ENTITY
+    type: writes
+    source:
+      type: Application
+      id: APP-IAM-SERVICE
+    target:
+      type: DataEntity
+      id: DE-LOG-ENTITY
+  - id: REL-APP-IAM-SERVICE-READS-DE-API-KEYS
+    type: reads
+    source:
+      type: Application
+      id: APP-IAM-SERVICE
+    target:
+      type: DataEntity
+      id: DE-API-KEYS
+  - id: REL-APP-FILE-SERVICE-READS-DE-DOCUMENTS
+    type: reads
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-APP-FILE-SERVICE-READS-DE-AGENT-MANAGEMENT
+    type: reads
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-AGENT-MANAGEMENT
+  - id: REL-APP-FILE-SERVICE-READS-DE-USER-ROLE-KNOWLEDGE-DETAIL
+    type: reads
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-USER-ROLE-KNOWLEDGE-DETAIL
+  - id: REL-APP-FILE-SERVICE-PROVIDES-CAP-BAO-CAO-TONG-HOP-TRI-THUC-VA-XUAT-EXCEL
+    type: provides
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: ServiceCapability
+      id: CAP-BAO-CAO-TONG-HOP-TRI-THUC-VA-XUAT-EXCEL
+  - id: REL-CAP-BAO-CAO-TONG-HOP-TRI-THUC-VA-XUAT-EXCEL-EXPOSED-BY-IF-REPORT-API-KBM-FILE-SERVICE
+    type: exposed-by
+    source:
+      type: ServiceCapability
+      id: CAP-BAO-CAO-TONG-HOP-TRI-THUC-VA-XUAT-EXCEL
+    target:
+      type: Interface
+      id: IF-REPORT-API-KBM-FILE-SERVICE
+  - id: REL-UC-UPLOAD-TAI-LIEU-VA-THEO-DOI-TIEN-TRINH-REALTIME-REALIZED-BY-APP-FILE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-UPLOAD-TAI-LIEU-VA-THEO-DOI-TIEN-TRINH-REALTIME
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-UC-DANG-NHAP-REALIZED-BY-APP-IAM-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-DANG-NHAP
+    target:
+      type: Application
+      id: APP-IAM-SERVICE
+  - id: REL-APP-FILE-SERVICE-CALLS-APP-KBM-KNOWLEDGE-SERVICE
+    type: calls
+    source:
+      type: Application
+      id: APP-FILE-SERVICE
+    target:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+  - id: REL-DE-API-KEYS-RELATES-TO-DE-USERS
+    type: relates-to
+    source:
+      type: DataEntity
+      id: DE-API-KEYS
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-APP-IAM-SERVICE-WRITES-DE-USER-PERMISSION
+    type: writes
+    source:
+      type: Application
+      id: APP-IAM-SERVICE
+    target:
+      type: DataEntity
+      id: DE-USER-PERMISSION
+  - id: REL-APP-IAM-SERVICE-WRITES-DE-PERMISSIONS
+    type: writes
+    source:
+      type: Application
+      id: APP-IAM-SERVICE
+    target:
+      type: DataEntity
+      id: DE-PERMISSIONS
+  - id: REL-UC-GAN-QUYEN-CHO-NGUOI-DUNG-REALIZED-BY-IF-USER-API-KBM-IAM-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-GAN-QUYEN-CHO-NGUOI-DUNG
+    target:
+      type: Interface
+      id: IF-USER-API-KBM-IAM-SERVICE
+  - id: REL-UC-RESET-MAT-KHAU-NGUOI-DUNG-REALIZED-BY-IF-USER-API-KBM-IAM-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-RESET-MAT-KHAU-NGUOI-DUNG
+    target:
+      type: Interface
+      id: IF-USER-API-KBM-IAM-SERVICE
+  - id: REL-UC-DOI-MAT-KHAU-REALIZED-BY-IF-USER-API-KBM-IAM-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-DOI-MAT-KHAU
+    target:
+      type: Interface
+      id: IF-USER-API-KBM-IAM-SERVICE
+  - id: REL-UC-XAC-THUC-REQUEST-CHO-GATEWAY-JWT-API-KEY-REALIZED-BY-IF-INTERNALAUTH-API-KBM-IAM-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-XAC-THUC-REQUEST-CHO-GATEWAY-JWT-API-KEY
+    target:
+      type: Interface
+      id: IF-INTERNALAUTH-API-KBM-IAM-SERVICE
+  - id: REL-APP-RETRIEVAL-SERVICE-READS-DE-DOCUMENTS
+    type: reads
+    source:
+      type: Application
+      id: APP-RETRIEVAL-SERVICE
+    target:
+      type: DataEntity
+      id: DE-DOCUMENTS
+  - id: REL-APP-RETRIEVAL-SERVICE-READS-DE-KNOWLEDGE-MANAGEMENT
+    type: reads
+    source:
+      type: Application
+      id: APP-RETRIEVAL-SERVICE
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+  - id: REL-APP-RETRIEVAL-SERVICE-READS-DE-KNOWLEDGE-MANAGEMENT-DETAIL
+    type: reads
+    source:
+      type: Application
+      id: APP-RETRIEVAL-SERVICE
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT-DETAIL
+  - id: REL-APP-RETRIEVAL-SERVICE-WRITES-DE-LOG-ENTITY
+    type: writes
+    source:
+      type: Application
+      id: APP-RETRIEVAL-SERVICE
+    target:
+      type: DataEntity
+      id: DE-LOG-ENTITY
+  - id: REL-UC-TIM-KIEM-TRI-THUC-TRONG-KNOWLEDGE-BASE-REALIZED-BY-IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-TIM-KIEM-TRI-THUC-TRONG-KNOWLEDGE-BASE
+    target:
+      type: Interface
+      id: IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE
+  - id: REL-UC-DANH-GIA-CHAT-LUONG-TAI-LIEU-KEM-OCR-REALIZED-BY-IF-ANALYST-API-KBM-INTEGRATION-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-DANH-GIA-CHAT-LUONG-TAI-LIEU-KEM-OCR
+    target:
+      type: Interface
+      id: IF-ANALYST-API-KBM-INTEGRATION-SERVICE
+  - id: REL-UC-XEM-CHUNKS-CUA-TAI-LIEU-REALIZED-BY-IF-DOCUMENT-API-KBM-INTEGRATION-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-XEM-CHUNKS-CUA-TAI-LIEU
+    target:
+      type: Interface
+      id: IF-DOCUMENT-API-KBM-INTEGRATION-SERVICE
+  - id: REL-UC-NAP-TAI-LIEU-VAO-ENGINE-INGESTION-REALIZED-BY-IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-NAP-TAI-LIEU-VAO-ENGINE-INGESTION
+    target:
+      type: Interface
+      id: IF-RETRIEVAL-API-KBM-INTEGRATION-SERVICE
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-CALLS-APP-FILE-SERVICE
+    type: calls
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: Application
+      id: APP-FILE-SERVICE
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-READS-DE-USERS
+    type: reads
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-USERS
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-READS-DE-ROLES
+    type: reads
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-ROLES
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-WRITES-DE-USER-ROLE-KNOWLEDGE-DETAIL
+    type: writes
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-USER-ROLE-KNOWLEDGE-DETAIL
+  - id: REL-UC-TAO-KNOWLEDGE-BASE-TU-TAI-LIEU-DA-TAI-LEN-REALIZED-BY-CAP-QUAN-LY-KNOWLEDGE-BASE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-TAO-KNOWLEDGE-BASE-TU-TAI-LIEU-DA-TAI-LEN
+    target:
+      type: ServiceCapability
+      id: CAP-QUAN-LY-KNOWLEDGE-BASE
+  - id: REL-UC-TIM-KIEM-TRI-THUC-THEO-TU-KHOA-REALIZED-BY-CAP-TIM-KIEM-TRI-THUC
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-TIM-KIEM-TRI-THUC-THEO-TU-KHOA
+    target:
+      type: ServiceCapability
+      id: CAP-TIM-KIEM-TRI-THUC
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-USES-IF-DOCUMENT-API-KBM-FILE-SERVICE
+    type: uses
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: Interface
+      id: IF-DOCUMENT-API-KBM-FILE-SERVICE
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-USES-IF-AGENT-API-KBM-FILE-SERVICE
+    type: uses
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: Interface
+      id: IF-AGENT-API-KBM-FILE-SERVICE
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-WRITES-DE-KNOWLEDGE-MANAGEMENT
+    type: writes
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-MANAGEMENT
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-WRITES-DE-KNOWLEDGE-DOCUMENT-DETAIL
+    type: writes
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-DOCUMENT-DETAIL
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-WRITES-DE-KNOWLEDGE-VERSION
+    type: writes
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-WRITES-DE-KNOWLEDGE-VERSION-DOCUMENT
+    type: writes
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION-DOCUMENT
+  - id: REL-APP-KBM-KNOWLEDGE-SERVICE-WRITES-DE-KNOWLEDGE-VERSION-DOCUMENT-ACTION
+    type: writes
+    source:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE
+    target:
+      type: DataEntity
+      id: DE-KNOWLEDGE-VERSION-DOCUMENT-ACTION
+  - id: REL-UC-QUAN-LY-VERSION-VA-ROLLBACK-KNOWLEDGE-REALIZED-BY-APP-KBM-KNOWLEDGE-SERVICE
+    type: realized-by
+    source:
+      type: UseCase
+      id: UC-QUAN-LY-VERSION-VA-ROLLBACK-KNOWLEDGE
+    target:
+      type: Application
+      id: APP-KBM-KNOWLEDGE-SERVICE

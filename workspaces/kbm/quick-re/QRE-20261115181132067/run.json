@@ -1,0 +1,45 @@
+{
+  "id": "QRE-20261115181132067",
+  "created_at": "2026-11-15T18:11:32.067Z",
+  "reviewed": false,
+  "ai": "openai-claude-opus-5.5",
+  "counts": {
+    "scanned": 427,
+    "included": 384,
+    "proposed": 218,
+    "applied": 218,
+    "dropped": 0,
+    "questions": 108,
+    "errors": 139,
+    "warnings": 140
+  },
+  "views": [
+    {
+      "key": "V01",
+      "title": "Kiến trúc ứng dụng",
+      "hasContent": false,
+      "guidance": "Sơ đồ này cần biết các ứng dụng thuộc hệ thống (System) nào, nhưng model chưa có System. Đã tìm thấy 4 ứng dụng; chúng chưa được gom vào hệ thống nào. Cách làm: tạo System cho từng nhóm ứng dụng (theo sản phẩm hoặc nghiệp vụ) và nối System tới ứng dụng bằng quan hệ \"contains\". Phân tích bằng AI có thể gợi ý System; SA xem và duyệt."
+    },
+    {
+      "key": "V02",
+      "title": "Tích hợp giữa component và service",
+      "hasContent": true
+    },
+    {
+      "key": "V03",
+      "title": "Service và capability theo domain",
+      "hasContent": true
+    },
+    {
+      "key": "V04",
+      "title": "Triển khai (prod / DR)",
+      "hasContent": false,
+      "guidance": "Sơ đồ này cần biết mỗi thành phần chạy ở đâu (môi trường prod/DR, cụm máy, số bản chạy), nhưng model chưa có thông tin triển khai. Cách làm: thêm nguồn hạ tầng (Kubernetes, Helm, Terraform) vào lần quét, hoặc khai báo deployment cho từng ứng dụng/service."
+    },
+    {
+      "key": "V06",
+      "title": "ERD logic",
+      "hasContent": true
+    }
+  ]
+}

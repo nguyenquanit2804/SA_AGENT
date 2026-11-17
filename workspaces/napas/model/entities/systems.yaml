@@ -1,0 +1,26 @@
+# The four systems named in the pilot scope. Internal/external split comes from
+# the pilot scope; category and status are assumptions pending CMDB evidence.
+- id: SYS-MB
+  name: Mobile Banking
+  description: "Pilot scope. category/status: assumption."
+  type: internal
+  category: business
+  status: active
+- id: SYS-EPAY
+  name: ePayment
+  description: "Pilot scope. category/status: assumption."
+  type: internal
+  category: business
+  status: active
+- id: SYS-CORE
+  name: Core Banking
+  description: "Pilot scope. category/status: assumption."
+  type: internal
+  category: business
+  status: active
+- id: SYS-NAPAS
+  name: NAPAS
+  description: "External interbank switch. Pilot scope. category/status: assumption."
+  type: external
+  category: integration
+  status: active

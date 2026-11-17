@@ -1,0 +1,3 @@
+- id: UC-NAPAS-TRANSFER
+  name: Interbank transfer via NAPAS
+  description: "Pilot use case. Main flow unknown until BRD/sequence evidence is collected."

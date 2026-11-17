@@ -1,0 +1,27 @@
+%% Quick RE: tự sinh, chưa có người duyệt
+flowchart TB
+  subgraph no_provider["Chưa rõ service cung cấp"]
+    n_CAP_2dBAO_2dCAO_2dTONG_2dHOP_2dTRI_2dTHUC_2dVA_2dXUAT_2dEXCEL(["Báo cáo tổng hợp tri thức và xuất Excel"])
+    n_CAP_2dCAP_2dNHAT_2dFILE_2dRAW_2dCUA_2dVERSION_2dTAI_2dLIEU(["Cập nhật file raw của version tài liệu"])
+    n_CAP_2dCAP_2dNHAT_2dTRANG_2dTHAI_2dHIEU_2dLUC_2dVAN_2dBAN(["Cập nhật trạng thái hiệu lực văn bản"])
+    n_CAP_2dCHIA_2dSE_2dTAI_2dLIEU_2dQUA_2dEMAIL_2dHOAC_2dUSERNAME(["Chia sẻ tài liệu qua email hoặc userName"])
+    n_CAP_2dCHIA_2dSE_2dTRI_2dTHUC(["Chia sẻ tri thức"])
+    n_CAP_2dGETTOTALCHUNKSBYKNOWLEDGEID(["getTotalChunksByKnowledgeId"])
+    n_CAP_2dINGESTIONUPLOAD(["ingestionUpload"])
+    n_CAP_2dLAY_2dCHI_2dTIET_2dTAI_2dLIEU(["Lấy chi tiết tài liệu"])
+    n_CAP_2dLIEN_2dKET_2dHUY_2dLIEN_2dKET_2dKNOWLEDGE_2dBASE_2dVOI_2dAGENT(["Liên kết / huỷ liên kết knowledge base với agent"])
+    n_CAP_2dNHAN_2dCALLBACK_2dVA_2dKIEM_2dTRA_2dTRANG_2dTHAI_2dINGESTION(["Nhận callback và kiểm tra trạng thái ingestion"])
+    n_CAP_2dPHAT_2dHIEN_2dTAI_2dLIEU_2dTRUNG_2dLAP_2dTHEO_2dCHECKSUM(["Phát hiện tài liệu trùng lặp theo checksum"])
+    n_CAP_2dQUAN_2dLY_2dKNOWLEDGE_2dBASE(["Quản lý knowledge base"])
+    n_CAP_2dQUAN_2dLY_2dQUYEN_2dTRUY_2dCAP_2dTAI_2dLIEU(["Quản lý quyền truy cập tài liệu"])
+    n_CAP_2dTAI_2dVAN_2dBAN(["Tải văn bản"])
+    n_CAP_2dTHAY_2dDOI_2dTRANG_2dTHAI_2dTAI_2dLIEU_2dPUBLIC_2dHET_2dHAN(["Thay đổi trạng thái tài liệu (public/hết hạn)"])
+    n_CAP_2dTIM_2dKIEM_2dTRI_2dTHUC(["Tìm kiếm tri thức"])
+    n_CAP_2dUPLOAD_2dTAI_2dLIEU_2dLEN_2dOBJECT_2dSTORAGE(["Upload tài liệu lên object storage"])
+    n_CAP_2dXEM_2dPREVIEW_2dTAI_2dLIEU(["Xem preview tài liệu"])
+    n_CAP_2dXU_2dLY_2dCALLBACK_2dINGESTION_2dVA_2dCHUYEN_2dFILE_2dSANG_2dSTAGING(["Xử lý callback ingestion và chuyển file sang staging"])
+  end
+  class no_provider unknown
+  n_CAP_2dBAO_2dCAO_2dTONG_2dHOP_2dTRI_2dTHUC_2dVA_2dXUAT_2dEXCEL -->|"qua"| n_IF_2dREPORT_2dAPI_2dKBM_2dFILE_2dSERVICE["Report API (kbm-file-service) (rest)"]
+  classDef external stroke-dasharray: 5 5
+  classDef unknown stroke-dasharray: 2 2,color:#888

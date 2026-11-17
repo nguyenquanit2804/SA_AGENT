@@ -1,0 +1,9 @@
+{
+  "name": "shop-api",
+  "version": "1.4.0",
+  "private": true,
+  "dependencies": {
+    "express": "^4.19.0",
+    "axios": "^1.7.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "name": "@sa-agent/cli",
+  "version": "0.1.0",
+  "description": "archi command-line interface",
+  "type": "module",
+  "bin": { "archi": "dist/index.js" },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@sa-agent/engine": "workspace:*"
+  }
+}

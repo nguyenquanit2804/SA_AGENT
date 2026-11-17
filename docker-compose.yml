@@ -1,0 +1,33 @@
+# archi (BFF + SA Workbench UI). Start: docker compose up -d --build, then open http://localhost:4310/
+#
+# Security: there is no SSO; without ARCHI_TOKENS_FILE actors are self-declared. The port is
+# therefore published on the host's loopback only (127.0.0.1). Do not change it to 0.0.0.0.
+#
+# AI is off unless ARCHI_AI_PROVIDER is set in the shell (or in a .env file next to this one;
+# .env is git-ignored, but keep the API key out of it). The key is passed through from the shell
+# variable CLIPROXY_API_KEY; nothing in the image or the workspace stores it.
+services:
+  archi:
+    build: .
+    image: sa-agent/archi:local
+    ports:
+      - "127.0.0.1:${ARCHI_PORT:-4310}:4310"
+    environment:
+      ARCHI_WORKSPACES_DIR: /data/workspaces
+      ARCHI_SOURCE_ROOTS: /sources
+      # AI (optional). Default target: cliproxy running on the host machine.
+      ARCHI_AI_PROVIDER: ${ARCHI_AI_PROVIDER:-}
+      ARCHI_AI_BASE_URL: ${ARCHI_AI_BASE_URL:-http://host.docker.internal:8317/v1}
+      ARCHI_AI_MODEL: ${ARCHI_AI_MODEL:-claude-opus-5.5}
+      ARCHI_AI_API_KEY_ENV: ${ARCHI_AI_API_KEY_ENV:-CLIPROXY_API_KEY}
+      ARCHI_AI_TIMEOUT_MS: ${ARCHI_AI_TIMEOUT_MS:-600000}
+      ARCHI_AI_ALLOW_HTTP_HOSTS: host.docker.internal
+      CLIPROXY_API_KEY: ${CLIPROXY_API_KEY:-}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      # Project data (model, change sets, evidence, docs, Quick RE runs) stays on the host.
+      - ./workspaces:/data/workspaces
+      # Local source folders to analyse, read-only. In the UI enter paths relative to this folder.
+      - ${ARCHI_SOURCES_DIR:-./sources}:/sources:ro
+    restart: unless-stopped

@@ -1,0 +1,991 @@
+# Sinh bởi archi discover; SA xem lại trước khi duyệt.
+id: CS-AI-20261115072037
+project_id: kbm
+base_version: d83460bd14aa7ef2967e343fc1d89a56d7ad7ad5962dced52e4abcdc44f86a7b
+changes:
+  - id: CHG-1
+    target:
+      type: UseCase
+      id: UC-UPLOAD-TAI-LIEU-VA-THEO-DOI-TRANG-THAI-REALTIME
+    operation: create
+    after:
+      id: UC-UPLOAD-TAI-LIEU-VA-THEO-DOI-TRANG-THAI-REALTIME
+      name: Upload tài liệu và theo dõi trạng thái realtime
+    assertion_ids:
+      - AS-6f5bda727e
+    evidence_ids:
+      - EV-154bbeb523
+    rationale: "[claude-code] FE subscribe topic theo userId rồi gọi API upload. FE nhận trạng thái từng file qua WebSocket."
+  - id: CHG-2
+    target:
+      type: UseCase
+      id: UC-LIEN-KET-HUY-LIEN-KET-KNOWLEDGE-BASE-VOI-AGENT
+    operation: create
+    after:
+      id: UC-LIEN-KET-HUY-LIEN-KET-KNOWLEDGE-BASE-VOI-AGENT
+      name: Liên kết/huỷ liên kết Knowledge Base với Agent
+    assertion_ids:
+      - AS-b6df9539d1
+    evidence_ids:
+      - EV-529f92b097
+    rationale: "[claude-code] Hai endpoint link/unlink knowledge-bases cho một agent."
+  - id: CHG-3
+    target:
+      type: UseCase
+      id: UC-XEM-THONG-BAO-CHIA-SE-TAI-LIEU
+    operation: create
+    after:
+      id: UC-XEM-THONG-BAO-CHIA-SE-TAI-LIEU
+      name: Xem thông báo chia sẻ tài liệu
+    assertion_ids:
+      - AS-b6503283ee
+    evidence_ids:
+      - EV-bc8703cd74
+    rationale: "[claude-code] User đăng nhập xem thông báo document được chia sẻ cho mình."
+status: proposed
+created_by: ai:claude-code
+created_at: 2026-11-15T07:20:37.701Z
+evidence:
+  artifacts:
+    - id: SA-e0adfc2510
+      project_id: kbm
+      name: pom.xml
+      source_type: configuration
+      uri: kbm-file-service/kbm-file-service/pom.xml
+      checksum: sha256:253b1ce630d05c8cf8a7399c9eddc023e00247de508edcb5d672665b28b28d71
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: config
+    - id: SA-30a47dc1b2
+      project_id: kbm
+      name: FileServiceApplication.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/FileServiceApplication.java
+      checksum: sha256:6c0939eed8e151b68ca526fcb66a785ab7cc1bc1af0ab4d2c5f696a4d4a37531
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-27ae247bce
+      project_id: kbm
+      name: Dockerfile
+      source_type: configuration
+      uri: kbm-file-service/kbm-file-service/Dockerfile
+      checksum: sha256:4f473eac9f826d499bd28662c67b85f63d340f4839044547f2d9533508ed141d
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: infra
+    - id: SA-51dc0c23dd
+      project_id: kbm
+      name: knowledge-service-migration-plan.md
+      source_type: document
+      uri: kbm-file-service/kbm-file-service/docs/knowledge-service-migration-plan.md
+      checksum: sha256:bf786a1bd927033283e1504c3452270ea22e640750619b39d204dea7187b766d
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: doc
+    - id: SA-31b5740232
+      project_id: kbm
+      name: EUREKA_CONFIG_CHECK.md
+      source_type: document
+      uri: kbm-file-service/kbm-file-service/EUREKA_CONFIG_CHECK.md
+      checksum: sha256:df3b13188264adca8ed60eaf0cfe71d0fb5cf385c91e120f32fea84f36c9ce28
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: doc
+    - id: SA-f3bf50a0d3
+      project_id: kbm
+      name: MinIOService.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/MinIOService.java
+      checksum: sha256:b2341ea56902dcb027600258fcb491fdc2546a37fd572ffe870456869105bb09
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-1c5774426c
+      project_id: kbm
+      name: ErrorCode.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/common/constants/ErrorCode.java
+      checksum: sha256:766e4391257fe213f855830841b68b6379e8eae526e5a369241bebb45c4259cd
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-5641b1be1a
+      project_id: kbm
+      name: MinioConfig.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/configuration/MinioConfig.java
+      checksum: sha256:747af3f306ca3e50b04bab9090fd7ee369c9a232e50f9ebbd10d3c82cb10ba7e
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-e9500d5186
+      project_id: kbm
+      name: EmbeddingServiceClient.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/EmbeddingServiceClient.java
+      checksum: sha256:d2b9e7ad7c34c755525d57be1005b3e7c453e5a1e0ca3612a40d7f93777ac519
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-cc113910d3
+      project_id: kbm
+      name: PreProcessingServiceClient.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/PreProcessingServiceClient.java
+      checksum: sha256:b6e86e9fc2d2ba0e269c26c1887be0a1621639e067d04abba069a46926cf0943
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-5440e755fd
+      project_id: kbm
+      name: IntegrationServiceEngine.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java
+      checksum: sha256:e7433a4955192a4ce73b0a05225199a6014203340cb7d9d38cd254253771a383
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-29a30a9489
+      project_id: kbm
+      name: WEBSOCKET_UPLOAD_GUIDE.md
+      source_type: document
+      uri: kbm-file-service/kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md
+      checksum: sha256:1ca14b4770ad82d57b6b70a4debb88d46db4e4dac03f727493e04347b51fadbb
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: doc
+    - id: SA-204a2903c7
+      project_id: kbm
+      name: WebSocketConfig.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/configuration/WebSocketConfig.java
+      checksum: sha256:a1593eee2c9c5b303984cca783adba2856776ce7c5b2bc04dccf7576bd758d06
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-4f7bfb9c89
+      project_id: kbm
+      name: AgentController.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/AgentController.java
+      checksum: sha256:29ad84140eeef9cf3957b6e24570fa9e665742f9f96ac2c4950a4ce7d01dda32
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-f7092d0b6c
+      project_id: kbm
+      name: ContactController.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/ContactController.java
+      checksum: sha256:a552c7981026280dd49dead8b6ada2fd2a92dc495794d2a7ac6660d1f5d026be
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-d9057de817
+      project_id: kbm
+      name: NotificationController.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/NotificationController.java
+      checksum: sha256:25911c447e6373a2f54c7fd407ebf6ac4511c309c7ee36c392a0d87e08be684a
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-0531c54bf8
+      project_id: kbm
+      name: Constants.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/common/constants/Constants.java
+      checksum: sha256:79f7ed4fbd634d4185ef8b1c4a77dd73562941769bda693800e4e8e4a686a433
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-bb06475e08
+      project_id: kbm
+      name: BaseFeignConfig.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/base/BaseFeignConfig.java
+      checksum: sha256:a6a86d1d626e9af457b2909b2f36592938e38452ae36af626b3128c935ea9ab0
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-8ebe9b9d42
+      project_id: kbm
+      name: GenericRestClient.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/GenericRestClient.java
+      checksum: sha256:97ff6a6235c19be69f8dc710db7c442dba6a418996eb4752358214de3f0577f6
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-e348e6fa25
+      project_id: kbm
+      name: AgentManagement.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/entity/AgentManagement.java
+      checksum: sha256:48317f5df9d4e8f01cfdddef2b07a271307e80ffac3b902b2216d04a916ac8f6
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-0f92c13cf1
+      project_id: kbm
+      name: CommandLineRunner.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/CommandLineRunner.java
+      checksum: sha256:360c61e35e86c8454e4da7209442bcc5384f4d80bdb3ca6d557b69cb04c77b51
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+    - id: SA-7389280b1d
+      project_id: kbm
+      name: ContactProjection.java
+      source_type: source_code
+      uri: kbm-file-service/kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/entity/projection/ContactProjection.java
+      checksum: sha256:e59d2ff25463b16848674aa3baa28df4372f896d307e8197dc5f96262c802ef1
+      ingested_at: 2026-11-15T07:20:37.701Z
+      metadata:
+        category: code
+  fragments:
+    - id: EV-1ea4eff234
+      artifact_id: SA-e0adfc2510
+      locator:
+        type: code_location
+        value: kbm-file-service/pom.xml:12
+      excerpt: <artifactId>file-service</artifactId>
+    - id: EV-4e324884ff
+      artifact_id: SA-30a47dc1b2
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/FileServiceApplication.java:15
+      excerpt: Main application class cho File Service.
+    - id: EV-ac1876144b
+      artifact_id: SA-27ae247bce
+      locator:
+        type: code_location
+        value: kbm-file-service/Dockerfile:33
+      excerpt: EXPOSE 8080
+    - id: EV-d84b96799a
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:4
+      excerpt: vì project này chỉ phụ trách xử lý file, không phải quản lý Knowledge
+    - id: EV-f365cd20b8
+      artifact_id: SA-30a47dc1b2
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/FileServiceApplication.java:27
+      excerpt: "@EnableDiscoveryClient"
+    - id: EV-0fc2d62e79
+      artifact_id: SA-31b5740232
+      locator:
+        type: code_location
+        value: kbm-file-service/EUREKA_CONFIG_CHECK.md:11
+      excerpt: "name: eureka-service"
+    - id: EV-8ae83345c7
+      artifact_id: SA-31b5740232
+      locator:
+        type: code_location
+        value: kbm-file-service/EUREKA_CONFIG_CHECK.md:27
+      excerpt: eureka.client.service-url.defaultZone=http://localhost:8761/eureka/
+    - id: EV-bb02f4e6ca
+      artifact_id: SA-f3bf50a0d3
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/MinIOService.java:27
+      excerpt: "Service xử lý các thao tác với MinIO Object Storage: upload, download,"
+    - id: EV-053c9048c1
+      artifact_id: SA-1c5774426c
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/common/constants/ErrorCode.java:112
+      excerpt: public static final String MINIO_LANDING = "landing";
+    - id: EV-5e03a401c5
+      artifact_id: SA-5641b1be1a
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/configuration/MinioConfig.java:90
+      excerpt: Default OFF để tránh fail startup trên vStorage.
+    - id: EV-ce34ae9414
+      artifact_id: SA-e9500d5186
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/EmbeddingServiceClient.java:19
+      excerpt: Client để gọi Embedding Service API.
+    - id: EV-f58cd7011b
+      artifact_id: SA-e9500d5186
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/EmbeddingServiceClient.java:37
+      excerpt: '@Value("${embedding.service.url:http://embedding-service/api/v1/embedding/process}")'
+    - id: EV-622172a636
+      artifact_id: SA-cc113910d3
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/PreProcessingServiceClient.java:23
+      excerpt: '@Value("${processing.service.url:http://embedding-service/api/v1/embedding/process}")'
+    - id: EV-686e661f40
+      artifact_id: SA-1c5774426c
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/common/constants/ErrorCode.java:81
+      excerpt: Failed to call Pre Processing Service. fileId=%s, error=%s
+    - id: EV-29e9be3b5f
+      artifact_id: SA-5440e755fd
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java:14-15
+      excerpt: name = "IntegrationService",
+    - id: EV-cf7bc9424c
+      artifact_id: SA-5440e755fd
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java:15
+      excerpt: url = "${app.services.retrieval-url:http://localhost:5519}",
+    - id: EV-832af67956
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:13
+      excerpt: "`getKnowledgeById(UUID knowledgeId)` → gọi GET `/api/v1/knowledge/{id}`"
+    - id: EV-1fac09cd34
+      artifact_id: SA-e0adfc2510
+      locator:
+        type: code_location
+        value: kbm-file-service/pom.xml:86
+      excerpt: <artifactId>spring-boot-starter-data-jpa</artifactId>
+    - id: EV-1bad507b8b
+      artifact_id: SA-e0adfc2510
+      locator:
+        type: code_location
+        value: kbm-file-service/pom.xml:104
+      excerpt: <!-- PostgreSQL Driver -->
+    - id: EV-0a6db1bf51
+      artifact_id: SA-e0adfc2510
+      locator:
+        type: code_location
+        value: kbm-file-service/pom.xml:111
+      excerpt: <!-- MySQL Driver (optional, nếu cần) -->
+    - id: EV-bed57d3ff4
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:153
+      excerpt: thì publish thêm lên Redis channel `kbm:file:upload-status`
+    - id: EV-b650ea49b4
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:177
+      excerpt: Redis không bắt buộc. Mặc định không sử dụng.
+    - id: EV-87f7099c1b
+      artifact_id: SA-e0adfc2510
+      locator:
+        type: code_location
+        value: kbm-file-service/pom.xml:77
+      excerpt: <!-- Redis (pub/sub cho upload status, có thể bật/tắt bằng cấu hình) -->
+    - id: EV-503b75d5a7
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:210
+      excerpt: "**Lưu ý về idle-timeout qua ApiGateway**"
+    - id: EV-9b986afad2
+      artifact_id: SA-204a2903c7
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/configuration/WebSocketConfig.java:26
+      excerpt: "Heartbeat: {server gửi, client gửi} 10s giúp giữ kết nối qua Gateway"
+    - id: EV-1ba32221ce
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:3
+      excerpt: Tài liệu này mô tả cách backend và frontend sử dụng WebSocket để nhận realtime status khi upload file
+    - id: EV-b8a307de2d
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:232
+      excerpt: client.subscribe(`/topic/upload-status/${userId}`, (message) => {
+    - id: EV-8c89fee584
+      artifact_id: SA-204a2903c7
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/configuration/WebSocketConfig.java:38
+      excerpt: registry.addEndpoint("/ws")
+    - id: EV-6971db370a
+      artifact_id: SA-204a2903c7
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/configuration/WebSocketConfig.java:24
+      excerpt: registry.enableSimpleBroker("/topic", "/queue")
+    - id: EV-8c589bcfe3
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:252-253
+      excerpt: "`POST /api/v1/files/upload`"
+    - id: EV-0202809832
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:253
+      excerpt: "`multipart/form-data` với field `files`"
+    - id: EV-81e6595a7b
+      artifact_id: SA-4f7bfb9c89
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/AgentController.java:17
+      excerpt: '@RequestMapping("/api/v1/agents")'
+    - id: EV-529f92b097
+      artifact_id: SA-4f7bfb9c89
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/AgentController.java:23
+      excerpt: '@PostMapping("/{agent_id}/knowledge-bases/link")'
+    - id: EV-aeb9507f30
+      artifact_id: SA-4f7bfb9c89
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/AgentController.java:61
+      excerpt: '@PostMapping("/{agent_id}/knowledge-bases/unlink")'
+    - id: EV-18b28b9e84
+      artifact_id: SA-4f7bfb9c89
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/AgentController.java:98
+      excerpt: '@PostMapping("/detail")'
+    - id: EV-cb23434bc1
+      artifact_id: SA-f7092d0b6c
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/ContactController.java:18
+      excerpt: '@RequestMapping("api/v1/contacts")'
+    - id: EV-a7df1f2fa2
+      artifact_id: SA-f7092d0b6c
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/ContactController.java:48
+      excerpt: Page<Contact> page = contactService.listContact(listRequest);
+    - id: EV-5e2cfae1fc
+      artifact_id: SA-d9057de817
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/NotificationController.java:18
+      excerpt: '@RequestMapping("api/v1/notifications")'
+    - id: EV-bc8703cd74
+      artifact_id: SA-d9057de817
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/NotificationController.java:24
+      excerpt: '@Operation(summary = "Lấy thông báo chia sẻ document cho user đăng nhập (chuông)")'
+    - id: EV-b24598281c
+      artifact_id: SA-5440e755fd
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java:21
+      excerpt: value = "/api/v1/analyst/quality-review",
+    - id: EV-31b6003e11
+      artifact_id: SA-5440e755fd
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java:34
+      excerpt: value = "/api/v1/retrieval/ingestion/upload",
+    - id: EV-c60d4e9dc1
+      artifact_id: SA-5440e755fd
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java:39
+      excerpt: '@GetMapping(value = "/api/v1/documents/{documentId}/chunks")'
+    - id: EV-516e8d8707
+      artifact_id: SA-5440e755fd
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java:47
+      excerpt: '@GetMapping(value = "/api/v1/documents/{kb_id}/{documentId}/total-chunks")'
+    - id: EV-a3d86ad121
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:11
+      excerpt: "**Topic upload status**: `/topic/upload-status/{userId}`"
+    - id: EV-39f5b0fefa
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:12
+      excerpt: "**Payload message**: `UploadStatusMessage`"
+    - id: EV-b395b466f4
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:25
+      excerpt: bên trong có `uploadId` (UUID của `DocumentsEntity`) để FE map đúng file.
+    - id: EV-44efb965f7
+      artifact_id: SA-0531c54bf8
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/common/constants/Constants.java:6
+      excerpt: public static final String REVIEW_DOCUMENT_QUALITY_TOPIC = "/topic/documents/review-quality";
+    - id: EV-ab3a18610f
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:157
+      excerpt: "Trong `FileUploadService.uploadFile`, khi xử lý từng file, BE tự động gửi nhiều mốc dựa trên pipeline:"
+    - id: EV-66775330ab
+      artifact_id: SA-f3bf50a0d3
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/MinIOService.java:32
+      excerpt: Được sử dụng bởi FileUploadService và các Controller khác để xử lý file
+    - id: EV-2f31ca9cb7
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:150
+      excerpt: BE gọi `uploadNotificationService.sendStatus(userId, uploadStatusMessage)`
+    - id: EV-26562f03c4
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:126
+      excerpt: String destination = "/topic/upload-status/" + userId;
+    - id: EV-31a140a8cd
+      artifact_id: SA-e9500d5186
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/EmbeddingServiceClient.java:51
+      excerpt: public void callEmbeddingService(EmbeddingRequest request) {
+    - id: EV-00d5641d74
+      artifact_id: SA-e9500d5186
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/EmbeddingServiceClient.java:35
+      excerpt: private final GenericRestClient restTemplate;
+    - id: EV-5961a8a0f2
+      artifact_id: SA-cc113910d3
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/PreProcessingServiceClient.java:36
+      excerpt: public PreProcessingResponse callPreProcessing(PreProcessingRequest request) {
+    - id: EV-b54884792b
+      artifact_id: SA-cc113910d3
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/PreProcessingServiceClient.java:21
+      excerpt: private final GenericRestClient restTemplate;
+    - id: EV-bdab82cce9
+      artifact_id: SA-5440e755fd
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/IntegrationServiceEngine.java:18
+      excerpt: public interface IntegrationServiceEngine {
+    - id: EV-ea6c6c908a
+      artifact_id: SA-bb06475e08
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/client/base/BaseFeignConfig.java:46
+      excerpt: 20 * 60 * 1000  // Read timeout (ms) - 180 giây
+    - id: EV-b54108f6a1
+      artifact_id: SA-8ebe9b9d42
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/GenericRestClient.java:21
+      excerpt: "Service hỗ trợ gọi API ngoài với các method: GET, POST (Object)"
+    - id: EV-259f7fe520
+      artifact_id: SA-8ebe9b9d42
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/adaptor/GenericRestClient.java:30
+      excerpt: RestTemplateInterceptor tự động đính kèm X-Request-ID và X-User-ID vào Header.
+    - id: EV-5be5ab9d8f
+      artifact_id: SA-4f7bfb9c89
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/AgentController.java:21
+      excerpt: private final AgentService agentService;
+    - id: EV-1db425e1f6
+      artifact_id: SA-4f7bfb9c89
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/AgentController.java:46
+      excerpt: agentService.addKBtoAgent(agentId, addAgentKB, userId);
+    - id: EV-19f9989c48
+      artifact_id: SA-4f7bfb9c89
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/AgentController.java:86
+      excerpt: int deletedCount = agentService.unlinkKnowledgesFromAgent(agentId, unlinkRequest);
+    - id: EV-b8f85727c5
+      artifact_id: SA-f7092d0b6c
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/ContactController.java:24
+      excerpt: private final ContactService contactService;
+    - id: EV-5632ce651b
+      artifact_id: SA-d9057de817
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/NotificationController.java:21
+      excerpt: private final DocumentShareService documentShareService;
+    - id: EV-fdc0a7182d
+      artifact_id: SA-d9057de817
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/controller/NotificationController.java:31
+      excerpt: ShareNotificationResponse data = documentShareService.getShareNotifications(userId);
+    - id: EV-9a83ee8337
+      artifact_id: SA-1c5774426c
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/common/constants/ErrorCode.java:195
+      excerpt: At least one recipient email is required
+    - id: EV-819711d5a7
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:23
+      excerpt: "### 2.1. FileService - `callbackIngestion()`"
+    - id: EV-dd99f2b684
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:31
+      excerpt: "### 2.3. FileService - `ingestionCheck()`"
+    - id: EV-94bf43a98f
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:40
+      excerpt: "`src/main/java/com/msb/ai/kbm/fileservice/service/KnowledgeService.java`"
+    - id: EV-a3ef69bfc9
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:43
+      excerpt: "`src/main/java/com/msb/ai/kbm/fileservice/controller/KnowledgeController.java`"
+    - id: EV-c9c1c8d010
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:160
+      excerpt: "Sau khi lưu `DocumentsEntity` (đã có `uploadId`): `METADATA_SAVED`"
+    - id: EV-e70caa6678
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:140
+      excerpt: "**KHÔNG xóa** các entity/repository liên quan đến Document: `DocumentsEntity`, `DocumentsRepository`, v.v."
+    - id: EV-94e6175b94
+      artifact_id: SA-e348e6fa25
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/entity/AgentManagement.java:12
+      excerpt: '@Table(name = "AGENT_MANAGEMENT")'
+    - id: EV-bdae5879d6
+      artifact_id: SA-e348e6fa25
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/entity/AgentManagement.java:24
+      excerpt: private String idKnowledge;
+    - id: EV-fab7c773e4
+      artifact_id: SA-e348e6fa25
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/entity/AgentManagement.java:31
+      excerpt: private String idAgent;
+    - id: EV-3dd36cab87
+      artifact_id: SA-0f92c13cf1
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/CommandLineRunner.java:3
+      excerpt: import com.msb.ai.kbm.fileservice.entity.Role;
+    - id: EV-615b378eb2
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:141
+      excerpt: "`User`, `Role`, `UserRepository`, `RoleRepository`"
+    - id: EV-07735a677c
+      artifact_id: SA-7389280b1d
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/entity/projection/ContactProjection.java:4-6
+      excerpt: String getUsername();
+    - id: EV-a4ef451918
+      artifact_id: SA-7389280b1d
+      locator:
+        type: code_location
+        value: kbm-file-service/src/main/java/com/msb/ai/kbm/fileservice/entity/projection/ContactProjection.java:6
+      excerpt: String getEmail();
+    - id: EV-3941907865
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:53
+      excerpt: "`src/main/java/com/msb/ai/kbm/fileservice/entity/KnowledgeManagement.java`"
+    - id: EV-3040720e87
+      artifact_id: SA-51dc0c23dd
+      locator:
+        type: code_location
+        value: kbm-file-service/docs/knowledge-service-migration-plan.md:143
+      excerpt: hiện tại nó đồng bộ status từ Document sang KnowledgeDocumentDetail
+    - id: EV-0e659a6ac2
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:159-169
+      excerpt: "- Sau khi validate xong: `STARTED`"
+    - id: EV-ee7e8f1f28
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:163
+      excerpt: "- Trước gọi OCR/analyst: `OCR_PROCESSING`"
+    - id: EV-d62608403c
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:168
+      excerpt: "`DUPLICATED` nếu checksum trùng."
+    - id: EV-154bbeb523
+      artifact_id: SA-29a30a9489
+      locator:
+        type: code_location
+        value: kbm-file-service/WEBSOCKET_UPLOAD_GUIDE.md:325
+      excerpt: "B3: Gọi API upload `/api/v1/files/upload` với header `X-User-ID` = `userId` đã dùng ở bước subscribe."
+  assertions:
+    - id: AS-6f5bda727e
+      project_id: kbm
+      subject:
+        type: UseCase
+        id: UC-UPLOAD-TAI-LIEU-VA-THEO-DOI-TRANG-THAI-REALTIME
+      predicate: exists
+      proposed_value:
+        name: Upload tài liệu và theo dõi trạng thái realtime
+      evidence_ids:
+        - EV-154bbeb523
+      assessment: inference
+      confidence: 0.75
+      status: proposed
+      rationale: "[claude-code] FE subscribe topic theo userId rồi gọi API upload. FE nhận trạng thái từng file qua WebSocket."
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-b6df9539d1
+      project_id: kbm
+      subject:
+        type: UseCase
+        id: UC-LIEN-KET-HUY-LIEN-KET-KNOWLEDGE-BASE-VOI-AGENT
+      predicate: exists
+      proposed_value:
+        name: Liên kết/huỷ liên kết Knowledge Base với Agent
+      evidence_ids:
+        - EV-529f92b097
+      assessment: inference
+      confidence: 0.8
+      status: proposed
+      rationale: "[claude-code] Hai endpoint link/unlink knowledge-bases cho một agent."
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-b6503283ee
+      project_id: kbm
+      subject:
+        type: UseCase
+        id: UC-XEM-THONG-BAO-CHIA-SE-TAI-LIEU
+      predicate: exists
+      proposed_value:
+        name: Xem thông báo chia sẻ tài liệu
+      evidence_ids:
+        - EV-bc8703cd74
+      assessment: inference
+      confidence: 0.75
+      status: proposed
+      rationale: "[claude-code] User đăng nhập xem thông báo document được chia sẻ cho mình."
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-eae0ff2f62
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Môi trường thực tế dùng PostgreSQL hay MySQL? pom có cả hai driver (MySQL ghi là optional), nhưng không có application.properties trong nguồn.
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Môi trường thực tế dùng PostgreSQL hay MySQL? pom có cả hai driver (MySQL ghi là optional), nhưng không có application.properties trong nguồn."
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-d8db0fd1e3
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Pre-Processing Service có phải hệ thống riêng không? Giá trị mặc định của processing.service.url trùng URL Embedding Service (http://embedding-service/api/v1/embedding/process).
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Pre-Processing Service có phải hệ thống riêng không? Giá trị mặc định của processing.service.url trùng URL Embedding Service (http://embedding-service/api/v1/embedding/process)."
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-68226ac890
+      project_id: kbm
+      predicate: open-question
+      proposed_value: EmbeddingServiceClient và PreProcessingServiceClient hiện được component nào gọi? Mã nguồn FileUploadService không có trong nguồn được cung cấp.
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] EmbeddingServiceClient và PreProcessingServiceClient hiện được component nào gọi? Mã nguồn FileUploadService không có trong nguồn được cung cấp."
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-ca97236a76
+      project_id: kbm
+      predicate: open-question
+      proposed_value: "FileUploadService gọi OCR/analyst qua endpoint nào: /api/v1/analyst/ocr-and-quality, quality-review hay Pre-Processing Service?"
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] FileUploadService gọi OCR/analyst qua endpoint nào: /api/v1/analyst/ocr-and-quality, quality-review hay Pre-Processing Service?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-eb0c2cc037
+      project_id: kbm
+      predicate: open-question
+      proposed_value: FileUploadService/FileService có gọi IntegrationService /api/v1/retrieval/ingestion/upload không, và callbackIngestion() được hệ thống nào gọi ngược về qua endpoint nào?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] FileUploadService/FileService có gọi IntegrationService /api/v1/retrieval/ingestion/upload không, và callbackIngestion() được hệ thống nào gọi ngược về qua endpoint nào?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-65a895df25
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Kế hoạch migration Knowledge domain đã thực hiện đến phase nào? KnowledgeController, UserKnowledgeController và các entity Knowledge còn tồn tại không? Knowledge Service đã được triển khai chưa?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Kế hoạch migration Knowledge domain đã thực hiện đến phase nào? KnowledgeController, UserKnowledgeController và các entity Knowledge còn tồn tại không? Knowledge Service đã được triển khai chưa?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-f52b81f4db
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Redis pub/sub có được bật ở môi trường nào không? Dependency spring-boot-starter-data-redis đang bị comment trong pom. Nếu chạy nhiều pod, simple broker in-memory không đồng bộ được trạng thái giữa các pod.
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Redis pub/sub có được bật ở môi trường nào không? Dependency spring-boot-starter-data-redis đang bị comment trong pom. Nếu chạy nhiều pod, simple broker in-memory không đồng bộ được trạng thái giữa các pod."
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-f0b2df83c3
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Component nào publish lên topic /topic/documents/review-quality, payload ra sao, ai subscribe?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Component nào publish lên topic /topic/documents/review-quality, payload ra sao, ai subscribe?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-943f36bd4e
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Hệ thống logging (LoggingFilter, LogService lưu LogEntity vào DB, logback JSON) mô tả trong LOG_SYSTEM_GENERATOR_PROMPT.md đã được hiện thực trong service chưa? Log được thu thập về ELK hay Loki?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Hệ thống logging (LoggingFilter, LogService lưu LogEntity vào DB, logback JSON) mô tả trong LOG_SYSTEM_GENERATOR_PROMPT.md đã được hiện thực trong service chưa? Log được thu thập về ELK hay Loki?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-3cc31b149f
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Tính năng chia sẻ document theo email có gửi email/thông báo ra hệ thống ngoài (mail server, notification service) không? Dữ liệu share được lưu ở entity nào?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Tính năng chia sẻ document theo email có gửi email/thông báo ra hệ thống ngoài (mail server, notification service) không? Dữ liệu share được lưu ở entity nào?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-f3def68a40
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Dữ liệu Contact (username, fullName, email) lấy từ bảng User nội bộ hay từ hệ thống IAM bên ngoài?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Dữ liệu Contact (username, fullName, email) lấy từ bảng User nội bộ hay từ hệ thống IAM bên ngoài?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-68de094b8f
+      project_id: kbm
+      predicate: open-question
+      proposed_value: WebSocket cho phép mọi origin (setAllowedOriginPatterns("*")) và topic theo userId không có kiểm tra quyền subscribe trong nguồn. Xác thực WebSocket được thực hiện ở ApiGateway hay chưa có?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: '[claude-code] WebSocket cho phép mọi origin (setAllowedOriginPatterns("*")) và topic theo userId không có kiểm tra quyền subscribe trong nguồn. Xác thực WebSocket được thực hiện ở ApiGateway hay chưa có?'
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-4245cb3d57
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Header X-User-ID / X-User-Role do ApiGateway hay IAM cấp, và file-service có tin cậy trực tiếp các header này không?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Header X-User-ID / X-User-Role do ApiGateway hay IAM cấp, và file-service có tin cậy trực tiếp các header này không?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-59ebfc78ae
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Feign read timeout đặt 20 phút (20*60*1000 ms) nhưng comment ghi 180 giây. Giá trị nào là chủ đích?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Feign read timeout đặt 20 phút (20*60*1000 ms) nhưng comment ghi 180 giây. Giá trị nào là chủ đích?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-d34c1e2c1f
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Bucket/prefix MinIO 'documents', 'landing', 'staging' được dùng thế nào trong luồng upload (landing → staging?). Môi trường production dùng MinIO hay vStorage?
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Bucket/prefix MinIO 'documents', 'landing', 'staging' được dùng thế nào trong luồng upload (landing → staging?). Môi trường production dùng MinIO hay vStorage?"
+      created_at: 2026-11-15T07:20:37.701Z
+    - id: AS-f45f2c441c
+      project_id: kbm
+      predicate: open-question
+      proposed_value: Trong môi trường K8s, Eureka Server được triển khai ở đâu? Tài liệu chỉ nêu localhost:8761.
+      evidence_ids: []
+      assessment: unknown
+      status: needs_clarification
+      rationale: "[claude-code] Trong môi trường K8s, Eureka Server được triển khai ở đâu? Tài liệu chỉ nêu localhost:8761."
+      created_at: 2026-11-15T07:20:37.701Z
+item_reviews:
+  - id: IREV-1
+    change_id: CHG-1
+    verdict: accept
+    actor: H
+    at: 2026-11-15T07:33:42.259Z
+    change_hash: be6543c3ac59d6751a3d41fea653fc47e4e5021e142f67803dc29e989a8cc808
+  - id: IREV-2
+    change_id: CHG-1
+    verdict: accept
+    actor: H
+    at: 2026-11-15T07:33:44.391Z
+    change_hash: be6543c3ac59d6751a3d41fea653fc47e4e5021e142f67803dc29e989a8cc808
+  - id: IREV-3
+    change_id: CHG-1
+    verdict: accept
+    actor: H
+    at: 2026-11-15T07:33:44.921Z
+    change_hash: be6543c3ac59d6751a3d41fea653fc47e4e5021e142f67803dc29e989a8cc808
+  - id: IREV-4
+    change_id: CHG-1
+    verdict: accept
+    actor: H
+    at: 2026-11-15T07:33:45.445Z
+    change_hash: be6543c3ac59d6751a3d41fea653fc47e4e5021e142f67803dc29e989a8cc808
+  - id: IREV-5
+    change_id: CHG-1
+    verdict: accept
+    actor: H
+    at: 2026-11-15T07:33:45.821Z
+    change_hash: be6543c3ac59d6751a3d41fea653fc47e4e5021e142f67803dc29e989a8cc808
+  - id: IREV-6
+    change_id: CHG-2
+    verdict: accept
+    actor: H
+    at: 2026-11-15T07:33:47.564Z
+    change_hash: 1f3af1a2e1809bf5f474e9981a0bfb24c0d5233dcdeac8354013e07d572d53df
+  - id: IREV-7
+    change_id: CHG-3
+    verdict: accept
+    actor: H
+    at: 2026-11-15T07:33:49.004Z
+    change_hash: 745e6545d3fb1d0417d00385c89b663973dda6771416db92a3520ba1c3579ee9

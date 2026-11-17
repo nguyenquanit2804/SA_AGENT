@@ -265,16 +265,16 @@ relationships:
 
 ## Lifecycle Interpretation
 
-- Cardinality maximums are enforced in every lifecycle.
-- Cardinality minimums are enforced according to the active validation profile.
-- Draft models may be incomplete, but must not contain invalid references or invalid endpoint types.
-- Review and approved models must satisfy applicable completeness rules.
-- Any exception must be documented and approved under GOVERNANCE.md.
+# - Cardinality maximums are enforced in every lifecycle.
+# - Cardinality minimums are enforced according to the active validation profile.
+# - Draft models may be incomplete, but must not contain invalid references or invalid endpoint types.
+# - Review and approved models must satisfy applicable completeness rules.
+# - Any exception must be documented and approved under GOVERNANCE.md.
 
 ## Relationship Identity
 
-A semantic relationship is identified by its relationship type, source, target, and any attributes that define distinct meaning.
+# A semantic relationship is identified by its relationship type, source, target, and any attributes that define distinct meaning.
 
-The implementation must define a deterministic duplicate-detection key. Multiple relationships with identical semantic meaning are rejected.
+# The implementation must define a deterministic duplicate-detection key. Multiple relationships with identical semantic meaning are rejected.
 
-Relationship IDs must remain stable across ordinary updates.
+# Relationship IDs must remain stable across ordinary updates.

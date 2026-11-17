@@ -1,0 +1,15 @@
+# Synthetic OpenAPI document for the synthetic order platform (fixtures/models/complete.yaml).
+# Not a real API. Evidence for fixtures/changesets/cancel-order.yaml.
+openapi: 3.0.3
+info: { title: Orders API, version: v2 }
+servers:
+  - url: https://orders.example.test/v2
+paths:
+  /orders:
+    post:
+      operationId: placeOrder
+      summary: Place order
+  /orders/{orderId}/cancel:
+    post:
+      operationId: cancelOrder
+      summary: Cancel order

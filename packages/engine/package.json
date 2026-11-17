@@ -1,0 +1,17 @@
+{
+  "name": "@sa-agent/engine",
+  "version": "0.1.0",
+  "description": "Deterministic core: Architecture Model schema, loader and validator",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "yaml": "^2.6.0",
+    "zod": "^4.1.0"
+  }
+}

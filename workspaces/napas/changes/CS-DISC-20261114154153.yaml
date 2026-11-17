@@ -1,0 +1,396 @@
+# Sinh bởi archi discover; SA xem lại trước khi duyệt.
+id: CS-DISC-20261114154153
+project_id: napas-interbank-transfer
+base_version: 71d738121004dcfc04da9efe3913e13a97f5f0983036f4dd49441ad8d0899f36
+changes:
+  - id: CHG-1
+    target:
+      type: Interface
+      id: IF-SHOP-API
+    operation: create
+    after:
+      id: IF-SHOP-API
+      name: Shop API
+      type: rest
+      version: "1.4"
+      protocol: HTTPS
+      contract: fixtures/sources/shop-api/openapi.yaml
+    assertion_ids:
+      - AS-e3e9bde2fd
+      - AS-62546d86a0
+      - AS-28b0b9585f
+    evidence_ids:
+      - EV-e49bb49df5
+      - EV-8000ea5e0c
+      - EV-29e8cefda2
+    rationale: Đặc tả openapi.yaml mô tả interface Shop API.
+  - id: CHG-2
+    target:
+      type: Application
+      id: APP-SHOP-API
+    operation: create
+    after:
+      id: APP-SHOP-API
+      name: shop-api
+      type: backend
+      architecture: Node.js, Express
+      status: active
+    assertion_ids:
+      - AS-0675274c86
+      - AS-d526ff669a
+      - AS-b785fa724b
+    evidence_ids:
+      - EV-eab966479e
+      - EV-7c6521b40f
+    rationale: Manifest package.json khai báo ứng dụng shop-api.
+  - id: CHG-3
+    target:
+      type: DataEntity
+      id: DE-CUSTOMER-ORDER
+    operation: create
+    after:
+      id: DE-CUSTOMER-ORDER
+      name: customer_order
+      attributes:
+        - name: id
+          role: pk
+        - name: customer_id
+        - name: status
+        - name: total
+    assertion_ids:
+      - AS-b4ba742028
+    evidence_ids:
+      - EV-805f0a4c2c
+    rationale: DDL db/migrations/001_init.sql tạo bảng customer_order.
+  - id: CHG-4
+    target:
+      type: DataEntity
+      id: DE-ORDER-LINE
+    operation: create
+    after:
+      id: DE-ORDER-LINE
+      name: order_line
+      attributes:
+        - name: order_id
+          role: pk
+        - name: line_no
+          role: pk
+        - name: sku
+        - name: qty
+    assertion_ids:
+      - AS-55d5d1afb4
+    evidence_ids:
+      - EV-505ecb963d
+    rationale: DDL db/migrations/001_init.sql tạo bảng order_line.
+  - id: CHG-5
+    target:
+      type: Relationship
+      id: REL-ORDER-LINE-CUSTOMER-ORDER
+    operation: create
+    after:
+      id: REL-ORDER-LINE-CUSTOMER-ORDER
+      type: relates-to
+      source:
+        type: DataEntity
+        id: DE-ORDER-LINE
+      target:
+        type: DataEntity
+        id: DE-CUSTOMER-ORDER
+      attributes:
+        cardinality: N:1
+        relation_name: order_line.order_id → customer_order
+    assertion_ids:
+      - AS-3667d2361d
+    evidence_ids:
+      - EV-04844b3e55
+    rationale: Khoá ngoại order_line.order_id → customer_order trong db/migrations/001_init.sql.
+status: proposed
+created_by: archi:discover
+created_at: 2026-11-14T15:41:53.358Z
+evidence:
+  artifacts:
+    - id: SA-ded49fecf0
+      project_id: napas-interbank-transfer
+      name: openapi.yaml
+      source_type: api_specification
+      uri: fixtures/sources/shop-api/openapi.yaml
+      checksum: sha256:4f601f378fe6c1e58d0a13a0cefafe5044a3fabdbc4c692f6435838b242eda26
+      ingested_at: 2026-11-14T15:41:53.358Z
+      metadata:
+        category: api
+    - id: SA-882997daa0
+      project_id: napas-interbank-transfer
+      name: package.json
+      source_type: configuration
+      uri: fixtures/sources/shop-api/package.json
+      checksum: sha256:b702fcd0df2596a14bc199627f94be0cd155f10c58ead4e85e1497b43d346561
+      ingested_at: 2026-11-14T15:41:53.358Z
+      metadata:
+        category: config
+    - id: SA-c35d730757
+      project_id: napas-interbank-transfer
+      name: 001_init.sql
+      source_type: database_schema
+      uri: fixtures/sources/shop-api/db/migrations/001_init.sql
+      checksum: sha256:6b8f95ca932146eb3364c79c9bba39257ca3536124ca7635b5f696e2a0d05ca6
+      ingested_at: 2026-11-14T15:41:53.358Z
+      metadata:
+        category: db
+    - id: SA-de23e33e6e
+      project_id: napas-interbank-transfer
+      name: deployment.yaml
+      source_type: configuration
+      uri: fixtures/sources/shop-api/k8s/deployment.yaml
+      checksum: sha256:bf3174c25a9a61be17f87979e613bdf93f84e72ff7daa83e0ba908f6fe8732b6
+      ingested_at: 2026-11-14T15:41:53.358Z
+      metadata:
+        category: infra
+    - id: SA-ef25a4f0b2
+      project_id: napas-interbank-transfer
+      name: payments.js
+      source_type: source_code
+      uri: fixtures/sources/shop-api/src/clients/payments.js
+      checksum: sha256:8451f094a860e8de53856b4cf911a785b87aa8731d777e50f1b51576407fdae0
+      ingested_at: 2026-11-14T15:41:53.358Z
+      metadata:
+        category: code
+    - id: SA-7c2db62a96
+      project_id: napas-interbank-transfer
+      name: app.properties
+      source_type: configuration
+      uri: fixtures/sources/shop-api/config/app.properties
+      checksum: sha256:7d6400d81be2b525b1658afb2efdc25313bf85da7f06649f5dad9e277998bc99
+      ingested_at: 2026-11-14T15:41:53.358Z
+      metadata:
+        category: config
+  fragments:
+    - id: EV-e49bb49df5
+      artifact_id: SA-ded49fecf0
+      locator:
+        type: json_path
+        value: $.info.title
+      excerpt: "title: Shop API"
+    - id: EV-8000ea5e0c
+      artifact_id: SA-ded49fecf0
+      locator:
+        type: json_path
+        value: $.info.version
+      excerpt: "version: 1.4"
+    - id: EV-29e8cefda2
+      artifact_id: SA-ded49fecf0
+      locator:
+        type: json_path
+        value: $.servers[0].url
+      excerpt: https://shop.shop-platform.test/api
+    - id: EV-eab966479e
+      artifact_id: SA-882997daa0
+      locator:
+        type: json_path
+        value: $.name
+      excerpt: '"name": "shop-api"'
+    - id: EV-7c6521b40f
+      artifact_id: SA-882997daa0
+      locator:
+        type: json_path
+        value: $.dependencies['express']
+      excerpt: '"express": "^4.19.0"'
+    - id: EV-805f0a4c2c
+      artifact_id: SA-c35d730757
+      locator:
+        type: code_location
+        value: db/migrations/001_init.sql:2-7
+      excerpt: CREATE TABLE customer_order (
+    - id: EV-505ecb963d
+      artifact_id: SA-c35d730757
+      locator:
+        type: code_location
+        value: db/migrations/001_init.sql:9-15
+      excerpt: create table if not exists order_line (
+    - id: EV-04844b3e55
+      artifact_id: SA-c35d730757
+      locator:
+        type: code_location
+        value: db/migrations/001_init.sql:10
+      excerpt: order_id BIGINT NOT NULL REFERENCES customer_order (id)
+    - id: EV-ca377d1f5c
+      artifact_id: SA-de23e33e6e
+      locator:
+        type: code_location
+        value: k8s/deployment.yaml:2
+      excerpt: "kind: Deployment / name: shop-api"
+    - id: EV-6debec5bf3
+      artifact_id: SA-ef25a4f0b2
+      locator:
+        type: code_location
+        value: src/clients/payments.js:3
+      excerpt: const PAYMENTS_URL = "https://payments.shop-partner.test/v1";
+    - id: EV-c9a2d35f99
+      artifact_id: SA-7c2db62a96
+      locator:
+        type: code_location
+        value: config/app.properties:2
+      excerpt: stock.base-url=https://stock.shop-partner.test/api
+  assertions:
+    - id: AS-e3e9bde2fd
+      project_id: napas-interbank-transfer
+      subject:
+        type: Interface
+        id: IF-SHOP-API
+      predicate: exists
+      proposed_value:
+        name: Shop API
+        operations: 3
+      evidence_ids:
+        - EV-e49bb49df5
+      assessment: fact
+      status: proposed
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-62546d86a0
+      project_id: napas-interbank-transfer
+      subject:
+        type: Interface
+        id: IF-SHOP-API
+      predicate: version
+      proposed_value: "1.4"
+      evidence_ids:
+        - EV-8000ea5e0c
+      assessment: fact
+      status: proposed
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-28b0b9585f
+      project_id: napas-interbank-transfer
+      subject:
+        type: Interface
+        id: IF-SHOP-API
+      predicate: protocol
+      proposed_value: HTTPS
+      evidence_ids:
+        - EV-29e8cefda2
+      assessment: fact
+      status: proposed
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-0675274c86
+      project_id: napas-interbank-transfer
+      subject:
+        type: Application
+        id: APP-SHOP-API
+      predicate: exists
+      proposed_value:
+        name: shop-api
+      evidence_ids:
+        - EV-eab966479e
+      assessment: fact
+      status: proposed
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-d526ff669a
+      project_id: napas-interbank-transfer
+      subject:
+        type: Application
+        id: APP-SHOP-API
+      predicate: type
+      proposed_value: backend
+      evidence_ids:
+        - EV-7c6521b40f
+      assessment: inference
+      confidence: 0.7
+      status: proposed
+      rationale: Phụ thuộc vào framework phía server.
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-b785fa724b
+      project_id: napas-interbank-transfer
+      subject:
+        type: Application
+        id: APP-SHOP-API
+      predicate: status
+      proposed_value: active
+      evidence_ids: []
+      assessment: assumption
+      status: needs_clarification
+      rationale: Mã nguồn có trong repo; chưa có bằng chứng ứng dụng đang chạy production.
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-b4ba742028
+      project_id: napas-interbank-transfer
+      subject:
+        type: DataEntity
+        id: DE-CUSTOMER-ORDER
+      predicate: exists
+      proposed_value:
+        name: customer_order
+        attributes:
+          - id
+          - customer_id
+          - status
+          - total
+      evidence_ids:
+        - EV-805f0a4c2c
+      assessment: fact
+      status: proposed
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-55d5d1afb4
+      project_id: napas-interbank-transfer
+      subject:
+        type: DataEntity
+        id: DE-ORDER-LINE
+      predicate: exists
+      proposed_value:
+        name: order_line
+        attributes:
+          - order_id
+          - line_no
+          - sku
+          - qty
+      evidence_ids:
+        - EV-505ecb963d
+      assessment: fact
+      status: proposed
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-3667d2361d
+      project_id: napas-interbank-transfer
+      subject:
+        type: Relationship
+        id: REL-ORDER-LINE-CUSTOMER-ORDER
+      predicate: references
+      proposed_value:
+        from: order_line
+        columns:
+          - order_id
+        to: customer_order
+      evidence_ids:
+        - EV-04844b3e55
+      assessment: fact
+      status: proposed
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-aa8d033751
+      project_id: napas-interbank-transfer
+      predicate: deployed-as
+      proposed_value:
+        kind: Deployment
+        name: shop-api
+      evidence_ids:
+        - EV-ca377d1f5c
+      assessment: fact
+      status: needs_clarification
+      rationale: Chưa rõ môi trường (prod/dr) và target; chưa đưa vào deployment của model.
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-c9028f5021
+      project_id: napas-interbank-transfer
+      predicate: calls-host
+      proposed_value: payments.shop-partner.test
+      evidence_ids:
+        - EV-6debec5bf3
+      assessment: inference
+      confidence: 0.5
+      status: needs_clarification
+      rationale: Mã nguồn/cấu hình có URL tới host này; chưa rõ là hệ thống nào và có thực sự được gọi không.
+      created_at: 2026-11-14T15:41:53.358Z
+    - id: AS-c868693839
+      project_id: napas-interbank-transfer
+      predicate: calls-host
+      proposed_value: stock.shop-partner.test
+      evidence_ids:
+        - EV-c9a2d35f99
+      assessment: inference
+      confidence: 0.5
+      status: needs_clarification
+      rationale: Mã nguồn/cấu hình có URL tới host này; chưa rõ là hệ thống nào và có thực sự được gọi không.
+      created_at: 2026-11-14T15:41:53.358Z

@@ -1,0 +1,234 @@
+%% Quick RE: tự sinh, chưa có người duyệt
+erDiagram
+  n_DE_2dAGENT_2dMANAGEMENT["AGENT_MANAGEMENT"] {
+    field id PK
+    field id_Knowledge
+    field id_version
+    field id_agent
+    field status
+  }
+  n_DE_2dAPI_2dKEYS["api_keys"] {
+    field id PK
+    field created_at
+    field expired_at
+    field active
+    field service
+  }
+  n_DE_2dCHECKSUM_2dDOCUMENT["CHECKSUM_DOCUMENT"] {
+    field id PK
+    field id_document
+    field code_checksum
+    field status
+  }
+  n_DE_2dDOCUMENT_2dANALYST["DOCUMENT_ANALYST"] {
+    field id PK
+    field id_raw_change
+    field document_analyst
+    field total_score
+    field semantic_score
+    field structure_score
+    field retrieval_score
+    field safety_score
+    field raw_ocr_document
+    field status
+  }
+  n_DE_2dDOCUMENT_2dSHARE["document_share"] {
+    field id PK
+    field document_id
+    field shared_by
+    field share_type
+    field status
+  }
+  n_DE_2dDOCUMENT_2dSHARE_2dRECIPIENT["document_share_recipient"] {
+    field id PK
+    field share_id
+    field recipient_email
+    field status
+    field sent_at
+    field error_message
+  }
+  n_DE_2dDOCUMENTS["DOCUMENTS"] {
+    field id PK
+    field file_name
+    field file_type
+    field file_size
+    field id_user_owner
+    field status
+    field approval_status
+    field approval_at
+    field tag_department
+    field tag_document
+    field expired_date
+    field content_url
+    field num_page_document
+    field num_document
+    field title_document
+    field is_expired_date
+    field is_public
+    field is_deleted
+    field trace_id
+  }
+  n_DE_2dFILE_2dMETADATA["file_metadata"] {
+    field id PK
+    field name
+    field size
+    field minio_path
+    field owner_id
+    field role_access
+    field status
+    field trace_id
+  }
+  n_DE_2dKNOWLEDGE["knowledge"] {
+    field id PK
+    field title
+    field content
+    field source_url
+    field category
+    field status
+    field created_by
+    field created_at
+    field updated_at
+  }
+  n_DE_2dKNOWLEDGE_2dDOCUMENT_2dDETAIL["KNOWLEDGE_DOCUMENT_DETAIL"] {
+    field id PK
+    field id_knowledge
+    field id_document
+  }
+  n_DE_2dKNOWLEDGE_2dMANAGEMENT["KNOWLEDGE_MANAGEMENT"] {
+    field id PK
+    field id_owner_manage
+    field kb_name
+    field kb_description
+    field status
+    field is_public
+    field ownership_unit
+  }
+  n_DE_2dKNOWLEDGE_2dMANAGEMENT_2dDETAIL["KNOWLEDGE_MANAGEMENT_DETAIL"] {
+    field id PK
+    field id_knowledge
+    field id_document
+    field version
+    field status
+  }
+  n_DE_2dKNOWLEDGE_2dVERSION["KNOWLEDGE_VERSION"] {
+    field id PK
+    field id_knowledge
+    field version
+    field is_current
+    field status
+  }
+  n_DE_2dKNOWLEDGE_2dVERSION_2dDOCUMENT["knowledge_version_document"] {
+    field id PK
+    field version_id
+    field document_id
+  }
+  n_DE_2dKNOWLEDGE_2dVERSION_2dDOCUMENT_2dACTION["knowledge_version_document_action"] {
+    field id PK
+    field version_id
+    field document_id
+    field action
+    field note
+  }
+  n_DE_2dLOG_2dENTITY["log_entity"] {
+    field id PK
+    field request_id
+    field user_id
+    field pod_name
+    field url
+    field method
+    field request_body
+    field response_body
+    field status
+    field duration_ms
+    field timestamp
+  }
+  n_DE_2dPERMISSIONS["permissions"] {
+    field id PK
+    field name
+    field path
+    field description
+    field method
+    field created_at
+    field updated_at
+  }
+  n_DE_2dROLES["roles"] {
+    field id PK
+    field code
+    field name
+    field type
+  }
+  n_DE_2dTAGGING["TAGGING"] {
+    field id PK
+    field tag_code
+    field tag_name
+    field tag_type
+  }
+  n_DE_2dUSER_2dPERMISSION["user_permission"] {
+    field id PK
+    field user_id FK
+    field permission_id FK
+    field assigned_at
+  }
+  n_DE_2dUSER_2dROLE_2dDOCUMENTS_2dDETAIL["user_role_documents_detail"] {
+    field id PK
+    field id_user
+    field id_role
+    field id_document
+    field status
+  }
+  n_DE_2dUSER_2dROLE_2dKNOWLEDGE_2dDETAIL["user_role_knowledge_detail"] {
+    field id PK
+    field id_user
+    field id_role
+    field id_knowledge
+    field status
+  }
+  n_DE_2dUSERS["users"] {
+    field id PK
+    field username
+    field password
+    field email
+    field active
+    field created_at
+    field updated_at
+  }
+  n_DE_2dVERSION_2dDOCUMENT["VERSION_DOCUMENT"] {
+    field id PK
+    field id_document
+    field id_raw_originl
+    field id_raw_change
+    field raw_original
+    field raw_change
+    field file_path
+    field version
+    field bucket
+  }
+  n_DE_2dAGENT_2dMANAGEMENT }o..o{ n_DE_2dKNOWLEDGE_2dMANAGEMENT : " (chưa rõ cardinality)"
+  n_DE_2dAGENT_2dMANAGEMENT }o..o{ n_DE_2dKNOWLEDGE_2dVERSION : " (chưa rõ cardinality)"
+  n_DE_2dAPI_2dKEYS }o..o{ n_DE_2dUSERS : " (chưa rõ cardinality)"
+  n_DE_2dCHECKSUM_2dDOCUMENT }o..o{ n_DE_2dDOCUMENTS : " (chưa rõ cardinality)"
+  n_DE_2dDOCUMENT_2dANALYST }o..o{ n_DE_2dVERSION_2dDOCUMENT : " (chưa rõ cardinality)"
+  n_DE_2dDOCUMENT_2dSHARE_2dRECIPIENT }o..o{ n_DE_2dDOCUMENT_2dSHARE : " (chưa rõ cardinality)"
+  n_DE_2dDOCUMENT_2dSHARE_2dRECIPIENT }o..o{ n_DE_2dUSERS : " (chưa rõ cardinality)"
+  n_DE_2dDOCUMENT_2dSHARE }o..o{ n_DE_2dDOCUMENTS : " (chưa rõ cardinality)"
+  n_DE_2dDOCUMENTS }o..o{ n_DE_2dUSERS : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dDOCUMENT_2dDETAIL }o..o{ n_DE_2dDOCUMENTS : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dDOCUMENT_2dDETAIL }o..o{ n_DE_2dKNOWLEDGE_2dMANAGEMENT : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dMANAGEMENT_2dDETAIL }o..o{ n_DE_2dDOCUMENTS : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dMANAGEMENT_2dDETAIL }o..o{ n_DE_2dKNOWLEDGE_2dMANAGEMENT : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dMANAGEMENT }o..o{ n_DE_2dTAGGING : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dMANAGEMENT }o..o{ n_DE_2dUSERS : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dVERSION_2dDOCUMENT_2dACTION }o..o{ n_DE_2dKNOWLEDGE_2dVERSION : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dVERSION_2dDOCUMENT }o..o{ n_DE_2dDOCUMENTS : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dVERSION_2dDOCUMENT }o..o{ n_DE_2dKNOWLEDGE_2dVERSION : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dVERSION }o..o{ n_DE_2dKNOWLEDGE_2dMANAGEMENT : " (chưa rõ cardinality)"
+  n_DE_2dKNOWLEDGE_2dVERSION }o..o{ n_DE_2dUSERS : " (chưa rõ cardinality)"
+  n_DE_2dUSER_2dROLE_2dDOCUMENTS_2dDETAIL }o..o{ n_DE_2dDOCUMENTS : " (chưa rõ cardinality)"
+  n_DE_2dUSER_2dROLE_2dDOCUMENTS_2dDETAIL }o..o{ n_DE_2dROLES : " (chưa rõ cardinality)"
+  n_DE_2dUSER_2dROLE_2dDOCUMENTS_2dDETAIL }o..o{ n_DE_2dUSERS : " (chưa rõ cardinality)"
+  n_DE_2dUSER_2dROLE_2dKNOWLEDGE_2dDETAIL }o..o{ n_DE_2dKNOWLEDGE_2dMANAGEMENT : " (chưa rõ cardinality)"
+  n_DE_2dUSER_2dROLE_2dKNOWLEDGE_2dDETAIL }o..o{ n_DE_2dROLES : " (chưa rõ cardinality)"
+  n_DE_2dUSER_2dROLE_2dKNOWLEDGE_2dDETAIL }o..o{ n_DE_2dUSERS : " (chưa rõ cardinality)"
+  n_DE_2dVERSION_2dDOCUMENT }o..o{ n_DE_2dDOCUMENTS : " (chưa rõ cardinality)"
+  n_DE_2dUSER_2dPERMISSION }o--|| n_DE_2dPERMISSIONS : "user_permission.permission_id → permissions"
+  n_DE_2dUSER_2dPERMISSION }o--|| n_DE_2dUSERS : "user_permission.user_id → users"

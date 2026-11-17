@@ -1,0 +1,7 @@
+# Pilot workspace: Mobile Banking — NAPAS Interbank Transfer.
+# Draft seed only. See ../README.md for what is known and what is not.
+model_version: "0.2"
+metadata:
+  id: napas-interbank-transfer
+  name: Mobile Banking — NAPAS Interbank Transfer
+  lifecycle: draft

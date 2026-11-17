@@ -1,0 +1,13 @@
+%% Quick RE: tự sinh, chưa có người duyệt
+flowchart LR
+  n_APP_2dFILE_2dSERVICE["file-service"]
+  n_APP_2dIAM_2dSERVICE["iam-service"]
+  n_APP_2dKBM_2dKNOWLEDGE_2dSERVICE["kbm-knowledge-service"]
+  n_APP_2dRETRIEVAL_2dSERVICE["retrieval-service"]
+  n_APP_2dFILE_2dSERVICE -->|"dùng"| n_IF_2dANALYST_2dAPI_2dKBM_2dINTEGRATION_2dSERVICE
+  n_APP_2dFILE_2dSERVICE -->|"dùng"| n_IF_2dDOCUMENT_2dAPI_2dKBM_2dINTEGRATION_2dSERVICE
+  n_APP_2dFILE_2dSERVICE -->|"dùng"| n_IF_2dRETRIEVAL_2dAPI_2dKBM_2dINTEGRATION_2dSERVICE
+  n_APP_2dKBM_2dKNOWLEDGE_2dSERVICE -->|"dùng"| n_IF_2dAGENT_2dAPI_2dKBM_2dFILE_2dSERVICE
+  n_APP_2dKBM_2dKNOWLEDGE_2dSERVICE -->|"dùng"| n_IF_2dDOCUMENT_2dAPI_2dKBM_2dFILE_2dSERVICE
+  classDef external stroke-dasharray: 5 5
+  classDef unknown stroke-dasharray: 2 2,color:#888

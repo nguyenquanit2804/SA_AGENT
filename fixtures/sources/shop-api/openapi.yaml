@@ -1,0 +1,16 @@
+openapi: 3.0.3
+info:
+  title: Shop API
+  version: "1.4"
+servers:
+  - url: https://shop.shop-platform.test/api
+paths:
+  /orders:
+    post:
+      operationId: placeOrder
+  /orders/{orderId}:
+    get:
+      operationId: getOrder
+  /orders/{orderId}/cancel:
+    post:
+      operationId: cancelOrder

@@ -1,0 +1,6 @@
+# Only relationships implied by the pilot scope itself. No service calls, APIs,
+# events or data flows are modelled: none has evidence yet (all unknown).
+- id: REL-CUST-UC
+  type: participates-in
+  source: { type: Actor, id: ACT-CUSTOMER }
+  target: { type: UseCase, id: UC-NAPAS-TRANSFER }

@@ -1,0 +1,23 @@
+{
+  "name": "sa-agent",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.6.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "perf": "node scripts/perf-validate.mjs",
+    "archi": "node packages/cli/dist/index.js",
+    "bff": "node packages/bff/dist/main.js"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.2.0",
+    "yaml": "^2.6"
+  }
+}
