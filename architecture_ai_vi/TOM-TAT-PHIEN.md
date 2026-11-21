@@ -69,22 +69,24 @@ Bài học: validation chỉ kiểm cấu trúc, không kiểm độ tin cậy. 
 
 Có 4 nhóm việc. Nhóm 4.1 và 4.2 cần người nắm hệ thống KBM. Nhóm 4.3 và 4.4 là việc của nhóm xây nền tảng. Thứ tự đề xuất ở mục 4.5.
 
-### 4.1 SA chốt 8 assertion `needs_clarification` (DEMO-KBM)
+### 4.1 SA chốt assertion `needs_clarification` (DEMO-KBM)
+
+Kiểm lại ngày 2026-11-21 (chỉ đọc, mọi branch): AS-005 và AS-024 đã giải; AS-008, AS-009, AS-023 có thêm bằng chứng (EV-061..EV-066). Còn 6 assertion chờ SA: AS-008, 009, 018, 022, 023, 027.
 
 Chi tiết từng assertion ở [03-assertions.yaml](DEMO-KBM/03-assertions.yaml). Chốt xong, ghi `status` thành `accepted` hoặc `rejected` và sửa [04-model.yaml](DEMO-KBM/04-model.yaml) theo.
 
 | ID | Câu hỏi | Model đang làm gì | Ai trả lời / cách kiểm | Chốt xong thì đổi gì |
 |---|---|---|---|---|
-| AS-005 | Topic `/topic/documents/review-quality` có ai publish, ai subscribe? | Không đưa vào model | Dev file-service; tìm caller của `sendStatus(userId, topic, msg)` | Thêm Event + R13 nếu còn dùng; nếu không thì ghi là code thừa |
-| AS-008 | File-service có endpoint `/api/v1/internal/*` cho knowledge-service không? | FS-02-03 là invoke nhưng không có R18. Đây là nguyên nhân duy nhất làm review fail (FLOW-002) | Dev file-service; kiểm branch khác ngoài `dev@e709b8a` | Có: thêm capability + interface + R18. Chưa làm: ghi là gap triển khai, đổi FS-02-03 hoặc xin exception |
-| AS-009 | Path ingestion đúng là `/api/v1/ingestion/upload` hay `/api/v1/retrieval/ingestion/upload`? Feign name `INTEGRATION-ENGINE-SERVICE` có trỏ đúng `RETRIEVAL-SERVICE` không? | Vẫn nối FS-02-05 → CAP-INT-INGEST theo ý đồ | Dev knowledge-service + integration-service; gọi thử trên môi trường dev | Nếu là bug thì báo dev sửa; model giữ nguyên |
+| AS-005 | ~~Topic `/topic/documents/review-quality` có ai publish?~~ **Đã giải 2026-11-21** | Đã thêm `EVT-REVIEW-QUALITY` + REL-205 (SVC-FILE publishes) | EV-061, EV-062: `FileService` và `FileProcessingAsyncService` gọi `sendStatus` với topic này; subscriber là web frontend | Status `proposed`, chờ SA accept. Subscriber không mô hình được (gap 4.3b-1) |
+| AS-008 | File-service có endpoint `/api/v1/internal/*` cho knowledge-service không? | FS-02-03 là invoke nhưng không có R18. Đây là nguyên nhân duy nhất làm review fail (FLOW-002) | **EV-063: không branch nào của file-service có path này.** Endpoint chưa từng được viết | SA chọn: yêu cầu dev viết endpoint (thêm capability + interface + R18), hoặc xin `GovernanceException` cho FLOW-002 có hạn |
+| AS-009 | Path ingestion đúng là `/api/v1/ingestion/upload` hay `/api/v1/retrieval/ingestion/upload`? | Vẫn nối FS-02-05 → CAP-INT-INGEST theo ý đồ | **EV-064: integration-service dùng `api/v1/retrieval` + `/ingestion/upload` trên mọi branch.** Gần chắc là bug ở client của knowledge-service | Báo dev knowledge-service sửa path; model giữ nguyên. Feign name vẫn cần DevOps xác nhận |
 | AS-018 | 4 service dùng chung 1 PostgreSQL hay mỗi service 1 DB? | Gộp thành 1 DataStore logic `DS-KBM-POSTGRES` | DevOps/DBA; so giá trị `spring.datasource.url` của 4 service (không chép vào tài liệu) | Tách DB: tách thành nhiều DataStore và sửa R11/R12. Dùng chung: ghi rủi ro coupling dữ liệu |
 | AS-022 | Môi trường của script deploy là prod hay dev? | Gán `prod`, confidence 0.3, vì baseline chỉ có `prod \| dr` | DevOps | Nếu là dev thì phụ thuộc ADR về environment (mục 4.3b) |
-| AS-023 | Share qua email có gửi mail thật không? | Capability có, nhưng không có lời gọi tới hệ thống mail | Dev/BA file-service | Có gửi: thêm System mail + R09. Chưa làm: ghi là tính năng dở |
-| AS-024 | `EmbeddingServiceClient`, `PreProcessingServiceClient` còn dùng không? | Không đưa vào model | Dev file-service | Xóa khỏi code, hoặc thêm System + R09 |
+| AS-023 | Share qua email có gửi mail thật không? | Capability có, nhưng không có lời gọi tới hệ thống mail | **EV-065: 5 repo không có code mail/SMTP.** Cần BA xác nhận có hệ thống khác gửi không | Không có: ghi là tính năng dở, hạ capability. Có: thêm System mail + R09 |
+| AS-024 | ~~2 client embedding/preprocessing còn dùng không?~~ **Đã giải 2026-11-21** | Không đưa vào model | EV-065: chỉ xuất hiện trong Javadoc, không có lời gọi | Status `proposed` (`in_use: false`); báo dev xoá code thừa |
 | AS-027 | Chunk lưu ở đâu, ai sở hữu? | `DE-CHUNK` không có owner (REL-OWN-006, sẽ thành ERROR ở approved) | Đội Retrieval engine | Phụ thuộc ADR "System làm owner" (mục 4.3b) |
 
-Ngoài 8 assertion trên, có 2 inference độ tin cậy thấp nên SA xem lại:
+Ngoài các assertion trên, có 2 inference độ tin cậy thấp nên SA xem lại:
 - AS-011 (0.6): 3 engine là System nội bộ.
 - AS-021 (0.6): FILE, IAM, INT chạy docker compose trên VM; chưa biết KN chạy ở đâu.
 
@@ -97,15 +99,17 @@ Ngoài 8 assertion trên, có 2 inference độ tin cậy thấp nên SA xem l�
 | Cao | IAM để `anyRequest().permitAll()`, kể cả endpoint users và api-keys | Ai vào được mạng nội bộ là gọi thẳng, bỏ qua Gateway |
 | Cao | Knowledge-service gọi `/api/v1/internal/*` nhưng file-service không có (AS-008) | Luồng thêm file vào KB có thể lỗi khi chạy |
 | Cao | Lệch path ingestion (AS-009) | Ingestion từ knowledge-service có thể trả 404 |
-| Trung bình | Bảng trùng tên giữa 3 service; file-service để `ddl-auto=update`, IAM để `validate` | Một service có thể tự sửa schema bảng của service khác |
+| Trung bình | Bảng trùng tên giữa 3 service; file, knowledge, integration để `ddl-auto=update`, chỉ IAM để `validate` (EV-066) | Ba service cùng có thể tự sửa schema; nếu dùng chung DB (AS-018) thì sửa lẫn bảng của nhau |
 | Trung bình | Domain knowledge còn nằm trong file-service (đã có migration plan) | Hai nơi cùng ghi một dữ liệu |
 | Trung bình | Callback ingestion không cập nhật status knowledge (dòng bị comment) | Trạng thái KB có thể không đổi sau khi ingest xong |
-| Thấp | 2 client cùng gọi `/v1/ingestion/upload` (AS-029); client embedding/preprocessing không dùng; nhánh `isDuplicated` chết trong `else` | Code thừa, gây nhầm khi đọc |
+| Thấp | 2 client cùng gọi `/v1/ingestion/upload` (AS-029); client embedding/preprocessing không dùng (đã xác nhận, AS-024); nhánh `isDuplicated` chết trong `else` | Code thừa, gây nhầm khi đọc |
 | Thấp | Package integration-service tên `iamservice`, artifactId `retrieval-service` | Tên không khớp chức năng |
 
 ### 4.3 Viết ADR
 
 Ghi vào `baseline/DECISION-LOG.md` theo format sẵn có (context / decision / consequences). Không sửa thẳng spec.
+
+**Cập nhật 2026-11-21:** đã soạn bản nháp ADR-011..ADR-025 (status `proposed`) ở [ADR-DE-XUAT.md](ADR-DE-XUAT.md), phủ toàn bộ 4.3a, 4.3b và các quyết định Hướng 2 ở 4.4. Chưa chép vào `baseline/DECISION-LOG.md`; chỉ chép khi Model Steward/SA đã duyệt.
 
 **a. Điểm mở trước khi viết schema (bước 0).** Lấy từ [R1-IO/README.md](R1-IO/README.md) và R1-CHI-TIET §10.
 

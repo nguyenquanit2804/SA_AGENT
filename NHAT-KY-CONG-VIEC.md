@@ -1,0 +1,97 @@
+# Nhật ký công việc (Claude làm trong repo SA_AGENT)
+
+Mục đích: ghi lại từng việc đã làm, ở đâu, kết quả ra sao, để phiên sau không làm lại và không mất ngữ cảnh.
+
+Cách dùng:
+- Đầu phiên: đọc file này trước, rồi đến [architecture_ai_vi/TOM-TAT-PHIEN.md](architecture_ai_vi/TOM-TAT-PHIEN.md) nếu cần chi tiết hỏi đáp.
+- Sau mỗi việc: thêm một dòng vào mục 2, cập nhật mục 3 (việc còn mở) và mục 4 (quy ước).
+- Việc mới ghi ở cuối mục 2, theo thứ tự thời gian.
+
+---
+
+## 1. Trạng thái hiện tại (cập nhật 2026-11-21)
+
+| Hạng mục | Vị trí | Trạng thái |
+|---|---|---|
+| Bộ tài liệu gốc (tiếng Anh) | [architecture_ai/](architecture_ai/) | Có sẵn, không sửa |
+| Bản dịch tiếng Việt + thuật ngữ | [architecture_ai_vi/](architecture_ai_vi/), [THUAT-NGU.md](architecture_ai_vi/THUAT-NGU.md) | Xong |
+| Đặc tả chi tiết R1 | [R1-CHI-TIET.md](architecture_ai_vi/R1-CHI-TIET.md) | Xong |
+| Input/Output từng URD của R1 | [R1-IO/](architecture_ai_vi/R1-IO/) (README, 00-COMMON-TYPES, URD-01..07) | Xong |
+| Demo Hướng 1 (thủ công) trên KBM | [DEMO-KBM/](architecture_ai_vi/DEMO-KBM/) (01..07 + README) | Xong, đã tự kiểm |
+| Tóm tắt phiên + việc còn mở | [TOM-TAT-PHIEN.md](architecture_ai_vi/TOM-TAT-PHIEN.md) | Xong |
+| 3 skill style sơ đồ MSB | [.claude/skills/](.claude/skills/), bản gốc ở [a_skill/](a_skill/) | Xong, **chưa commit** |
+| Nhật ký này | `NHAT-KY-CONG-VIEC.md` | Đang dùng, **chưa commit** |
+| ADR đề xuất ADR-011..025 | [ADR-DE-XUAT.md](architecture_ai_vi/ADR-DE-XUAT.md) | Bản nháp `proposed`, chờ SA/Model Steward duyệt, **chưa commit** |
+| Kiểm lại assertion KBM (2026-11-21) | DEMO-KBM 02/03/04/05/07, TOM-TAT §4 | Xong, **chưa commit** |
+
+Git: nhánh `main`. Commit gần nhất `5166315 Thêm đặc tả R1, R1-IO và demo Hướng 1 trên KBM`. Chưa push.
+
+---
+
+## 2. Nhật ký theo thời gian
+
+### Phiên 1 (khoảng 2026-10-27)
+
+| # | Việc | Kết quả / file | Ghi chú để không làm lại |
+|---|---|---|---|
+| 1 | Giải thích bộ `architecture_ai/` | Trả lời trong chat | Nội dung chính đã ghi vào TOM-TAT-PHIEN §2 |
+| 2 | Dịch `architecture_ai/` sang tiếng Việt | `architecture_ai_vi/` (baseline/, urds/, README) | Tên type, field, enum, rule ID giữ tiếng Anh |
+| 3 | Viết bảng thuật ngữ | `THUAT-NGU.md` | Dùng đúng thuật ngữ này khi viết tài liệu mới |
+| 4 | Hỏi đáp: chuẩn kiến trúc, k8s, bắt đầu từ đâu, NAPAS không tái dùng được, frontend hay CLI, input đã đủ chưa | TOM-TAT-PHIEN §2 | Không trả lời lại từ đầu, đọc §2 |
+| 5 | Viết đặc tả chi tiết R1 | `R1-CHI-TIET.md` (phạm vi, quy trình, URD-01..07, lifecycle, vai trò, DoD, §10 mâu thuẫn cần chốt, §11 thứ tự xây) | §10 là danh sách mâu thuẫn chưa chốt, đừng tự quyết |
+| 6 | Lập kế hoạch và viết folder R1-IO | `R1-IO/` 9 file | Nhãn `[baseline]` / `[từ FR]` / `[đề xuất]`; ChangeSet status theo VERSIONING-AND-CHANGE, FR-07.05 áp cho ProposedModelChange. Kế hoạch: `~/.claude/plans/virtual-gliding-muffin.md` (đã hoàn tất) |
+| 7 | Chạy Hướng 1 (thủ công) trên 4 microservice KBM | `DEMO-KBM/01-project.yaml` … `07-findings.md` + README | Repo KBM (`/Users/apple/Desktop/Work/msb/kbm-file-service` và các repo cùng bộ) chỉ đọc, **không sửa** |
+| 8 | Tự kiểm demo | Link README đúng; mọi EV/AS tham chiếu tồn tại; ID trong view khớp model | Ngoại lệ có chủ ý: participant `SYS_ENGINE` trong V05 gộp SYS-RETRIEVAL-ENGINE + SYS-INGESTION-ENGINE (AS-029) |
+
+Kết quả validation demo (05-validation-report.md): draft 0 ERROR / 3 WARNING / 7 INFO (pass); dự báo review 1/6/3 (fail); approved 3/4/3 (fail). Findings VF-001..VF-010.
+
+### Phiên 2 (2026-11-21)
+
+| # | Việc | Kết quả / file | Ghi chú |
+|---|---|---|---|
+| 9 | Nén đoạn chat thành 1 file trong repo | `architecture_ai_vi/TOM-TAT-PHIEN.md` | |
+| 10 | Viết chi tiết mục 4 "Việc còn mở" | TOM-TAT-PHIEN §4.1–§4.5 | §4.1 bảng 8 assertion cần SA chốt; §4.2 lỗi code KBM; §4.3 ADR; §4.4 Hướng 2; §4.5 thứ tự |
+| 11 | Đề xuất message và commit | Commit `5166315` trên `main` | Gồm R1-CHI-TIET, R1-IO, DEMO-KBM, TOM-TAT-PHIEN. Chưa push |
+| 12 | Lưu 3 file style sơ đồ thành skill | `.claude/skills/msb-architecture-diagrams`, `msb-integration-diagrams`, `msb-sequence-diagrams` (`SKILL.md`, chép nguyên văn từ `a_skill/`) | Memory đã ghi: mọi sơ đồ MSB phải theo 3 skill này |
+| 13 | Tạo nhật ký công việc | `NHAT-KY-CONG-VIEC.md` (file này) | Memory đã ghi: cập nhật file này sau mỗi việc |
+| 14 | Chốt quy ước ghi nhật ký | Thêm quy ước vào mục 4 của file này; memory `work-log-file` | Mọi việc đã làm và mọi thay đổi file đều phải ghi vào đây |
+| 15 | Đọc lại nhật ký + TOM-TAT §4, đề xuất bước tiếp theo | Trả lời trong chat, không sửa file nào khác | Đề xuất: (1) dọn việc treo: commit `.claude/`, `a_skill/`, nhật ký, chốt `ddl-auto`; (2) gửi TOM-TAT §4.1 + §4.2 cho team KBM; (3) viết ADR §4.3a + gap 4; (4) chốt quyết định §4.4 rồi làm JSON Schema + validator |
+| 16 | Kiểm lại assertion `needs_clarification` trong code KBM (chỉ đọc, `git grep` mọi branch, không checkout) | `DEMO-KBM/02-sources-evidence.yaml`: thêm EV-061..EV-066 | Đã cắt một khối EV trùng; kiểm trùng ID sạch |
+| 17 | Cập nhật assertion theo bằng chứng mới | `DEMO-KBM/03-assertions.yaml`: AS-005, AS-024 → `proposed` (đã giải); AS-008, 009, 023 thêm evidence, vẫn `needs_clarification` | Còn 6 chờ SA: AS-008, 009, 018, 022, 023, 027 |
+| 18 | Thêm event review-quality vào model | `DEMO-KBM/04-model.yaml`: `EVT-REVIEW-QUALITY` + `REL-205` (SVC-FILE publishes). Nay 122 entity / 205 relationship | Subscriber là web frontend, chưa mô hình được (ADR-017) |
+| 19 | Cập nhật report và findings | `05-validation-report.md` (quy mô, MOD-ID-001, danh sách needs_clarification; số finding không đổi 0/3/7); `07-findings.md` (A8, A10 đã giải, A11, A13 nâng lên TB) | Đã thống nhất `ddl-auto`: Trung bình ở cả hai nơi (file, knowledge, integration = update; IAM = validate) |
+| 20 | Cập nhật tóm tắt phiên | `TOM-TAT-PHIEN.md` §4.1 (đã giải AS-005, AS-024; 6 assertion còn lại), §4.2 (ddl-auto 3 service), §4.3 (trỏ sang ADR-DE-XUAT) | |
+| 21 | Soạn ADR đề xuất | `architecture_ai_vi/ADR-DE-XUAT.md`: ADR-011..016 (6 điểm mở), ADR-017..022 (gap B1–B7), ADR-023..025 (quyết định Hướng 2), đều `proposed` | Không sửa `baseline/DECISION-LOG.md`. ADR-016 (truy vết) ưu tiên nhất. Đã đối chiếu rule ID, entity type, enum với baseline |
+
+---
+
+## 3. Việc còn mở
+
+| Việc | Ai | Chi tiết ở |
+|---|---|---|
+| Commit `.claude/`, `a_skill/`, `NHAT-KY-CONG-VIEC.md`, `ADR-DE-XUAT.md`, thay đổi DEMO-KBM + TOM-TAT | Chờ user đồng ý | |
+| Vẽ lại V01–V06 theo 3 skill MSB (lưu bộ mới, không ghi đè) | Chờ user đồng ý | DEMO-KBM/06-views.md |
+| Xem lại `02-sources-evidence.yaml` trước khi chia sẻ ra ngoài team (có đường dẫn local `/Users/apple/...` và tên endpoint nội bộ) | User | |
+| SA chốt 6 assertion `needs_clarification` còn lại (AS-008, 009, 018, 022, 023, 027) và AS-011, AS-021 | SA | TOM-TAT §4.1 |
+| Báo team dev các lỗi code KBM | SA | TOM-TAT §4.2, 07-findings mục A |
+| Duyệt ADR-011..025; ADR nào accepted thì chép vào `baseline/DECISION-LOG.md` và sửa spec liên quan | SA / Model Steward | ADR-DE-XUAT.md |
+| Bắt đầu Hướng 2 (bước 0–8), dùng `04-model.yaml` làm fixture đầu tiên | Team | TOM-TAT §4.4–§4.5 |
+
+---
+
+## 4. Quy ước đã chốt (đừng làm khác)
+
+- Không sửa repo KBM. Không in ra giá trị secret, host, đường dẫn SSH key; config chỉ ghi theo **tên key**.
+- Chỉ commit/push khi user yêu cầu. Commit kết thúc bằng `Co-Authored-By: Claude <noreply@anthropic.com>`.
+- Tên type, field, enum, rule ID giữ nguyên tiếng Anh, khớp `baseline/`.
+- AI không bao giờ phê duyệt (ADR-005); validation trong demo là tự kiểm bằng tay, chưa có engine.
+- **Nhật ký:** mọi việc đã làm và mọi thay đổi (tạo, sửa, xoá, đổi tên file, commit) đều ghi vào mục 2 của file này ngay khi xong, kèm file bị ảnh hưởng; cập nhật mục 1 và mục 3 nếu trạng thái thay đổi.
+- Sơ đồ MSB: theo skill `msb-architecture-diagrams` / `msb-integration-diagrams` / `msb-sequence-diagrams`; restyle thì lưu bộ mới `vN`.
+
+## 5. Lưu ý kỹ thuật trên máy này
+
+- zsh: glob phải đặt trong ngoặc kép.
+- Thư mục làm việc có thể reset giữa các lệnh; dùng đường dẫn tuyệt đối.
+- Chưa cài PyYAML.
+- Output lớn bị cắt ra file; đọc bằng `grep` hoặc `sed -n` theo khoảng dòng.
+- Skill render dùng `/usr/bin/google-chrome` và đường dẫn Windows `…\AI_Platform\Mermaid\`; trên Mac phải đổi lúc chạy.

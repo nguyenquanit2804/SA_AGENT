@@ -50,11 +50,12 @@ discovery_assertions:
   - id: AS-005
     project_id: PRJ-KBM
     predicate: "Topic /topic/documents/review-quality: ai publish, ai subscribe"
-    proposed_value: null
-    evidence_ids: [EV-015]
-    assessment: unknown
-    status: needs_clarification
-    rationale: "Chỉ thấy hằng số và overload sendStatus(userId, topic, msg); chưa lần ra caller. Chưa đưa vào model."
+    proposed_value: { publisher: SVC-FILE, channel: "STOMP /topic/documents/review-quality/{userId}", subscriber: "web frontend" }
+    evidence_ids: [EV-015, EV-061, EV-062]
+    assessment: fact
+    confidence: 0.9
+    status: proposed
+    rationale: "Kiểm lại 2026-11-21: FileService.updateReviewingFileRaw, reviewFileQuality và FileProcessingAsyncService gọi sendStatus với topic này (14 chỗ). Đã thêm EVT-REVIEW-QUALITY + R13 vào model. Subscriber là web frontend, cùng gap R14 như AS-004."
     created_at: "2026-10-27"
 
   - id: AS-006
@@ -84,10 +85,11 @@ discovery_assertions:
     subject: { type: Service, id: SVC-FILE }
     predicate: "Capability phía SVC-FILE phục vụ /api/v1/internal/*"
     proposed_value: null
-    evidence_ids: [EV-001, EV-018, EV-023]
-    assessment: unknown
+    evidence_ids: [EV-001, EV-018, EV-023, EV-063]
+    assessment: fact
+    confidence: 0.9
     status: needs_clarification
-    rationale: "Không tìm thấy @RequestMapping /api/v1/internal trong kbm-file-service tại e709b8a. Có thể nằm ở branch khác hoặc chưa làm. Không bịa capability; FS-02-03 để invoke không có R18."
+    rationale: "Không tìm thấy @RequestMapping /api/v1/internal trong kbm-file-service tại e709b8a. Kiểm lại 2026-11-21: 0 kết quả trên mọi branch (local + origin). Kết luận: endpoint chưa được làm. Vẫn cần SA chọn cách xử lý (bổ sung endpoint, hay xin exception cho FLOW-002). Không bịa capability."
     created_at: "2026-10-27"
 
   - id: AS-009
@@ -95,11 +97,11 @@ discovery_assertions:
     subject: { type: ServiceCapability, id: CAP-INT-INGEST }
     predicate: "Path ingestion lệch: SVC-KN gọi POST /api/v1/ingestion/upload, SVC-INT expose POST /api/v1/retrieval/ingestion/upload"
     proposed_value: { conflict: true }
-    evidence_ids: [EV-053, EV-040, EV-005]
+    evidence_ids: [EV-053, EV-040, EV-005, EV-064]
     assessment: fact
-    confidence: 0.85
+    confidence: 0.95
     status: needs_clarification
-    rationale: "Mâu thuẫn giữa client và server. SVC-FILE dùng đúng path. Model vẫn nối FS-02-05 → CAP-INT-INGEST theo ý đồ, nhưng cần xác nhận."
+    rationale: "Mâu thuẫn giữa client và server. SVC-FILE dùng đúng path. Kiểm lại 2026-11-21: integration giữ path /api/v1/retrieval/ingestion/upload trên mọi branch (dev, sit, uat, release); config URL phía KN không chứa /retrieval. Gần như chắc là bug phía KN. Model vẫn nối FS-02-05 → CAP-INT-INGEST theo ý đồ; cần dev xác nhận Feign name."
     created_at: "2026-10-27"
 
   - id: AS-010
@@ -250,21 +252,23 @@ discovery_assertions:
     project_id: PRJ-KBM
     subject: { type: ServiceCapability, id: CAP-DOC-SHARE-EMAIL }
     predicate: "Share qua email có gửi mail thật không"
-    proposed_value: null
-    evidence_ids: [EV-019]
-    assessment: unknown
+    proposed_value: { sends_mail: false }
+    evidence_ids: [EV-019, EV-065]
+    assessment: fact
+    confidence: 0.85
     status: needs_clarification
-    rationale: "Chỉ thấy validate + lưu bản ghi share, không thấy SMTP/mail client."
+    rationale: "Kiểm lại 2026-11-21: không có mail/SMTP client trong 5 repo KBM (gồm gateway). Trong 5 repo này, share email chỉ lưu bản ghi. Còn mở: có service ngoài KBM đọc bản ghi rồi gửi mail không (BA/dev trả lời)."
     created_at: "2026-10-27"
 
   - id: AS-024
     project_id: PRJ-KBM
     predicate: "EmbeddingServiceClient, PreProcessingServiceClient còn dùng không"
-    proposed_value: null
-    evidence_ids: [EV-028]
-    assessment: unknown
-    status: needs_clarification
-    rationale: "URL là placeholder, chưa thấy caller. Không đưa vào model."
+    proposed_value: { in_use: false }
+    evidence_ids: [EV-028, EV-065]
+    assessment: fact
+    confidence: 0.9
+    status: proposed
+    rationale: "Kiểm lại 2026-11-21: 2 client chỉ xuất hiện trong Javadoc, không được inject ở đâu. Code thừa; giữ ngoài model. Đề xuất dev xóa."
     created_at: "2026-10-27"
 
   - id: AS-025

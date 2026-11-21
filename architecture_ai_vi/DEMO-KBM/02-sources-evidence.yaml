@@ -144,3 +144,17 @@ evidence_fragments:
   # ---------- chung ----------
   - { id: EV-060, artifact_id: SA-FILE, locator: { type: other, value: "pom.xml của 4 repo + eureka.client.* trong config" },
       excerpt: "Spring Boot, Java 21, spring-cloud eureka client, openfeign" }
+
+  # ---------- bổ sung 2026-11-21 (kiểm lại, chỉ đọc) ----------
+  - { id: EV-061, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileService.java:91,115,135,154,161,409,441,455" },
+      excerpt: "updateReviewingFileRaw và reviewFileQuality gọi sendStatus(userId, REVIEW_DOCUMENT_QUALITY_TOPIC, msg)" }
+  - { id: EV-062, artifact_id: SA-FILE, locator: { type: code_location, value: "service/FileProcessingAsyncService.java:237-331" },
+      excerpt: "8 lần sendStatus(userId, REVIEW_DOCUMENT_QUALITY_TOPIC, ...) trong xử lý review bất đồng bộ" }
+  - { id: EV-063, artifact_id: SA-FILE, locator: { type: other, value: "git grep '/api/v1/internal' trên mọi ref (local + origin) của kbm-file-service" },
+      excerpt: "0 kết quả trên mọi branch" }
+  - { id: EV-064, artifact_id: SA-INT, locator: { type: other, value: "git grep RequestMapping/PostMapping trên mọi ref của kbm-integration-service" },
+      excerpt: "Mọi branch có dữ liệu (dev, sit, uat, release/1.0.0, feature/update-ingestion): @RequestMapping(\"api/v1/retrieval\") + @PostMapping(\"/ingestion/upload\")" }
+  - { id: EV-065, artifact_id: SA-FILE, locator: { type: other, value: "grep mail/smtp/JavaMailSender trong 5 repo KBM (gồm gateway)" },
+      excerpt: "0 kết quả; EmbeddingServiceClient/PreProcessingServiceClient chỉ xuất hiện trong Javadoc, không được inject" }
+  - { id: EV-066, artifact_id: SA-FILE-CFG, locator: { type: text_span, value: "key spring.jpa.hibernate.ddl-auto ở 4 service" },
+      excerpt: "file-service: update; knowledge-service: update; integration-service: update; iam-service: validate (profile dev: update)" }

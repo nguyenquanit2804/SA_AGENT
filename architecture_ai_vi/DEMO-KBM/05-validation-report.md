@@ -10,7 +10,7 @@ Chạy tay 61 rule trong `baseline/validation-rules.yaml` trên [04-model.yaml](
 | review (dự báo) | 1 | 6 | 3 | Fail. Chưa đưa vào review được. |
 | approved (dự báo) | 3 | 4 | 3 | Fail. |
 
-Quy mô model: 121 entity, 204 relationship, 8 topology node, 5 topology connection. Không có ID trùng, không có dangling reference.
+Quy mô model (cập nhật 2026-11-21, thêm EVT-REVIEW-QUALITY + REL-205): 122 entity, 205 relationship, 8 topology node, 5 topology connection. Không có ID trùng, không có dangling reference.
 
 ## ValidationFinding[] (draft)
 
@@ -60,7 +60,7 @@ Ký hiệu: ✓ pass · ⚠ có finding · – không áp dụng (model không c
 
 | Nhóm | Rule | Mức draft | Kết quả | Ghi chú |
 |---|---|---|---|---|
-| ID/schema | MOD-ID-001 | ERROR | ✓ | 121 entity + 204 relationship, không trùng |
+| ID/schema | MOD-ID-001 | ERROR | ✓ | 122 entity + 205 relationship, không trùng |
 | | MOD-ID-002 | ERROR | ✓ | |
 | | MOD-ID-003 | ERROR | – | Version đầu, chưa có ID cũ để so |
 | | MOD-SCH-001 | ERROR | ✓ | Đối chiếu tay; comment `# ev:` không phải field |
@@ -89,8 +89,8 @@ Ký hiệu: ✓ pass · ⚠ có finding · – không áp dụng (model không c
 | | DATA-003 | INFO | ✓ | Không có PK ghép |
 | | DATA-004 | INFO | ⚠ | VF-004..VF-007 |
 | | DATA-005 | INFO | ⚠ | VF-008, VF-009 |
-| Event | EVT-001 | WARNING | ✓ | Mỗi event 1 publisher |
-| | EVT-002 | ERROR | ✓ | REL-059/060/067 |
+| Event | EVT-001 | WARNING | ✓ | Mỗi event 1 publisher (3 event) |
+| | EVT-002 | ERROR | ✓ | REL-059/060/067/205 |
 | | EVT-003 | ERROR | – | Không có wait_for |
 | | EVT-004 | INFO | – | Không có step wait |
 | Use case/flow | UC-001 | WARNING | ✓ | |
@@ -131,6 +131,6 @@ Ký hiệu: ✓ pass · ⚠ có finding · – không áp dụng (model không c
 
 **approved**
 - ERROR: FLOW-002, REL-OWN-006 ×2.
-- Ngoài rule: các assertion `needs_clarification` (AS-005, 008, 009, 018, 022, 023, 024, 027) phải được SA chốt; đặc biệt AS-022 (environment `prod` là assumption, confidence 0.3).
+- Ngoài rule: các assertion `needs_clarification` (AS-008, 009, 018, 022, 023, 027; AS-005 và AS-024 đã giải khi kiểm lại 2026-11-21) phải được SA chốt; đặc biệt AS-022 (environment `prod` là assumption, confidence 0.3).
 
 Rule không bắt được nhưng đáng lo: model qua được draft dù khá nhiều phần tử là inference/assumption (Gateway, Web, engine, topology). Validation chỉ kiểm cấu trúc, không kiểm độ tin cậy. Xem [07-findings.md](07-findings.md) mục B.

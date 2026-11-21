@@ -115,6 +115,9 @@ entities:
         description: "Giá trị theo enum UploadStatus. Subscriber là web frontend (không mô hình R14 được)." }   # ev: EV-012..EV-014; as: AS-004
     - { id: EVT-INGESTION-RESULT, name: "Ingestion result", type: integration, delivery_type: callback,
         channel: "POST /api/v1/files/ingestion/response" }                                                   # as: AS-012
+    - { id: EVT-REVIEW-QUALITY, name: "Review quality status", type: integration, delivery_type: messaging,
+        channel: "STOMP /topic/documents/review-quality/{userId}",
+        description: "Trạng thái review chất lượng/cập nhật file raw. Subscriber là web frontend (không mô hình R14 được)." }  # ev: EV-061, EV-062; as: AS-005
 
   data_entities:
     # SVC-FILE
@@ -439,6 +442,7 @@ relationships:
   # R13 publishes
   - { id: REL-059, type: publishes, source: { type: Service, id: SVC-FILE }, target: { type: Event, id: EVT-UPLOAD-STATUS } }              # ev: EV-012
   - { id: REL-060, type: publishes, source: { type: System, id: SYS-INGESTION-ENGINE }, target: { type: Event, id: EVT-INGESTION-RESULT } } # as: AS-012
+  - { id: REL-205, type: publishes, source: { type: Service, id: SVC-FILE }, target: { type: Event, id: EVT-REVIEW-QUALITY } }             # ev: EV-061; as: AS-005
   # R09 calls
   - { id: REL-061, type: calls, source: { type: Service, id: SVC-FILE }, target: { type: Service, id: SVC-INT }, attributes: { interaction_pattern: sync, protocol: "HTTP/OpenFeign" } }   # ev: EV-005
   - { id: REL-062, type: calls, source: { type: Service, id: SVC-KN }, target: { type: Service, id: SVC-FILE }, attributes: { interaction_pattern: sync, protocol: "HTTP/OpenFeign (Eureka)" } }   # ev: EV-051, EV-052
