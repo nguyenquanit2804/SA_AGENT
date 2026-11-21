@@ -3,6 +3,7 @@
 Bản nháp các quyết định kiến trúc rút ra từ [R1-CHI-TIET.md §10](R1-CHI-TIET.md), [R1-IO/README.md](R1-IO/README.md) và demo [DEMO-KBM/07-findings.md](DEMO-KBM/07-findings.md) mục B.
 
 - Mọi ADR ở đây có trạng thái **Proposed**. Chưa ADR nào được chấp nhận.
+- 2026-11-21: user/SA lead **tạm duyệt** cả bộ ADR-011..025 để làm tiếp Hướng 2 (bắt đầu từ ADR-023). Trạng thái chính thức vẫn là Proposed; chưa chép sang `baseline/DECISION-LOG.md` cho tới khi có `decision_maker` chốt.
 - Format theo [baseline/DECISION-LOG.md](baseline/DECISION-LOG.md) (`ArchitectureDecision`). Có thêm mục "Phương án" để người quyết định so sánh.
 - Khi một ADR được chốt: chép sang `baseline/DECISION-LOG.md` với trạng thái `accepted` hoặc `rejected`, ghi `date` và `decision_maker`, rồi sửa spec bị ảnh hưởng (cột "Sửa gì khi accept"). Không sửa thẳng spec trước khi ADR được chốt.
 - Không ADR nào ở đây thay thế ADR-001..ADR-010.

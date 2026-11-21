@@ -1,0 +1,945 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sa-agent.local/schema/architecture-model/0.2",
+  "title": "ArchitectureModel v0.2",
+  "description": "Sinh từ architecture_ai_vi/baseline/architecture.schema.md. Không sửa tay; sửa scripts/gen-schema.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "model_version",
+    "metadata",
+    "entities",
+    "relationships"
+  ],
+  "properties": {
+    "model_version": {
+      "type": "string",
+      "const": "0.2"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "lifecycle"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "lifecycle": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "review",
+            "approved"
+          ]
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        }
+      }
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "systems",
+        "applications",
+        "application_components",
+        "services",
+        "service_capabilities",
+        "interfaces",
+        "events",
+        "data_entities",
+        "data_stores",
+        "actors",
+        "use_cases",
+        "flows",
+        "flow_steps"
+      ],
+      "properties": {
+        "systems": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/System"
+          }
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Application"
+          }
+        },
+        "application_components": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ApplicationComponent"
+          }
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Service"
+          }
+        },
+        "service_capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ServiceCapability"
+          }
+        },
+        "interfaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Interface"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Event"
+          }
+        },
+        "data_entities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataEntity"
+          }
+        },
+        "data_stores": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataStore"
+          }
+        },
+        "actors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Actor"
+          }
+        },
+        "use_cases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/UseCase"
+          }
+        },
+        "flows": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Flow"
+          }
+        },
+        "flow_steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FlowStep"
+          }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Relationship"
+      }
+    },
+    "deployment_topology": {
+      "$ref": "#/$defs/DeploymentTopology"
+    }
+  },
+  "$defs": {
+    "EntityRef": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "System",
+            "Application",
+            "ApplicationComponent",
+            "Service",
+            "ServiceCapability",
+            "Interface",
+            "Event",
+            "DataEntity",
+            "DataStore",
+            "Actor",
+            "UseCase",
+            "Flow",
+            "FlowStep"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "EntityStatus": {
+      "type": "string",
+      "enum": [
+        "active",
+        "planned",
+        "deprecated"
+      ]
+    },
+    "DeploymentTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "environment",
+        "target"
+      ],
+      "properties": {
+        "environment": {
+          "type": "string",
+          "enum": [
+            "prod",
+            "dr"
+          ]
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1
+        },
+        "replicas": {
+          "type": "number"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "DeploymentMetadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targets"
+      ],
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DeploymentTarget"
+          }
+        }
+      }
+    },
+    "DataAttribute": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "type": "string",
+          "enum": [
+            "pk",
+            "fk",
+            "important"
+          ]
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "WaitFor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "event",
+            "duration"
+          ]
+        },
+        "event_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "timeout": {
+          "type": "string"
+        }
+      }
+    },
+    "FlowOutcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "transition_to"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transition_to": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "System": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type",
+        "category",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "internal",
+            "external"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "business",
+            "application-platform",
+            "data-platform",
+            "integration",
+            "observability",
+            "security",
+            "infrastructure",
+            "other"
+          ]
+        },
+        "status": {
+          "$ref": "#/$defs/EntityStatus"
+        },
+        "deployment": {
+          "$ref": "#/$defs/DeploymentMetadata"
+        }
+      }
+    },
+    "Application": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "web",
+            "mobile",
+            "backend",
+            "desktop",
+            "other"
+          ]
+        },
+        "architecture": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/EntityStatus"
+        },
+        "deployment": {
+          "$ref": "#/$defs/DeploymentMetadata"
+        }
+      }
+    },
+    "ApplicationComponent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "frontend-shell",
+            "module",
+            "micro-frontend",
+            "shared-library",
+            "plugin",
+            "other"
+          ]
+        }
+      }
+    },
+    "Service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/EntityStatus"
+        },
+        "deployment": {
+          "$ref": "#/$defs/DeploymentMetadata"
+        }
+      }
+    },
+    "ServiceCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "Interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "rest",
+            "grpc",
+            "event",
+            "messaging",
+            "batch",
+            "other"
+          ]
+        },
+        "protocol": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "contract": {
+          "type": "string"
+        }
+      }
+    },
+    "Event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type",
+        "delivery_type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "domain",
+            "integration",
+            "system"
+          ]
+        },
+        "delivery_type": {
+          "type": "string",
+          "enum": [
+            "messaging",
+            "webhook",
+            "callback",
+            "other"
+          ]
+        },
+        "channel": {
+          "type": "string"
+        }
+      }
+    },
+    "DataEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "attributes"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "attributes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DataAttribute"
+          }
+        }
+      }
+    },
+    "DataStore": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "relational",
+            "nosql",
+            "cache",
+            "object-storage",
+            "file",
+            "vector",
+            "search",
+            "message-store",
+            "other"
+          ]
+        },
+        "deployment": {
+          "$ref": "#/$defs/DeploymentMetadata"
+        }
+      }
+    },
+    "Actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "human",
+            "application",
+            "system"
+          ]
+        },
+        "reference": {
+          "$ref": "#/$defs/EntityRef"
+        }
+      }
+    },
+    "UseCase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "requirement_refs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "Flow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "trigger"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "api",
+            "event",
+            "schedule",
+            "user",
+            "system"
+          ]
+        }
+      }
+    },
+    "FlowStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "action",
+            "invoke",
+            "condition",
+            "parallel",
+            "event",
+            "wait"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "condition": {
+          "type": "string"
+        },
+        "wait_for": {
+          "$ref": "#/$defs/WaitFor"
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FlowOutcome"
+          }
+        },
+        "branches": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "Relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "source",
+        "target"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "contains",
+            "uses",
+            "depends-on",
+            "provides",
+            "exposed-by",
+            "calls",
+            "owns",
+            "accesses",
+            "stored-in",
+            "publishes",
+            "subscribes",
+            "participates-in",
+            "realized-by",
+            "invokes",
+            "triggers",
+            "reads",
+            "writes",
+            "transitions-to",
+            "relates-to"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "target": {
+          "$ref": "#/$defs/EntityRef"
+        },
+        "attributes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          }
+        }
+      }
+    },
+    "TopologyNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "type"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "network",
+            "datacenter",
+            "waf",
+            "load-balancer",
+            "vip",
+            "gateway",
+            "ingress",
+            "vm",
+            "kubernetes",
+            "cluster",
+            "database",
+            "messaging",
+            "storage",
+            "other"
+          ]
+        },
+        "parent": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "TopologyConnection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "to",
+        "type"
+      ],
+      "properties": {
+        "from": {
+          "type": "string",
+          "minLength": 1
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "network",
+            "route",
+            "access",
+            "replication",
+            "other"
+          ]
+        },
+        "description": {
+          "type": "string"
+        }
+      }
+    },
+    "DeploymentTopology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodes",
+        "connections"
+      ],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TopologyNode"
+          }
+        },
+        "connections": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TopologyConnection"
+          }
+        }
+      }
+    }
+  }
+}

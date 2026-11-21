@@ -1,0 +1,52 @@
+# Model tổng hợp nhỏ nhất dùng cho test. Không chứa dữ liệu thật hay secret.
+model_version: "0.2"
+metadata:
+  id: MDL-MIN
+  name: "Minimal test model"
+  lifecycle: draft
+entities:
+  applications: []
+  application_components: []
+  events: []
+  systems:
+    - { id: SYS-A, name: "System A", type: internal, category: business, status: active }
+  services:
+    - id: SVC-A
+      name: "Service A"
+      status: active
+      deployment: { targets: [ { environment: prod, target: TN-A } ] }
+  service_capabilities:
+    - { id: CAP-A, name: "Capability A" }
+  interfaces:
+    - { id: IF-A, name: "Interface A", type: rest }
+  data_entities:
+    - id: DE-A
+      name: "Entity A"
+      attributes:
+        - { name: id, role: pk }
+  data_stores:
+    - { id: DS-A, name: "Store A", type: relational }
+  actors:
+    - { id: ACT-A, name: "Actor A", type: human }
+  use_cases:
+    - { id: UC-A, name: "Use case A" }
+  flows:
+    - { id: FL-A, name: "Flow A", trigger: user }
+  flow_steps:
+    - { id: FS-A-01, name: "Gọi capability", type: invoke, source: { type: Service, id: SVC-A } }
+relationships:
+  - { id: REL-001, type: contains, source: { type: System, id: SYS-A }, target: { type: Service, id: SVC-A } }
+  - { id: REL-002, type: contains, source: { type: System, id: SYS-A }, target: { type: DataStore, id: DS-A } }
+  - { id: REL-003, type: provides, source: { type: Service, id: SVC-A }, target: { type: ServiceCapability, id: CAP-A } }
+  - { id: REL-004, type: exposed-by, source: { type: ServiceCapability, id: CAP-A }, target: { type: Interface, id: IF-A } }
+  - { id: REL-005, type: owns, source: { type: Service, id: SVC-A }, target: { type: DataEntity, id: DE-A } }
+  - { id: REL-006, type: accesses, source: { type: Service, id: SVC-A }, target: { type: DataStore, id: DS-A }, attributes: { access_mode: read-write } }
+  - { id: REL-007, type: stored-in, source: { type: DataEntity, id: DE-A }, target: { type: DataStore, id: DS-A } }
+  - { id: REL-008, type: participates-in, source: { type: Actor, id: ACT-A }, target: { type: UseCase, id: UC-A } }
+  - { id: REL-009, type: realized-by, source: { type: UseCase, id: UC-A }, target: { type: Flow, id: FL-A }, attributes: { role: main } }
+  - { id: REL-010, type: contains, source: { type: Flow, id: FL-A }, target: { type: FlowStep, id: FS-A-01 } }
+  - { id: REL-011, type: invokes, source: { type: FlowStep, id: FS-A-01 }, target: { type: ServiceCapability, id: CAP-A } }
+deployment_topology:
+  nodes:
+    - { id: TN-A, name: "Node A", type: vm }
+  connections: []

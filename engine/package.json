@@ -1,0 +1,24 @@
+{
+  "name": "sa-agent-engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Validator cho ArchitectureModel v0.2 (Hướng 2 bước 1–2, ADR-023)",
+  "type": "module",
+  "bin": {
+    "sa-validate": "src/cli.ts"
+  },
+  "scripts": {
+    "validate": "tsx src/cli.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ajv": "8.20.0",
+    "yaml": "2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.0",
+    "tsx": "4.20.3",
+    "typescript": "5.8.3"
+  }
+}
