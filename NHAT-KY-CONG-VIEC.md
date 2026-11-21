@@ -25,7 +25,7 @@ Cách dùng:
 | Kiểm lại assertion KBM (2026-11-21) | DEMO-KBM 02/03/04/05/07, TOM-TAT §4 | Xong |
 | Hướng 2 bước 1–2: JSON Schema v0.2 + validator TypeScript | [engine/](engine/) ([README](engine/README.md)) | Xong: 59/61 rule (thiếu VIEW-* cần view; MOD-ID-003 cần `--previous`), 21 test pass, khớp tay report KBM |
 
-Git: nhánh `main`. Commit/push gần nhất: xem `git log` (phiên 2 có `daf1ec2` và commit engine). Đã push lên `origin main`.
+Git: nhánh `main`. Commit gần nhất: commit engine (sau `a27b1da`), trước đó `daf1ec2`. **Chưa push được**: `git push origin main` lỗi xác thực (GitHub không nhận password; cần PAT hoặc SSH).
 
 ---
 
@@ -69,7 +69,8 @@ Kết quả validation demo (05-validation-report.md): draft 0 ERROR / 3 WARNING
 | 25 | Hướng 2 bước 2: validator TypeScript | `engine/src/` (types, load, schema, rules, report, cli). Đọc rule/catalogue từ `architecture_ai_vi/baseline/` | Chạy trên `DEMO-KBM/04-model.yaml` ra đúng 0/3/7 (draft), 1/6/3 (review), 3/4/3 (approved) như báo cáo tay. Heuristic DATA-004/005, FLOW-011 ghi ở engine/README |
 | 26 | Test engine | `engine/tests/validate.test.ts`, `engine/tests/fixtures/minimal.yaml` (dữ liệu tổng hợp, không secret). 21 test pass, `tsc --noEmit` sạch | Regression KBM + từng rule chính + exception |
 | 27 | README engine | `engine/README.md` | |
-| 28 | Commit và push engine + ADR note + nhật ký | `main` → `origin main` | |
+| 28 | Commit engine + ADR note + nhật ký | Commit `a27b1da` trên `main` | Push thất bại: "Invalid username or token. Password authentication is not supported" |
+| 29 | Sửa nhật ký cho đúng trạng thái push | `NHAT-KY-CONG-VIEC.md` | Commit riêng |
 
 ---
 
@@ -77,6 +78,7 @@ Kết quả validation demo (05-validation-report.md): draft 0 ERROR / 3 WARNING
 
 | Việc | Ai | Chi tiết ở |
 |---|---|---|
+| Push `main` lên `origin` (cần cấu hình PAT/SSH cho GitHub trên máy này) | User | §1 dòng Git |
 | Vẽ lại V01–V06 theo 3 skill MSB (lưu bộ mới, không ghi đè) | Chờ user đồng ý | DEMO-KBM/06-views.md |
 | Xem lại `02-sources-evidence.yaml` trước khi chia sẻ ra ngoài team (có đường dẫn local `/Users/apple/...` và tên endpoint nội bộ) | User | |
 | SA chốt 6 assertion `needs_clarification` còn lại (AS-008, 009, 018, 022, 023, 027) và AS-011, AS-021 | SA | TOM-TAT §4.1 |
