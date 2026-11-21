@@ -25,7 +25,7 @@ Cách dùng:
 | Kiểm lại assertion KBM (2026-11-21) | DEMO-KBM 02/03/04/05/07, TOM-TAT §4 | Xong |
 | Hướng 2 bước 1–2: JSON Schema v0.2 + validator TypeScript | [engine/](engine/) ([README](engine/README.md)) | Xong: 59/61 rule (thiếu VIEW-* cần view; MOD-ID-003 cần `--previous`), 21 test pass, khớp tay report KBM |
 
-Git: nhánh `main`. Commit gần nhất: commit engine (sau `a27b1da`), trước đó `daf1ec2`. **Chưa push được**: `git push origin main` lỗi xác thực (GitHub không nhận password; cần PAT hoặc SSH).
+Git: nhánh `main`. Commit gần nhất `a27b1da` (engine), trước đó `daf1ec2`.
 
 ---
 
@@ -69,8 +69,19 @@ Kết quả validation demo (05-validation-report.md): draft 0 ERROR / 3 WARNING
 | 25 | Hướng 2 bước 2: validator TypeScript | `engine/src/` (types, load, schema, rules, report, cli). Đọc rule/catalogue từ `architecture_ai_vi/baseline/` | Chạy trên `DEMO-KBM/04-model.yaml` ra đúng 0/3/7 (draft), 1/6/3 (review), 3/4/3 (approved) như báo cáo tay. Heuristic DATA-004/005, FLOW-011 ghi ở engine/README |
 | 26 | Test engine | `engine/tests/validate.test.ts`, `engine/tests/fixtures/minimal.yaml` (dữ liệu tổng hợp, không secret). 21 test pass, `tsc --noEmit` sạch | Regression KBM + từng rule chính + exception |
 | 27 | README engine | `engine/README.md` | |
-| 28 | Commit engine + ADR note + nhật ký | Commit `a27b1da` trên `main` | Push thất bại: "Invalid username or token. Password authentication is not supported" |
-| 29 | Sửa nhật ký cho đúng trạng thái push | `NHAT-KY-CONG-VIEC.md` | Commit riêng |
+| 28 | Commit engine + ADR note + nhật ký | Commit `a27b1da` trên `main` | |
+| 29 | User nhắc: nhật ký chỉ ghi việc làm và thay đổi, không ghi lỗi vận hành (vd push lỗi); phải ghi mỗi lần user nhắc sai hoặc bảo làm lại | `NHAT-KY-CONG-VIEC.md`: bỏ ghi chú push lỗi ở §1, #28, §3; thêm mục 2b và quy ước ở §4; cập nhật memory `work-log-file` | |
+
+### 2b. Lần user nhắc sai hoặc bảo làm lại
+
+Đọc mục này đầu phiên để không lặp lại lỗi cũ.
+
+| Ngày | User nhắc | Mình đã sai ở đâu | Làm khác từ nay |
+|---|---|---|---|
+| 2026-11-21 | "đây 3 file trong này mà" (`a_skill/`) | Tìm file style sơ đồ sai chỗ | Đọc đúng đường dẫn user chỉ trước khi tìm nơi khác |
+| 2026-11-21 | "làm cho đến khi hoàn tất chứ" | Dừng giữa chừng sau một tool call bị từ chối | Bị từ chối thì đổi cách và làm tiếp đến khi xong việc |
+| 2026-11-21 | "nhớ nhé những gì đã làm, những thay đổi thì ghi vào đó" | Chưa ghi nhật ký đều sau mỗi việc | Ghi nhật ký ngay khi xong mỗi việc |
+| 2026-11-21 | Nhật ký chỉ ghi việc làm và thay đổi, không ghi push lỗi | Ghi lỗi push và thêm một dòng chỉ để sửa trạng thái push | Không ghi lỗi vận hành (push, mạng, xác thực); ghi lần user nhắc vào mục này |
 
 ---
 
@@ -78,7 +89,6 @@ Kết quả validation demo (05-validation-report.md): draft 0 ERROR / 3 WARNING
 
 | Việc | Ai | Chi tiết ở |
 |---|---|---|
-| Push `main` lên `origin` (cần cấu hình PAT/SSH cho GitHub trên máy này) | User | §1 dòng Git |
 | Vẽ lại V01–V06 theo 3 skill MSB (lưu bộ mới, không ghi đè) | Chờ user đồng ý | DEMO-KBM/06-views.md |
 | Xem lại `02-sources-evidence.yaml` trước khi chia sẻ ra ngoài team (có đường dẫn local `/Users/apple/...` và tên endpoint nội bộ) | User | |
 | SA chốt 6 assertion `needs_clarification` còn lại (AS-008, 009, 018, 022, 023, 027) và AS-011, AS-021 | SA | TOM-TAT §4.1 |
@@ -94,7 +104,7 @@ Kết quả validation demo (05-validation-report.md): draft 0 ERROR / 3 WARNING
 - Chỉ commit/push khi user yêu cầu. Commit kết thúc bằng `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - Tên type, field, enum, rule ID giữ nguyên tiếng Anh, khớp `baseline/`.
 - AI không bao giờ phê duyệt (ADR-005); validation chạy bằng `engine/` (`npm run validate`); số finding phải khớp báo cáo trong DEMO-KBM, lệch thì sửa một trong hai và ghi lý do.
-- **Nhật ký:** mọi việc đã làm và mọi thay đổi (tạo, sửa, xoá, đổi tên file, commit) đều ghi vào mục 2 của file này ngay khi xong, kèm file bị ảnh hưởng; cập nhật mục 1 và mục 3 nếu trạng thái thay đổi.
+- **Nhật ký:** ghi vào mục 2 mọi việc đã làm và mọi thay đổi (tạo, sửa, xoá, đổi tên file, commit) ngay khi xong, kèm file bị ảnh hưởng; cập nhật mục 1 và mục 3 nếu trạng thái thay đổi. Không ghi lỗi vận hành (push lỗi, lỗi mạng, xác thực). Mỗi lần user nhắc mình làm sai hoặc bảo làm lại thì ghi vào mục 2b.
 - Sơ đồ MSB: theo skill `msb-architecture-diagrams` / `msb-integration-diagrams` / `msb-sequence-diagrams`; restyle thì lưu bộ mới `vN`.
 
 ## 5. Lưu ý kỹ thuật trên máy này
