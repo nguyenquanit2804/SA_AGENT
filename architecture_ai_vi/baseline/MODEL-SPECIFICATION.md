@@ -103,6 +103,7 @@ type System = {
     | "infrastructure"
     | "other";
   status: EntityStatus;
+  domain?: string;                 // cụm năng lực (vd document-processing); V01 gom nhóm theo field này
   deployment?: DeploymentMetadata;
 };
 ```

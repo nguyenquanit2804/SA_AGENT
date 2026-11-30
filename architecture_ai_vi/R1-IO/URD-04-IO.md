@@ -83,7 +83,10 @@ type ModelDiff = {
     after?: unknown;
     changed_fields?: string[];
   }[];
+  summary: { create: number; update: number; delete: number; unchanged: number };  // engine thêm, cần Model Steward chốt
 };
+// Engine còn diff cả topology node (ref type "TopologyNode"), connection ("TopologyConnection") và metadata ("Metadata").
+// ArchitectureChange.target trong engine nhận thêm { type: "TopologyNode"; id } để sửa deployment_topology; cần Model Steward chốt.
 
 // [từ FR] FR-04.13
 type ImportReport = {

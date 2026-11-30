@@ -121,6 +121,7 @@ type System = {
     | "infrastructure"
     | "other";
   status: EntityStatus;
+  domain?: string;
   deployment?: DeploymentMetadata;
 };
 

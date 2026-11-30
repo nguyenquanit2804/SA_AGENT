@@ -2,15 +2,40 @@
   "name": "sa-agent-engine",
   "version": "0.1.0",
   "private": true,
-  "description": "Validator cho ArchitectureModel v0.2 (Hướng 2 bước 1–2, ADR-023)",
+  "description": "Validator, view generator, thao tác model (diff/change/impact/import/export) và quản trị baseline (version/phê duyệt/publish) cho ArchitectureModel v0.2",
   "type": "module",
   "bin": {
-    "sa-validate": "src/cli.ts"
+    "sa-validate": "src/cli.ts",
+    "sa-views": "src/views-cli.ts",
+    "sa-model": "src/model-cli.ts",
+    "sa-baseline": "src/baseline-cli.ts",
+    "sa-review": "src/review-cli.ts",
+    "sa-source": "src/source-cli.ts",
+    "sa-discover": "src/discover-cli.ts",
+    "sa-project": "src/project-cli.ts",
+    "sa-requirement": "src/requirement-cli.ts",
+    "sa-context": "src/context-cli.ts",
+    "sa-design": "src/design-cli.ts",
+    "sa-datamodel": "src/datamodel-cli.ts",
+    "sa-assessment": "src/assessment-cli.ts"
   },
   "scripts": {
     "validate": "tsx src/cli.ts",
     "test": "tsx --test tests/*.test.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "views": "tsx src/views-cli.ts",
+    "model": "tsx src/model-cli.ts",
+    "baseline": "tsx src/baseline-cli.ts",
+    "review": "tsx src/review-cli.ts",
+    "source": "tsx src/source-cli.ts",
+    "discover": "tsx src/discover-cli.ts",
+    "project": "tsx src/project-cli.ts",
+    "trace": "tsx src/trace-cli.ts",
+    "requirement": "tsx src/requirement-cli.ts",
+    "context": "tsx src/context-cli.ts",
+    "design": "tsx src/design-cli.ts",
+    "datamodel": "tsx src/datamodel-cli.ts",
+    "assessment": "tsx src/assessment-cli.ts"
   },
   "dependencies": {
     "ajv": "8.20.0",

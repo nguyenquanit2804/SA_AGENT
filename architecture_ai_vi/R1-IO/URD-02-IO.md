@@ -101,6 +101,28 @@ type EvidenceFlag = {
   flagged_at: string;
   note?: string;
 };
+
+// [đề xuất] một lần ingest có nội dung khác của một artifact (FR-02.08). Cần Model Steward chốt.
+type SourceRevision = {
+  artifact_id: string;
+  version: string;
+  checksum: string;
+  ingested_at: string;
+  job_id: string;
+  fragment_hashes: Record<string, string>;   // fragment id → content_hash, để biết evidence nào đổi
+};
+
+// [đề xuất] nội dung <store>/evidence.json (engine `evidence-ops.ts`), tách khỏi model và baseline. Cần Model Steward chốt.
+type EvidenceStore = {
+  project_id: string;
+  artifacts: SourceArtifact[];
+  revisions: SourceRevision[];
+  fragments: EvidenceFragment[];   // fragment cũ không bị xoá
+  jobs: IngestionJob[];
+  flags: EvidenceFlag[];           // chỉ ghi thêm
+  duplicates: DuplicateFinding[];
+  impacts: SourceChangeImpact[];
+};
 ```
 
 ## 4. Trạng thái

@@ -53,6 +53,13 @@ type ArchitectureBaselineVersion = {
   change_set_id?: string;
 };
 
+// [baseline] AI-WORKFLOWS: lifecycle ProposedModelChange (FR-07.05).
+// Engine giữ theo ArchitectureChange.id vì ArchitectureChange không có field status.
+type ProposalStatus = "proposed" | "in_review" | "accepted" | "rejected" | "applied" | "superseded";
+
+// [đề xuất] Người/tiến trình thực hiện thao tác; chỉ "human" được approve/publish.
+type ActorKind = "human" | "ai_workflow" | "system";
+
 // [baseline] GOVERNANCE.md §4
 type BaselineLifecycle = "draft" | "review" | "approved";
 type ApprovalRecord = {

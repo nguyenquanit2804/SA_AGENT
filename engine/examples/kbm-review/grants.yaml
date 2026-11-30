@@ -1,0 +1,6 @@
+# Grant mẫu cho demo review trên fixture KBM (không phải người thật).
+- { id: G-ARCH, project_id: PRJ-KBM, principal_id: sa.arch, role: architect, granted_by: owner, granted_at: "2026-11-01T00:00:00Z" }
+- { id: G-REV, project_id: PRJ-KBM, principal_id: sa.rev, role: reviewer, granted_by: owner, granted_at: "2026-11-01T00:00:00Z" }
+- { id: G-APPR, project_id: PRJ-KBM, principal_id: sa.appr, role: approver, granted_by: owner, granted_at: "2026-11-01T00:00:00Z" }
+- { id: G-AI, project_id: PRJ-KBM, principal_id: ai.discovery, role: reviewer, granted_by: owner, granted_at: "2026-11-01T00:00:00Z" }
+- { id: G-VIEW, project_id: PRJ-KBM, principal_id: guest, role: viewer, granted_by: owner, granted_at: "2026-11-01T00:00:00Z" }

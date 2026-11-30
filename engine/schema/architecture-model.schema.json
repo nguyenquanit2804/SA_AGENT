@@ -357,6 +357,9 @@
         "status": {
           "$ref": "#/$defs/EntityStatus"
         },
+        "domain": {
+          "type": "string"
+        },
         "deployment": {
           "$ref": "#/$defs/DeploymentMetadata"
         }

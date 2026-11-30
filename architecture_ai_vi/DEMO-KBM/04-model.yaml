@@ -16,11 +16,11 @@ entities:
   systems:
     - { id: SYS-KBM, name: "KBM Platform", type: internal, category: business, status: active,
         description: "Ranh giới hệ thống chứa 4 service, web frontend và data store." }      # ev: EV-060
-    - { id: SYS-GATEWAY, name: "API Gateway", type: internal, category: security, status: active,
+    - { id: SYS-GATEWAY, name: "API Gateway", type: internal, category: security, status: active, domain: access-control,
         description: "Gọi /internal/verify, chèn X-User-ID. Không có source." }               # as: AS-014
-    - { id: SYS-RETRIEVAL-ENGINE, name: "Retrieval Engine", type: internal, category: data-platform, status: active }   # as: AS-011
-    - { id: SYS-INGESTION-ENGINE, name: "Ingestion Engine", type: internal, category: data-platform, status: active }   # as: AS-011
-    - { id: SYS-ANALYST-ENGINE, name: "Analyst/OCR Engine", type: internal, category: data-platform, status: active }   # as: AS-011
+    - { id: SYS-RETRIEVAL-ENGINE, name: "Retrieval Engine", type: internal, category: data-platform, status: active, domain: document-processing }   # as: AS-011
+    - { id: SYS-INGESTION-ENGINE, name: "Ingestion Engine", type: internal, category: data-platform, status: active, domain: document-processing }   # as: AS-011
+    - { id: SYS-ANALYST-ENGINE, name: "Analyst/OCR Engine", type: internal, category: data-platform, status: active, domain: document-processing }   # as: AS-011
 
   applications:
     - { id: APP-KBM-WEB, name: "KBM Web", type: web, status: active,
@@ -33,19 +33,19 @@ entities:
   services:
     - id: SVC-FILE
       name: FILE-SERVICE
-      domain: document
+      domain: document-processing
       status: active
       description: "Upload, kiểm tra chất lượng/OCR, quản lý tài liệu, share, report, liên kết agent."   # ev: EV-001, EV-018
       deployment: { targets: [ { environment: prod, target: TN-DOCKER-KBM } ] }               # as: AS-021, AS-022
     - id: SVC-IAM
       name: IAM-SERVICE
-      domain: identity
+      domain: access-control
       status: active
       description: "Login, user, permission, API key, verify cho Gateway."                    # ev: EV-030..EV-035
       deployment: { targets: [ { environment: prod, target: TN-DOCKER-KBM } ] }               # as: AS-021, AS-022
     - id: SVC-INT
       name: RETRIEVAL-SERVICE
-      domain: integration
+      domain: document-processing
       status: active
       description: "Repo kbm-integration-service. Adapter tới 3 engine."                      # ev: EV-040..EV-046; as: AS-010
       deployment: { targets: [ { environment: prod, target: TN-DOCKER-KBM } ] }               # as: AS-021, AS-022

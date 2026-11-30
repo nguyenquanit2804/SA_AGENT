@@ -66,7 +66,7 @@ type DiscoveryRunStatus = "queued" | "running" | "completed" | "failed" | "needs
 type DiscoveryRun = {
   id: string;
   project_id: string;
-  scope: { all: boolean; refs?: string[] };   // FR-03.01
+  scope: { all: boolean; artifact_ids?: string[]; refs?: string[] };   // FR-03.01 (artifact_ids [đề xuất])
   input_fragment_ids: string[];
   base_model_version?: string;
   status: DiscoveryRunStatus;
@@ -74,10 +74,19 @@ type DiscoveryRun = {
   errors: string[];
   human_actions_required: string[];           // FR-03.12
   reproducibility: {                          // FR-03.14
-    schema_version: string;                   // "0.2"
+    schema_version: string;                   // $id của JSON Schema v0.2 (engine ghi nguyên $id)
     rules_version: string;
     catalogue_version: string;
-    ai_config: { workflow: string; model: string; parameters?: Record<string, unknown> };
+    ai_config: { workflow: string; model: string; parameters?: Record<string, unknown> }; // model "deterministic" khi không dùng AI; không chứa key
+  };
+  // [đề xuất] engine thêm, cần Model Steward chốt:
+  warnings: string[];                         // evidence giống chỉ thị, fragment không gửi cho AI vì classification
+  rejected_items: { source: "deterministic" | "llm"; item: string; reason: string }[]; // output bị loại khi kiểm
+  candidate_id?: string;                      // CAND-<run id>, mở bằng sa-review open
+  stats: {
+    fragments_read: number; fragments_sent_to_llm: number; fragments_withheld: number;
+    proposed_changes: number; assertions: number; issues: number;
+    skipped_existing: number; skipped_previous: number; superseded: number;   // FR-03.11
   };
   started_at: string;
   finished_at?: string;
@@ -100,7 +109,7 @@ type DiscoveryIssue = {
 
 - `DiscoveryAssertion.status`: `proposed` → `accepted` | `rejected` | `needs_clarification` (quyết định ở URD-06).
 - `ProposedModelChange.status` (theo FR-07.05): `proposed` → `in_review` → `accepted` | `rejected`; `accepted` → `applied` khi ChangeSet chứa nó được áp dụng; `superseded` khi có đề xuất mới thay thế (vd. lần chạy lại).
-- `DiscoveryRun.status`: lifecycle riêng của workflow.
+- `DiscoveryRun.status`: lifecycle riêng của workflow: `queued` → `running` → `completed` | `failed` (lỗi và không ra kết quả) | `needs_human_input` (mô hình AI lỗi, hoặc evidence có nội dung giống chỉ thị).
 
 ## 5. Ràng buộc I/O
 

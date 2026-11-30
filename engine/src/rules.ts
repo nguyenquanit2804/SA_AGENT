@@ -447,4 +447,5 @@ export const RULES: Record<string, (c: Ctx) => RawFinding[]> = {
 
 // Rule đánh giá ở chỗ khác hoặc chưa đánh giá được với input chỉ có model.
 export const SCHEMA_RULES = ["MOD-ID-002", "DATA-001"]; // sinh từ schema.ts (cùng MOD-SCH-001/002)
-export const NOT_EVALUATED_MODEL_ONLY = ["VIEW-001", "VIEW-002", "VIEW-003", "VIEW-004", "VIEW-005"];
+// VIEW-005 phần model (trạng thái diff trên entity) luôn chạy; phần còn lại cần --views.
+export const NOT_EVALUATED_MODEL_ONLY = ["VIEW-001", "VIEW-002", "VIEW-003", "VIEW-004"];

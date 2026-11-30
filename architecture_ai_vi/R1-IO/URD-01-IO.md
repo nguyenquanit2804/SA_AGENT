@@ -89,6 +89,11 @@ type WorkspaceSummary = {
 - Tên 4 hệ thống trong scope chỉ là ranh giới, không tự sinh entity `System` (ràng buộc pilot, R1-CHI-TIET §7).
 - Role cấp permission mặc định; permission hiệu lực do authorization service đánh giá. AI workflow không được nhận `baseline.approve` / `baseline.publish`.
 - Ghi `AuditRecord` khi tạo/sửa/đổi trạng thái project, cấp/thu hồi quyền (FR-01.08).
+- Cài đặt trong engine (`engine/src/project-ops.ts`, CLI `sa-project`):
+  - `Project` + `ProjectScope` lưu ở `<store>/project.json` dạng `ProjectFile { project, scope }` [đề xuất]. Thành viên là `ProjectAccessGrant` trong `store.json`.
+  - `ProjectTemplate { id, name, description?, business_domain?, objectives?, scope? }` [đề xuất], xuất bằng `template-export`. Giá trị nhập khi tạo được ưu tiên hơn giá trị trong template.
+  - Baseline không có permission riêng cho quản trị project. Vì vậy sửa thông tin, đổi trạng thái và cấp/thu hồi thành viên cần một người có grant `project_owner` còn hiệu lực [đề xuất, cần ADR]. Sửa scope cần `project_owner` hoặc `model.edit`.
+  - Thu hồi grant đặt `expires_at = now` và giữ lại bản ghi. Phải còn ít nhất một `project_owner`.
 
 ## 6. Ví dụ pilot NAPAS
 

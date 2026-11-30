@@ -43,7 +43,8 @@ type ViewRequest = {
   entity_types?: EntityType[];
   relationship_types?: string[];
   detail_level?: string;
-  filters?: { domain?: string; system?: string; application?: string; flow?: string; model_status?: string };
+  // engine nhận nhiều giá trị mỗi chiều: trong một chiều là OR, giữa các chiều là AND
+  filters?: { domain?: string[]; system?: string[]; application?: string[]; flow?: string[]; model_status?: string[] };
   format: "mermaid" | "svg" | "png";
   theme: string;
 };
@@ -73,6 +74,9 @@ type ViewArtifact = {
 // [đề xuất] FR-05.12. Trạng thái diff chỉ nằm ở kết quả so sánh (VIEW-005).
 type ViewDiff = {
   view_id: ViewId;
+  key: string;                 // [đề xuất] V01, V05-FL-01… để tách các view V05 theo flow
+  scope?: string;              // Flow ID cho V05
+  status: "added" | "removed" | "changed" | "unchanged";   // [đề xuất] trạng thái cả view
   from_version: string;
   to_version: string;
   elements: { ref: EntityRef | RelationshipRef; kind: "added" | "modified" | "removed" | "unchanged" }[];
@@ -106,6 +110,11 @@ type ViewDiff = {
 - Model là nguồn sự thật về ngữ nghĩa. Sửa view không được đổi model; muốn đổi ngữ nghĩa phải đi qua `ProposedModelChange` (VIEW-003).
 - Khi model đổi: cập nhật view, giữ chỉnh sửa trình bày đã duyệt, không sinh đè mù quáng (VIEW-SPEC §4).
 - Chỉ sinh view khi đã có evidence và phần tử model cần thiết (VIEW-SPEC §6).
+
+- Cài đặt trong engine:
+  - FR-05.04 (`engine/src/view-filter.ts`): lọc là phép chiếu trên bản sao model, model gốc không đổi. Mỗi chiều chọn hạt giống rồi mở xuống theo quan hệ chứa/sở hữu (R01–R04, R07, R08, R10, R12); flow lấy step (R17), use case (R16), actor (R15), đích của step (R18–R21) và service cung cấp capability (R07). Thêm hàng xóm trực tiếp làm ngữ cảnh. `model_status` loại entity khác trạng thái. Relationship giữ khi cả hai đầu còn [đề xuất, cần Model Steward chốt].
+  - View đã lọc ghi `%% @filter {…}` trong bảng ánh xạ và `filters` trong `.view.json`, để VIEW-002/003 sinh lại đúng phạm vi.
+  - FR-05.12 (`engine/src/view-compare.ts`): `compareViews` ghép view theo key, phân loại phần tử bằng `element_refs`, `diffModels` (update) và fact ngữ nghĩa của view. Kết quả chỉ in ra, không ghi file view, không sửa model (VIEW-005).
 
 **Lệch tên view:** FR-05.02 liệt kê System Context, Application/Component, Service Interaction, Data, Business Flow, Deployment Topology. Bộ I/O dùng V01–V06 làm chuẩn; không có view System Context riêng (xem `../R1-CHI-TIET.md` §10).
 

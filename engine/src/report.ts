@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { loadBaseline, type Baseline } from "./load.ts";
 import { buildCtx, NON_EXCEPTABLE, RULES } from "./rules.ts";
 import { checkSchema, schemaVersion } from "./schema.ts";
+import { checkView, diffStateOnModel, type StoredView } from "./view-check.ts";
 import type {
   ArchitectureModel, EntityRef, GovernanceException, LifecycleProfile, RawFinding, ValidationFinding, ValidationReport,
 } from "./types.ts";
@@ -13,6 +14,8 @@ export type ValidateOptions = {
   previous?: ArchitectureModel;
   executedBy?: string;
   now?: Date;
+  // View đã lưu (URD-05). Có thì kiểm VIEW-001..004 và phần view của VIEW-005.
+  views?: StoredView[];
 };
 
 const isEntityRef = (r: unknown): r is EntityRef => !!r && typeof r === "object" && "type" in r;
@@ -36,6 +39,8 @@ export function validate(model: ArchitectureModel, opts: ValidateOptions): Valid
     if (!baseline.rules.has(ruleId)) throw new Error(`Rule ${ruleId} có code nhưng không có trong validation-rules.yaml`);
     raw.push(...fn(ctx));
   }
+  raw.push(...diffStateOnModel(ctx));
+  for (const v of opts.views ?? []) raw.push(...checkView(ctx, v));
 
   const findings: ValidationFinding[] = raw.map((f, i) => {
     const def = baseline.rules.get(f.rule_id);

@@ -1,0 +1,6 @@
+ID,Summary,Type,Priority,Owner,Status,Domain
+REQ-KBM-001,Người dùng upload tài liệu PDF/DOCX tối đa 50MB và xem trạng thái xử lý.,functional,High,BA-01,Approved,Quản lý tài liệu
+REQ-KBM-002,Tìm kiếm trả kết quả nhanh.,non-functional,Medium,BA-02,Draft,Tìm kiếm
+REQ-KBM-003,Tìm kiếm p95 ≤ 2 giây với 100 người dùng đồng thời.,non-functional,High,BA-02,Approved,Tìm kiếm
+REQ-KBM-004,Hệ thống phải lưu lịch sử phiên bản tài liệu khi người dùng upload bản mới.,functional,High,BA-01,Approved,Quản lý tài liệu
+REQ-KBM-005,"Hệ thống phải tuân thủ xác thực qua IAM nội bộ, không được dùng tài khoản cục bộ.",constraint,High,SEC-01,Approved,Bảo mật

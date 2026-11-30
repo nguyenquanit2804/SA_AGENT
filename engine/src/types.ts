@@ -83,7 +83,7 @@ export type GovernanceException = {
   scope: EntityRef[];
   rationale: string;
   risk_assessment: string;
-  compensating_controls?: string;
+  compensating_controls?: string[];
   owner: string;
   approved_by: string;
   approved_at: string;
@@ -96,4 +96,42 @@ export type RawFinding = {
   rule_id: string;
   message: string;
   affected_refs: (EntityRef | RelationshipRef)[];
+};
+
+// ---- Input của URD-06 do URD-02/03 sinh ra. Chép nguyên văn R1-IO/URD-02-IO.md, URD-03-IO.md §3.
+// [baseline] EVIDENCE-SPECIFICATION.md §3
+export type DataClassification = "public" | "internal" | "confidential" | "restricted";
+export type SourceArtifact = {
+  id: string; project_id: string; name: string;
+  source_type: "document" | "diagram" | "spreadsheet" | "source_code" | "configuration" | "api_specification" | "database_schema" | "log" | "other";
+  uri?: string; checksum?: string; version?: string; ingested_at: string;
+  classification?: DataClassification; metadata?: Record<string, unknown>;
+};
+export type EvidenceFragment = {
+  id: string; artifact_id: string;
+  locator: { type: "page" | "section" | "sheet_range" | "code_location" | "diagram_region" | "json_path" | "text_span" | "other"; value: string };
+  excerpt?: string; content_hash?: string;
+};
+export type AssertionStatus = "proposed" | "accepted" | "rejected" | "needs_clarification";
+export type DiscoveryAssertion = {
+  id: string; project_id: string; subject?: EntityRef; predicate: string; proposed_value: unknown;
+  evidence_ids: string[]; assessment: "fact" | "inference" | "assumption" | "unknown"; confidence?: number;
+  status: AssertionStatus; rationale?: string; created_at: string;
+};
+// [baseline] AI-WORKFLOWS.md §4. target nhận thêm TopologyNode như ArchitectureChange của engine.
+export type ProposedModelChange = {
+  id: string; project_id: string;
+  target: EntityRef | RelationshipRef | { type: "TopologyNode"; id: string };
+  operation: "create" | "update" | "delete"; before?: unknown; after?: unknown;
+  assertion_ids: string[]; evidence_ids: string[]; rationale: string;
+  validation_findings: ValidationFinding[];
+  status: "proposed" | "in_review" | "accepted" | "rejected" | "applied" | "superseded";
+  created_by: string; created_at: string;
+};
+// [từ FR] FR-03.08 + FR-03.09
+export type DiscoveryIssue = {
+  id: string; run_id: string;
+  kind: "conflicting_sources" | "duplicate_description" | "unclear_relationship"
+    | "missing_owner" | "unclear_endpoint" | "missing_flow_step" | "missing_interface_info";
+  refs: (EntityRef | RelationshipRef)[]; evidence_ids: string[]; description: string;
 };

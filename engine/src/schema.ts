@@ -41,6 +41,12 @@ function ruleFor(e: ErrorObject): string {
   return "MOD-SCH-001";
 }
 
+// Lỗi ajv thô (dùng cho import: liệt kê field không hỗ trợ theo JSON path).
+export function schemaErrors(model: unknown): ErrorObject[] {
+  const validate = validator();
+  return validate(model) ? [] : [...(validate.errors ?? [])];
+}
+
 export function checkSchema(model: unknown): RawFinding[] {
   const validate = validator();
   if (validate(model)) return [];

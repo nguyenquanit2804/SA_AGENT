@@ -30,7 +30,7 @@ const defs: Record<string, object> = {
     id, name: id, description: str, type: en("internal", "external"),
     category: en("business", "application-platform", "data-platform", "integration", "observability",
       "security", "infrastructure", "other"),
-    status: { $ref: "#/$defs/EntityStatus" }, deployment: { $ref: "#/$defs/DeploymentMetadata" },
+    status: { $ref: "#/$defs/EntityStatus" }, domain: str, deployment: { $ref: "#/$defs/DeploymentMetadata" },
   }),
   Application: obj(["id", "name", "type", "status"], {
     id, name: id, description: str, type: en("web", "mobile", "backend", "desktop", "other"),

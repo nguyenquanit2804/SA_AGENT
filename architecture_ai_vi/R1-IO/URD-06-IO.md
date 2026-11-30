@@ -17,6 +17,8 @@
 | Comment, câu hỏi, rationale | Mọi người review | Không | `change.review` | FR-06.09 |
 | Lựa chọn change đưa vào ChangeSet | Architect | Có | `change.propose` | FR-06.11 |
 
+Khi URD-02 và URD-03 chưa có, engine nhận candidate qua một file `CandidatePackage` [đề xuất] (YAML/JSON, lệnh `sa-review open --package`). Gói gồm assertion, proposed change, artifact, fragment và issue. Khi có URD-03, `DiscoveryRun` sinh gói này.
+
 ## 2. Output
 
 | Output | Khâu dùng tiếp | FR |
@@ -82,7 +84,46 @@ type ChangeSet = {
   approved_by?: string;
   applied_version?: string;
 };
+
+// [đề xuất] gói candidate đưa vào review (engine/src/review-ops.ts). Cần Model Steward chốt.
+type CandidatePackage = {
+  id: string;
+  project_id: string;
+  base_version: string;              // version trong BaselineStore (URD-07)
+  run_id?: string;                   // DiscoveryRun sinh ra gói
+  assertions: DiscoveryAssertion[];
+  proposed_changes: ProposedModelChange[];
+  artifacts?: SourceArtifact[];
+  fragments?: EvidenceFragment[];
+  issues?: DiscoveryIssue[];
+};
+
+// [đề xuất] FR-06.06: lịch sử SA sửa đề xuất AI (bản trước / bản sau).
+type ProposalEdit = {
+  id: string;
+  change_id: string;
+  previous: { after?: unknown; before?: unknown; rationale: string };
+  next: { after?: unknown; before?: unknown; rationale: string };
+  edited_by: string;
+  edited_at: string;
+  note?: string;
+};
+
+// [đề xuất] FR-06.13: yêu cầu discovery bổ sung gửi URD-03.
+type DiscoveryRequest = {
+  id: string;
+  candidate_id: string;
+  reason: string;
+  refs: (EntityRef | RelationshipRef)[];
+  requested_by: string;
+  requested_at: string;
+};
+
+// [đề xuất] trạng thái candidate trong review, tách khỏi lifecycle model và status ChangeSet.
+type CandidateStatus = "in_review" | "ready_for_review" | "needs_discovery";
 ```
+
+Engine lưu candidate ở `<store>/reviews/<id>.json` [đề xuất], gồm gói trên cộng `status`, `decisions`, `comments`, `edits`, `discovery_requests`, ChangeSet nháp và validation gần nhất (kèm fingerprint model).
 
 ## 4. Trạng thái
 
@@ -94,7 +135,9 @@ type ChangeSet = {
 | `reject` | `rejected` | `rejected` |
 | `request_changes` | `needs_clarification` | giữ `in_review` |
 
-`ChangeSet.status` ở URD-06: tạo ra với `proposed`, chuyển `in_review` khi SA đánh dấu sẵn sàng review (FR-06.13). `approved` / `rejected` / `applied` do URD-07 đặt.
+`ChangeSet.status` ở URD-06: tạo ra với `proposed`, chuyển `in_review` khi SA đánh dấu sẵn sàng review (FR-06.13). `approved` / `rejected` / `applied` do URD-07 đặt. Sau khi gửi, status của change lấy theo URD-07 và không còn quyết định hay sửa được ở URD-06.
+
+`CandidateStatus` [đề xuất]: mở ra là `in_review`; `ready_for_review` khi ChangeSet đã gửi URD-07; `needs_discovery` khi reviewer yêu cầu discovery bổ sung.
 
 ## 5. Ràng buộc I/O
 
@@ -106,6 +149,9 @@ type ChangeSet = {
 - Confidence chỉ để tham khảo; không thay evidence và không tự chấp nhận (FR-03.07).
 - AI workflow không được ghi `ReviewItemDecision` (`actor_kind` của audit phải là `human`).
 - Quyền theo role: review cần `change.review`, sửa cần `model.edit`, tạo ChangeSet cần `change.propose` (FR-06.14).
+- Reject và request_changes phải có rationale. Một change chỉ thuộc tối đa một ChangeSet.
+- Chuyển `ready_for_review` bị chặn khi ChangeSet lệch nội dung change hiện tại, validation đã cũ, hoặc còn mục mở mà SA chưa xác nhận.
+- Không xoá assertion, proposed change hay lịch sử (quyết định, comment, lần sửa, yêu cầu discovery).
 
 ## 6. Ví dụ pilot NAPAS
 

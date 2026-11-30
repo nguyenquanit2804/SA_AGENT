@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SA Review</title>
+<!-- URD-06 giao diện review. Trang chỉ gọi JSON API của review-server.ts; quyền, validation, trạng thái do engine quyết.
+     Nút bị khoá theo permission trả về từ /api/session (chỉ để hiển thị; server vẫn kiểm lại mọi thao tác). -->
+<style>
+:root { --bg:#f7f7f8; --panel:#fff; --ink:#111; --muted:#5b6170; --line:#d9dce3; --accent:#c8102e; --ok:#1b7f3b; --warn:#b26a00; --err:#b3261e; --info:#2b5fb3; }
+* { box-sizing: border-box; }
+body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); }
+header { display:flex; flex-wrap:wrap; gap:12px; align-items:center; padding:10px 16px; background:var(--panel); border-bottom:1px solid var(--line); position:sticky; top:0; z-index:5; }
+header h1 { font-size:16px; margin:0 12px 0 0; }
+header label { color:var(--muted); font-size:12px; }
+select, input, textarea, button { font:inherit; }
+select, input[type=text], textarea { border:1px solid var(--line); border-radius:4px; padding:4px 6px; background:#fff; }
+textarea { width:100%; min-height:60px; font-family:ui-monospace, Menlo, monospace; font-size:12px; }
+button { border:1px solid var(--line); background:#fff; border-radius:4px; padding:4px 10px; cursor:pointer; }
+button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+button:disabled { opacity:.4; cursor:not-allowed; }
+nav.tabs { display:flex; gap:4px; padding:8px 16px 0; flex-wrap:wrap; }
+nav.tabs button { border-bottom:none; border-radius:4px 4px 0 0; }
+nav.tabs button.on { background:var(--panel); font-weight:600; }
+main { padding:0 16px 32px; }
+section.panel { background:var(--panel); border:1px solid var(--line); border-radius:0 4px 4px 4px; padding:12px; }
+table { border-collapse:collapse; width:100%; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-size:12px; color:var(--muted); font-weight:600; }
+tr.sel { background:#fdf2f3; }
+code, .mono { font-family:ui-monospace, Menlo, monospace; font-size:12px; }
+.pill { display:inline-block; padding:0 6px; border-radius:10px; font-size:11px; border:1px solid var(--line); white-space:nowrap; }
+.s-accepted, .s-applied { color:var(--ok); border-color:var(--ok); }
+.s-rejected { color:var(--err); border-color:var(--err); }
+.s-in_review, .s-proposed { color:var(--info); border-color:var(--info); }
+.s-needs_clarification { color:var(--warn); border-color:var(--warn); }
+.ERROR { color:var(--err); font-weight:600; } .WARNING { color:var(--warn); } .INFO { color:var(--muted); }
+.grid { display:grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap:12px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.card { border:1px solid var(--line); border-radius:4px; padding:10px; margin-bottom:10px; background:#fff; }
+.card h3 { margin:0 0 6px; font-size:14px; }
+.muted { color:var(--muted); }
+.row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin:6px 0; }
+.msg { padding:8px 12px; margin:8px 16px 0; border-radius:4px; display:none; white-space:pre-wrap; }
+.msg.err { display:block; background:#fdecea; color:var(--err); border:1px solid #f3c1bc; }
+.msg.ok { display:block; background:#e8f5ec; color:var(--ok); border:1px solid #b9e0c5; }
+pre { background:#f3f4f6; padding:8px; border-radius:4px; overflow:auto; max-height:320px; font-size:12px; margin:4px 0; }
+.view { margin-bottom:16px; } .view .mermaid { overflow:auto; background:#fff; border:1px solid var(--line); padding:8px; }
+.note { font-size:12px; color:var(--muted); }
+.guide { max-width:960px; } .guide h2 { font-size:18px; margin:4px 0 8px; } .guide h3 { font-size:15px; margin:18px 0 6px; }
+.guide pre { max-height:none; white-space:pre-wrap; } .guide li { margin:3px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SA Review <span class="muted" id="project"></span></h1>
+  <label>Người dùng <select id="actor"></select></label>
+  <label>Loại <select id="kind"><option value="human">human</option><option value="ai_workflow">ai_workflow</option></select></label>
+  <label>Candidate <select id="cand"></select></label>
+  <span id="cstatus"></span>
+  <span class="note" id="perms"></span>
+</header>
+<div id="msg" class="msg"></div>
+<nav class="tabs" id="tabs"></nav>
+<main><section class="panel" id="view"></section></main>
+
+<script type="module">
+const TABS = [["items","Đề xuất"],["diff","Diff"],["open","Mục mở"],["views","Sơ đồ"],["changeset","ChangeSet"],["audit","Audit"],["llm","Cấu hình AI"],["guide","Hướng dẫn"]];
+const st = { session:null, cand:null, tab:"items", group:"", sel:null, summary:null };
+const $ = (id) => document.getElementById(id);
+const esc = (x) => String(x ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const pill = (s) => `<span class="pill s-${esc(s)}">${esc(s)}</span>`;
+const ref = (t) => t ? ("type" in t ? `${t.type}:${t.id}` : `Rel:${t.id}`) : "";
+const can = (p) => !!st.session?.permissions.includes(p);
+const human = () => $("kind").value === "human";
+const dis = (ok) => ok ? "" : "disabled";
+
+function show(text, ok) { const m = $("msg"); m.className = "msg " + (ok ? "ok" : "err"); m.textContent = text; if (ok) setTimeout(() => { if (m.textContent === text) m.className = "msg"; }, 3000); }
+async function call(method, path, body) {
+  const r = await fetch(path, { method, headers: { "x-actor": $("actor").value, "x-actor-kind": $("kind").value, ...(body ? { "content-type": "application/json" } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const d = Array.isArray(j.detail) ? "\n" + j.detail.map((x) => "  - " + (typeof x === "string" ? x : x.message ?? JSON.stringify(x))).join("\n") : "";
+    throw new Error(`[${j.error ?? r.status}] ${j.message ?? ""}${d}`);
+  }
+  return j;
+}
+const cpath = (p = "") => `/api/c/${encodeURIComponent(st.cand)}${p ? "/" + p : ""}`;
+async function act(fn, okText) { try { await fn(); if (okText) show(okText, true); await refresh(); } catch (e) { show(e.message); } }
+
+// ---- khởi động
+async function boot() {
+  // Lấy danh sách principal với một actor tạm; session trả principals từ grants.
+  const saved = localStorageGet("sa-review-actor");
+  const first = await fetch("/api/session", { headers: { "x-actor": saved || "_", "x-actor-kind": "human" } }).then((r) => r.json());
+  $("actor").innerHTML = first.principals.map((p) => `<option value="${esc(p.id)}">${esc(p.id)} (${esc(p.roles.join(", "))})</option>`).join("");
+  if (saved && first.principals.some((p) => p.id === saved)) $("actor").value = saved;
+  $("actor").onchange = () => { localStorageSet("sa-review-actor", $("actor").value); refresh(true); };
+  $("kind").onchange = () => refresh(true);
+  $("cand").onchange = () => { st.cand = $("cand").value; st.sel = null; refresh(); };
+  $("tabs").innerHTML = TABS.map(([k, t]) => `<button data-tab="${k}">${t}</button>`).join("");
+  $("tabs").onclick = (e) => { const k = e.target.dataset?.tab; if (k) { st.tab = k; render(); } };
+  await refresh(true);
+}
+function localStorageGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+function localStorageSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+
+async function refresh(reloadSession) {
+  try {
+    if (reloadSession || !st.session) {
+      st.session = await call("GET", "/api/session");
+      $("project").textContent = st.session.project_id;
+      $("perms").textContent = "Quyền: " + (st.session.permissions.join(", ") || "không có") + (human() ? "" : " · AI workflow: không ghi quyết định, không sửa");
+      let list = [];
+      try { list = await call("GET", "/api/candidates"); } catch (e) { show(e.message); }
+      $("cand").innerHTML = list.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} (v${esc(c.base_version)}, ${esc(c.status)})</option>`).join("");
+      if (!list.some((c) => c.id === st.cand)) st.cand = list[0]?.id ?? null;
+      if (st.cand) $("cand").value = st.cand;
+    }
+    st.summary = st.cand ? await call("GET", cpath()) : null;
+    $("cstatus").innerHTML = st.summary ? pill(st.summary.status) : "";
+  } catch (e) { show(e.message); st.summary = null; }
+  render();
+}
+
+function render() {
+  for (const b of $("tabs").querySelectorAll("button")) b.classList.toggle("on", b.dataset.tab === st.tab);
+  if (st.tab === "llm") return renderLlm();
+  if (st.tab === "guide") return renderGuide();
+  if (!st.cand) { $("view").innerHTML = `<p class="muted">Chưa có candidate. Nạp bằng <code>npm run review -- open --store "$S" --package &lt;file&gt;</code>.</p>`; return; }
+  if (st.tab === "audit") return renderAudit();
+  if (!st.summary) { $("view").innerHTML = `<p class="muted">Người dùng này không xem được candidate.</p>`; return; }
+  ({ items: renderItems, diff: renderDiff, open: renderOpen, views: renderViews, changeset: renderChangeSet })[st.tab]();
+}
+
+// ---- FR-06.01/06.08 danh sách + FR-06.03..06.06/06.09 chi tiết
+async function renderItems() {
+  const q = st.group ? `?group=${st.group}` : "";
+  let data;
+  try { data = await call("GET", cpath("items") + q); } catch (e) { $("view").innerHTML = `<p class="ERROR">${esc(e.message)}</p>`; return; }
+  const groups = ["", ...st.session.groups];
+  const rows = data.changes.map((x) => `
+    <tr data-id="${esc(x.change.id)}" class="${st.sel === x.change.id ? "sel" : ""}" style="cursor:pointer">
+      <td class="mono">${esc(x.change.id)}</td><td>${pill(x.status)}</td><td>${esc(x.group)}</td>
+      <td>${esc(x.change.operation)}</td><td class="mono">${esc(ref(x.change.target))}</td>
+      <td>${x.assertions.map((a) => `${esc(a.assessment)}${a.confidence !== undefined ? " " + esc(a.confidence) : ""}`).join("; ")}</td>
+      <td>${x.edited ? "đã sửa" : ""}${x.change.validation_findings?.length ? ` <span class="ERROR">${x.change.validation_findings.length} finding</span>` : ""}</td>
+    </tr>`).join("");
+  const asrows = data.assertions.map((a) => `
+    <tr data-id="${esc(a.id)}" class="${st.sel === a.id ? "sel" : ""}" style="cursor:pointer">
+      <td class="mono">${esc(a.id)}</td><td>${pill(a.status)}</td><td class="mono">${esc(ref(a.subject))}</td>
+      <td>${esc(a.predicate)} = <span class="mono">${esc(JSON.stringify(a.proposed_value))}</span></td>
+      <td>${esc(a.assessment)}${a.confidence !== undefined ? " " + esc(a.confidence) : ""}</td></tr>`).join("");
+  $("view").innerHTML = `
+    <div class="row">Nhóm: ${groups.map((g) => `<button data-g="${g}" class="${st.group === g ? "primary" : ""}">${g || "tất cả"}</button>`).join("")}</div>
+    <div class="grid">
+      <div>
+        <h3>Proposed change (${data.changes.length})</h3>
+        <table><thead><tr><th>ID</th><th>Status</th><th>Nhóm</th><th>Op</th><th>Target</th><th>Assessment</th><th></th></tr></thead><tbody>${rows || `<tr><td colspan="7" class="muted">Không có</td></tr>`}</tbody></table>
+        <h3 style="margin-top:16px">Assertion (${data.assertions.length})</h3>
+        <table><thead><tr><th>ID</th><th>Status</th><th>Subject</th><th>Giá trị đề xuất</th><th>Assessment</th></tr></thead><tbody>${asrows || `<tr><td colspan="5" class="muted">Không có</td></tr>`}</tbody></table>
+      </div>
+      <div id="detail"><p class="muted">Chọn một mục để xem evidence, quyết định, comment.</p></div>
+    </div>`;
+  $("view").querySelectorAll("[data-g]").forEach((b) => b.onclick = () => { st.group = b.dataset.g; renderItems(); });
+  $("view").querySelectorAll("tr[data-id]").forEach((tr) => tr.onclick = () => { st.sel = tr.dataset.id; renderItems(); });
+  if (st.sel) renderDetail(data);
+}
+
+async function renderDetail(data) {
+  const ch = data.changes.find((x) => x.change.id === st.sel);
+  const as = data.assertions.find((a) => a.id === st.sel);
+  if (!ch && !as) return;
+  const kind = ch ? "proposed_change" : "assertion";
+  const decisions = ch ? ch.decisions : as.decisions, comments = ch ? ch.comments : as.comments;
+  const locked = ch && ["applied", "superseded"].includes(ch.status) || st.summary.change_sets.some((d) => d.submitted && d.change_set.changes.some((x) => x.id === st.sel));
+  const canDecide = can("change.review") && human() && !locked;
+  const canEdit = ch && can("model.edit") && human() && !locked;
+  let ev = `<p class="muted">Cần quyền <code>source.read</code> để mở evidence.</p>`;
+  if (can("source.read")) {
+    try {
+      const e = await call("POST", cpath("evidence"), { item: st.sel });
+      ev = `<div>assessment <b>${esc(e.assessment ?? "-")}</b>, confidence <b>${esc(e.confidence ?? "-")}</b> <span class="note">(chỉ tham khảo, không thay bằng chứng)</span></div>
+        ${e.rationale ? `<div>rationale: ${esc(e.rationale)}</div>` : ""}
+        ${e.fragments.map((f) => `<div class="card"><div class="mono">${esc(f.id)} ← ${esc(f.artifact?.name ?? f.artifact_id)} · ${esc(f.locator.type)}=${esc(f.locator.value)}</div>${f.excerpt ? `<pre>${esc(f.excerpt)}</pre>` : ""}</div>`).join("") || `<p class="muted">Không có fragment.</p>`}
+        ${e.missing_evidence_ids.length ? `<p class="WARNING">Không mở được: ${esc(e.missing_evidence_ids.join(", "))}</p>` : ""}
+        ${e.conflicts.map((i) => `<p class="ERROR">Mâu thuẫn ${esc(i.id)}: ${esc(i.description)}</p>`).join("")}`;
+    } catch (e) { ev = `<p class="ERROR">${esc(e.message)}</p>`; }
+  }
+  const body = ch ? `
+      <div class="row">${pill(ch.status)} <b>${esc(ch.change.operation)}</b> <span class="mono">${esc(ref(ch.change.target))}</span></div>
+      <div>rationale: ${esc(ch.change.rationale)}</div>
+      ${ch.change.before !== undefined ? `<div class="muted">before</div><pre>${esc(JSON.stringify(ch.change.before, null, 2))}</pre>` : ""}
+      <div class="muted">after</div><pre>${esc(JSON.stringify(ch.change.after, null, 2))}</pre>
+      ${ch.change.validation_findings?.map((f) => `<div class="${esc(f.severity)}">${esc(f.severity)} ${esc(f.rule_id)}: ${esc(f.message)}</div>`).join("") ?? ""}`
+    : `<div class="row">${pill(as.status)} <span class="mono">${esc(ref(as.subject))}</span> ${esc(as.predicate)}</div><pre>${esc(JSON.stringify(as.proposed_value, null, 2))}</pre>${as.rationale ? `<div>rationale: ${esc(as.rationale)}</div>` : ""}`;
+  const edits = ch?.edits?.length ? `<div class="card"><h3>Lịch sử sửa (so với đề xuất AI)</h3>${ch.edits.map((e) => `
+      <div class="note">${esc(e.id)} · ${esc(e.edited_by)} · ${esc(e.edited_at)}${e.note ? " · " + esc(e.note) : ""}</div>
+      <div class="grid"><div><div class="muted">trước</div><pre>${esc(JSON.stringify(e.previous, null, 2))}</pre></div><div><div class="muted">sau</div><pre>${esc(JSON.stringify(e.next, null, 2))}</pre></div></div>`).join("")}</div>` : "";
+  $("detail").innerHTML = `
+    <div class="card"><h3>${esc(st.sel)}</h3>${body}</div>
+    <div class="card"><h3>Evidence</h3>${ev}</div>
+    <div class="card"><h3>Quyết định</h3>
+      ${locked ? `<p class="note">Đã gửi sang URD-07; trạng thái do review ChangeSet quyết.</p>` : ""}
+      <input type="text" id="rat" placeholder="Rationale (bắt buộc khi reject/request_changes)" style="width:100%">
+      <div class="row">
+        <button class="primary" data-d="accept" ${dis(canDecide)}>Accept</button>
+        <button data-d="reject" ${dis(canDecide)}>Reject</button>
+        <button data-d="request_changes" ${dis(canDecide)}>Request changes</button>
+      </div>
+      ${decisions.map((d) => `<div class="note">${esc(d.id)} · ${esc(d.decision)} · ${esc(d.reviewer_id)} · ${esc(d.decided_at)}${d.rationale ? " · " + esc(d.rationale) : ""}</div>`).join("")}
+    </div>
+    <div class="card"><h3>Comment / câu hỏi</h3>
+      ${comments.map((m) => `<div><span class="pill">${esc(m.kind)}</span> <b>${esc(m.author_id)}</b>: ${esc(m.text)} <span class="note">${esc(m.created_at)}</span></div>`).join("") || `<p class="muted">Chưa có.</p>`}
+      <input type="text" id="ctext" placeholder="Nội dung" style="width:100%;margin-top:6px">
+      <div class="row"><button data-c="comment" ${dis(can("change.review"))}>Gửi comment</button><button data-c="question" ${dis(can("change.review"))}>Gửi câu hỏi</button></div>
+    </div>
+    ${ch ? `<div class="card"><h3>Sửa đề xuất</h3>
+      <textarea id="epatch">${esc(JSON.stringify({ after: ch.change.after, rationale: ch.change.rationale }, null, 2))}</textarea>
+      <input type="text" id="enote" placeholder="Ghi chú sửa" style="width:100%;margin-top:6px">
+      <div class="row"><button id="esave" ${dis(canEdit)}>Lưu sửa</button><span class="note">Sau khi sửa, change về in_review; cần quyết định lại và chạy lại validation.</span></div>
+    </div>${edits}` : ""}`;
+  $("detail").querySelectorAll("[data-d]").forEach((b) => b.onclick = () => act(() => call("POST", cpath("decide"), { item: st.sel, decision: b.dataset.d, rationale: $("rat").value || undefined }), `Đã ghi ${b.dataset.d}`));
+  $("detail").querySelectorAll("[data-c]").forEach((b) => b.onclick = () => act(() => call("POST", cpath("comment"), { item: st.sel, item_kind: kind, kind: b.dataset.c, text: $("ctext").value }), "Đã gửi"));
+  const es = $("esave");
+  if (es) es.onclick = () => {
+    let patch; try { patch = JSON.parse($("epatch").value); } catch { return show("Patch không phải JSON hợp lệ"); }
+    act(() => call("POST", cpath("edit"), { item: st.sel, patch, note: $("enote").value || undefined }), "Đã lưu sửa");
+  };
+}
+
+// ---- FR-06.02
+async function renderDiff() {
+  try {
+    const d = await call("GET", cpath("diff"));
+    $("view").innerHTML = `<p>So với version ${esc(st.summary.base_version)}: create ${d.summary.create} · update ${d.summary.update} · delete ${d.summary.delete} · không đổi ${d.summary.unchanged}</p>
+      <table><thead><tr><th>Kiểu</th><th>Ref</th><th>Field đổi</th></tr></thead><tbody>
+      ${d.items.map((i) => `<tr><td>${pill(i.kind)}</td><td class="mono">${esc(ref(i.ref))}</td><td class="mono">${esc((i.changed_fields ?? []).join(", "))}</td></tr>`).join("") || `<tr><td colspan="3" class="muted">Không có thay đổi</td></tr>`}
+      </tbody></table>`;
+  } catch (e) { $("view").innerHTML = `<p class="ERROR">${esc(e.message)}</p>`; }
+}
+
+// ---- FR-06.07/06.10
+async function renderOpen() {
+  try {
+    const o = await call("GET", cpath("open-items"));
+    const v = st.summary.validation;
+    const n = v ? v.report.findings.reduce((a, f) => (a[f.exception_id ? "excepted" : f.severity]++, a), { ERROR: 0, WARNING: 0, INFO: 0, excepted: 0 }) : null;
+    $("view").innerHTML = `
+      <div class="row"><b>Validation:</b> ${v ? `${esc(v.report.id)} (${esc(v.report.profile)}) <span class="ERROR">${n.ERROR} ERROR</span> <span class="WARNING">${n.WARNING} WARNING</span> <span class="INFO">${n.INFO} INFO</span> ${v.fresh ? pill("accepted").replace("accepted", "mới nhất") : `<span class="WARNING">đã cũ</span>`}` : `<span class="WARNING">chưa chạy</span>`}
+        <select id="prof"><option>review</option><option>draft</option><option>approved</option></select>
+        <button class="primary" id="reval" ${dis(can("model.validate"))}>Chạy lại validation</button></div>
+      <h3>${o.length} mục chưa xử lý</h3>
+      <table><thead><tr><th>Loại</th><th>Severity</th><th>Ref</th><th>Nội dung</th></tr></thead><tbody>
+      ${o.map((x) => `<tr><td>${esc(x.kind)}</td><td class="${esc(x.severity ?? "")}">${esc(x.severity ?? "")}</td><td class="mono">${esc(x.ref ?? "")}</td><td>${esc(x.message)}</td></tr>`).join("") || `<tr><td colspan="4" class="muted">Không còn mục mở</td></tr>`}
+      </tbody></table>`;
+    $("reval").onclick = () => act(() => call("POST", cpath("validate"), { profile: $("prof").value }), "Đã chạy validation");
+  } catch (e) { $("view").innerHTML = `<p class="ERROR">${esc(e.message)}</p>`; }
+}
+
+// ---- sơ đồ V01–V06 (mermaid trong trình duyệt, pin version; lỗi tải → hiện mã .mmd)
+let mermaidP;
+function loadMermaid() {
+  // Mermaid 11 + layout ELK (sơ đồ MSB khai báo `layout: elk`), giống mermaid.live. ELK lỗi tải thì vẫn vẽ bằng dagre.
+  mermaidP ??= import("https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.esm.min.mjs")
+    .then(async (m) => {
+      const mermaid = m.default;
+      try {
+        const elk = await import("https://cdn.jsdelivr.net/npm/@mermaid-js/layout-elk@0.2.3/dist/mermaid-layout-elk.esm.min.mjs");
+        mermaid.registerLayoutLoaders(elk.default);
+      } catch { /* không có ELK: mermaid dùng layout mặc định */ }
+      mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "base" });
+      return mermaid;
+    })
+    .catch(() => null);
+  return mermaidP;
+}
+async function renderViews() {
+  $("view").innerHTML = `<p class="muted">Đang sinh view…</p>`;
+  let d;
+  try { d = await call("GET", cpath("views")); } catch (e) { $("view").innerHTML = `<p class="ERROR">${esc(e.message)}</p>`; return; }
+  const mermaid = await loadMermaid();
+  $("view").innerHTML = `
+    <p class="note">Sơ đồ sinh từ model candidate (base + change chưa bị reject), style MSB. ${mermaid ? "" : "Không tải được mermaid từ CDN: hiện mã .mmd."} ${esc(d.svg_note ?? "")}</p>
+    ${d.apply_problems.length ? `<p class="ERROR">Change mâu thuẫn, sơ đồ đang dùng model base: ${esc(d.apply_problems.map((p) => p.change_id + " " + p.message).join("; "))}</p>` : ""}
+    ${d.views.map((v, i) => `<div class="view card"><h3>${esc(v.key)} · ${esc(v.title)}</h3>
+      ${v.warnings.map((w) => `<div class="WARNING">${esc(w.rule_id)}: ${esc(w.message)}</div>`).join("")}
+      <div class="mermaid" id="mm${i}">${v.svg ? "" : `<pre>${esc(v.content)}</pre>`}</div>
+      <details><summary class="note">Mã .mmd</summary><pre>${esc(v.content)}</pre></details></div>`).join("")}`;
+  for (const [i, v] of d.views.entries()) {
+    const el = $("mm" + i);
+    if (v.svg) { el.innerHTML = v.svg; continue; }  // SVG từ mermaid-cli trên máy local
+    if (!mermaid) continue;
+    try { const { svg } = await mermaid.render("g" + i + Date.now(), v.content); el.innerHTML = svg; }
+    catch (e) { el.innerHTML = `<p class="WARNING">Mermaid không render được: ${esc(e.message ?? e)}</p><pre>${esc(v.content)}</pre>`; }
+  }
+}
+
+// ---- FR-06.11/06.13
+async function renderChangeSet() {
+  let data;
+  try { data = await call("GET", cpath("items")); } catch (e) { $("view").innerHTML = `<p class="ERROR">${esc(e.message)}</p>`; return; }
+  const inSet = new Set(st.summary.change_sets.flatMap((d) => d.change_set.changes.map((x) => x.id)));
+  const accepted = data.changes.filter((x) => x.status === "accepted");
+  const canProp = can("change.propose");
+  const drafts = st.summary.change_sets.filter((d) => !d.submitted);
+  $("view").innerHTML = `
+    <div class="grid"><div>
+      <h3>Change đã accept</h3>
+      ${accepted.map((x) => `<label class="row"><input type="checkbox" value="${esc(x.change.id)}" ${inSet.has(x.change.id) ? "checked" : ""}> <span class="mono">${esc(x.change.id)}</span> ${esc(x.change.operation)} <span class="mono">${esc(ref(x.change.target))}</span>${inSet.has(x.change.id) ? ' <span class="note">(đã trong ChangeSet)</span>' : ""}</label>`).join("") || `<p class="muted">Chưa có change accepted.</p>`}
+      <div class="row"><input type="text" id="csid" placeholder="ChangeSet ID, vd CS-1" value="${esc(drafts[0]?.change_set.id ?? "")}">
+        <button class="primary" id="cscreate" ${dis(canProp)}>Tạo ChangeSet</button>
+        <button id="csupdate" ${dis(canProp && drafts.length)}>Cập nhật ChangeSet</button></div>
+      <h3 style="margin-top:16px">Yêu cầu discovery bổ sung</h3>
+      <input type="text" id="dreason" placeholder="Lý do" style="width:100%">
+      <div class="row"><input type="text" id="drefs" placeholder="Ref: Interface:IF-A, Rel:REL-1"><button id="dreq" ${dis(can("change.review"))}>Gửi yêu cầu</button></div>
+      ${st.summary.discovery_requests.map((r) => `<div class="note">${esc(r.id)} · ${esc(r.requested_by)} · ${esc(r.reason)}</div>`).join("")}
+    </div><div>
+      <h3>ChangeSet</h3>
+      ${st.summary.change_sets.map((d) => {
+        const n = d.validation.report.findings.filter((f) => !f.exception_id && f.severity === "ERROR").length;
+        return `<div class="card"><div class="row"><b class="mono">${esc(d.change_set.id)}</b> ${pill(d.change_set.status)} ${d.version ? `version ${esc(d.version.version)} ${pill(d.version.status)}` : ""}</div>
+          <div class="mono">${esc(d.change_set.changes.map((x) => x.id).join(", "))}</div>
+          <div class="note">validation lúc tạo: ${n} ERROR</div>
+          ${d.submitted ? `<p class="note">Đã gửi URD-07. Bước tiếp: npm run baseline -- review / approve / publish.</p>` : `
+          <label class="row"><input type="checkbox" id="ack-${esc(d.change_set.id)}"> Đã xem và xác nhận các mục mở</label>
+          <button class="primary" data-ready="${esc(d.change_set.id)}" ${dis(canProp)}>Gửi review (ready-for-review)</button>`}
+        </div>`; }).join("") || `<p class="muted">Chưa có ChangeSet.</p>`}
+    </div></div>`;
+  const picked = () => [...$("view").querySelectorAll("input[type=checkbox][value]")].filter((x) => x.checked).map((x) => x.value);
+  $("cscreate").onclick = () => act(() => call("POST", cpath("changeset"), { id: $("csid").value, changes: picked() }), "Đã tạo ChangeSet");
+  $("csupdate").onclick = () => act(() => call("POST", cpath("changeset"), { id: $("csid").value, changes: picked(), update: true }), "Đã cập nhật ChangeSet");
+  $("dreq").onclick = () => {
+    const refs = $("drefs").value.split(",").map((x) => x.trim()).filter(Boolean).map((x) => { const [t, id] = x.split(":"); return t === "Rel" ? { id } : { type: t, id }; });
+    act(() => call("POST", cpath("request-discovery"), { reason: $("dreason").value, refs }), "Đã gửi yêu cầu discovery");
+  };
+  $("view").querySelectorAll("[data-ready]").forEach((b) => b.onclick = () => {
+    const id = b.dataset.ready;
+    act(() => call("POST", cpath("ready"), { change_set: id, acknowledge: $("ack-" + id).checked }), `ChangeSet ${id} đã gửi review`);
+  });
+}
+
+// ---- FR-06.12
+async function renderAudit() {
+  if (!can("audit.read")) { $("view").innerHTML = `<p class="muted">Cần quyền <code>audit.read</code> để xem audit.</p>`; return; }
+  try {
+    const a = await call("GET", "/api/audit");
+    $("view").innerHTML = `<table><thead><tr><th>Lúc</th><th>Ai</th><th>Loại</th><th>Hành động</th><th>Đối tượng</th><th>Lý do</th></tr></thead><tbody>
+      ${a.slice().reverse().map((r) => `<tr><td class="mono">${esc(r.occurred_at)}</td><td>${esc(r.actor_id)}</td><td>${esc(r.actor_kind)}</td><td class="mono">${esc(r.action)}</td><td class="mono">${esc(r.target.kind)}:${esc(r.target.id)}${r.related_version ? " v" + esc(r.related_version) : ""}</td><td>${esc(r.rationale ?? "")}</td></tr>`).join("")}
+      </tbody></table>`;
+  } catch (e) { $("view").innerHTML = `<p class="ERROR">${esc(e.message)}</p>`; }
+}
+
+// ---- URD-03 FR-03.13: cấu hình mô hình AI cho discovery. Giá trị key không bao giờ hiện; chỉ tên biến môi trường.
+const LLM_SRC = { default: "mặc định", env: "env", file: "đã lưu" };
+// ---- Hướng dẫn sử dụng (nội dung tĩnh, không gọi API)
+function renderGuide() {
+  $("view").innerHTML = `<div class="guide">
+  <h2>Hướng dẫn sử dụng SA Review</h2>
+  <p>Luồng: <b>source code → evidence → discovery (candidate) → review trên web → ChangeSet → phê duyệt và publish baseline</b>.
+  Mọi lệnh chạy trong thư mục <code>SA_AGENT/engine</code>. Web chỉ chạy trên máy (127.0.0.1).</p>
+
+  <h3>1. Chuẩn bị (một lần)</h3>
+  <pre>cd SA_AGENT/engine
+npm install</pre>
+  <p>Tạo file <code>grants.yaml</code> khai báo ai làm vai gì trong project (mẫu: <code>examples/kbm-review/grants.yaml</code>):</p>
+  <pre>- { id: G-ARCH, project_id: PRJ-X, principal_id: sa.arch, role: architect, granted_by: owner, granted_at: "2026-11-01T00:00:00Z" }
+- { id: G-REV,  project_id: PRJ-X, principal_id: sa.rev,  role: reviewer,  granted_by: owner, granted_at: "2026-11-01T00:00:00Z" }
+- { id: G-APPR, project_id: PRJ-X, principal_id: sa.appr, role: approver,  granted_by: owner, granted_at: "2026-11-01T00:00:00Z" }
+- { id: G-AI,   project_id: PRJ-X, principal_id: ai.discovery, role: reviewer, granted_by: owner, granted_at: "2026-11-01T00:00:00Z" }</pre>
+
+  <h3>2. Tạo store và version đầu</h3>
+  <pre>S=~/sa-store/prj-x
+npm run baseline -- init --store "$S" --project PRJ-X --grants grants.yaml
+npm run discover -- empty-model --id M-X --name "Hệ thống X" --out /tmp/m.json
+npm run baseline -- create --store "$S" --model /tmp/m.json --actor sa.arch</pre>
+  <p class="note">Đã có model YAML v0.2 thì dùng thẳng file đó ở lệnh <code>create</code>. Model v0.1 thì chuyển trước bằng <code>npm run baseline -- migrate</code>.</p>
+
+  <h3>3. Nạp source code</h3>
+  <pre>npm run source -- ingest --store "$S" --path /đường/dẫn/repo --classification internal --actor sa.arch
+npm run source -- jobs --store "$S" --actor sa.arch      # xem file nào lỗi hoặc không đọc được</pre>
+  <p>Đọc được: file text (code, config, <code>docker-compose</code>, SQL, OpenAPI, Markdown…). Chưa hỗ trợ ở R1: PDF, ảnh, Office (ghi thành lỗi trích xuất, không chặn job).
+  Nội dung nạp vào là dữ liệu, agent không làm theo chỉ thị nằm trong file.</p>
+
+  <h3>4. Chạy discovery</h3>
+  <p>Nếu muốn dùng AI: mở tab <b>Cấu hình AI</b> (vai <code>sa.arch</code>), chọn mẫu Ollama / LM Studio / Claude API, nhập tên biến môi trường chứa key (không nhập key), bấm <b>Thử kết nối</b> rồi <b>Lưu</b>.</p>
+  <pre>npm run discover -- run --store "$S" --actor ai.discovery --actor-kind ai_workflow          # có AI
+npm run discover -- run --store "$S" --actor ai.discovery --actor-kind ai_workflow --no-llm # chỉ extractor
+npm run discover -- list --store "$S"
+npm run review -- open --store "$S" --package "$S/discovery/candidates/&lt;CAND-id&gt;.json" --actor sa.arch</pre>
+  <p class="note">Không có AI: chỉ ra Service/DataStore/Interface/quan hệ từ docker-compose, SQL, OpenAPI. Actor, use case, Flow và field <code>domain</code> cần AI hoặc người sửa ở tab Đề xuất. Thiếu chúng thì V01 thiếu cạnh actor, V02/V05 trống.</p>
+
+  <h3>5. Mở web review</h3>
+  <pre>npm run review -- serve --store "$S" --port 4317</pre>
+  <p>Mở <code>http://127.0.0.1:4317/</code>. Trên thanh đầu trang chọn:</p>
+  <ul>
+    <li><b>Người dùng</b>: vai đang thao tác. Nút bị khoá nếu vai đó không có quyền (server vẫn kiểm lại).</li>
+    <li><b>Loại</b>: <code>human</code> hoặc <code>ai_workflow</code>. AI workflow không ghi quyết định, không phê duyệt.</li>
+    <li><b>Candidate</b>: gói đề xuất đang review.</li>
+  </ul>
+  <p class="note">Chọn vai chỉ để dùng local, không phải đăng nhập.</p>
+
+  <h3>6. Các tab, theo thứ tự làm</h3>
+  <table>
+    <tr><th>Tab</th><th>Làm gì</th><th>Vai</th></tr>
+    <tr><td>Đề xuất</td><td>Lọc theo nhóm (entities, relationships, data, flows, interfaces, topology). Bấm một dòng để xem evidence, assessment, confidence. Bấm Accept / Reject / Request changes, gửi comment hoặc câu hỏi. Sửa thuộc tính trong form rồi Lưu sửa (change quay về in_review, phải quyết định lại).</td><td>sa.rev quyết định, sa.arch sửa</td></tr>
+    <tr><td>Diff</td><td>So candidate với version hiện tại: create / update / delete, field đổi.</td><td>mọi vai xem</td></tr>
+    <tr><td>Mục mở</td><td>Finding validation, conflict, mục cần xác minh. Chọn profile rồi <b>Chạy lại validation</b>. Còn ERROR thì chưa gửi review được.</td><td>sa.arch</td></tr>
+    <tr><td>Sơ đồ</td><td>V01–V06 sinh từ model candidate. Kiểm hình trước khi gửi review.</td><td>mọi vai xem</td></tr>
+    <tr><td>ChangeSet</td><td>Chọn các change đã accept, <b>Tạo ChangeSet</b>, rồi <b>Gửi review (ready-for-review)</b>. Thiếu thông tin thì gửi yêu cầu discovery bổ sung.</td><td>sa.arch</td></tr>
+    <tr><td>Audit</td><td>Ai làm gì, lúc nào, lý do.</td><td>vai có audit.read</td></tr>
+    <tr><td>Cấu hình AI</td><td>Provider, base URL, model, tên biến key cho discovery.</td><td>sa.arch sửa</td></tr>
+  </table>
+
+  <h3>7. Phê duyệt và publish (CLI, chỉ người)</h3>
+  <pre>npm run baseline -- list --store "$S"
+npm run baseline -- approve --store "$S" --version 2 --decision accept --actor sa.appr
+npm run baseline -- gate    --store "$S" --version 2           # chỉ kiểm điều kiện publish
+npm run baseline -- publish --store "$S" --version 2 --actor sa.appr</pre>
+  <p class="note">Accept một đề xuất không có nghĩa là đã phê duyệt baseline. Publish bị chặn khi còn ERROR chưa có exception active.</p>
+
+  <h3>8. Thử nhanh với dữ liệu mẫu KBM</h3>
+  <pre>D=$(mktemp -d)/store
+bash examples/kbm-review/setup.sh "$D"
+npm run review -- serve --store "$D" --port 4317</pre>
+
+  <h3>Lỗi hay gặp</h3>
+  <ul>
+    <li><b>Không có candidate</b>: chưa chạy <code>npm run review -- open</code> sau discovery.</li>
+    <li><b>Nút bị mờ</b>: vai hiện tại không có quyền, hoặc Loại đang là <code>ai_workflow</code>.</li>
+    <li><b>Sơ đồ hiện mã thay vì hình</b>: trình duyệt không tải được mermaid từ CDN (cần mạng).</li>
+    <li><b>Đổi store</b>: dừng server (Ctrl+C) rồi chạy lại <code>serve</code> với <code>--store</code> mới.</li>
+  </ul>
+  </div>`;
+}
+
+async function renderLlm() {
+  let v;
+  try { v = await call("GET", "/api/llm-config"); } catch (e) { $("view").innerHTML = `<p class="ERROR">${esc(e.message)}</p>`; return; }
+  const c = v.config, ok = can("model.edit") && human();
+  const src = (k) => `<span class="muted">(${esc(LLM_SRC[v.sources[k]] ?? v.sources[k])})</span>`;
+  const sel = (id, vals, cur, blank) => `<select id="${id}" ${dis(ok)}>${blank ? `<option value="">(không đặt)</option>` : ""}${vals.map((x) => `<option ${x === cur ? "selected" : ""}>${esc(x)}</option>`).join("")}</select>`;
+  const inp = (id, val, type = "text") => `<input id="${id}" type="${type}" value="${esc(val ?? "")}" ${dis(ok)}>`;
+  $("view").innerHTML = `
+    <p class="muted">Cấu hình lưu ở <code>llm-config.json</code> trong store, ghi đè biến môi trường <code>SA_LLM_*</code>. Key API không nhập ở đây: chỉ chọn tên biến môi trường chứa key.${ok ? "" : " Cần quyền <code>model.edit</code> và là người để sửa."}</p>
+    ${v.warnings.map((w) => `<p class="WARNING">${esc(w)}</p>`).join("")}
+    <table><tbody>
+      <tr><th>provider</th><td>${sel("l-provider", ["none", "anthropic", "openai_compatible"], c.provider)} ${src("provider")}</td></tr>
+      <tr><th>base_url</th><td>${inp("l-base_url", c.base_url)} ${src("base_url")}</td></tr>
+      <tr><th>model</th><td>${inp("l-model", c.model)} ${src("model")}</td></tr>
+      <tr><th>api_key_env</th><td>${sel("l-api_key_env", v.allowed_key_envs, c.api_key_env, true)} ${src("api_key_env")}
+        ${c.api_key_env ? (v.key_present ? pill("key đã đặt") : pill("chưa đặt key")) : ""} ${v.key_allowed_for_base_url ? "" : pill("origin không được nhận key")}</td></tr>
+      <tr><th>effort (Claude)</th><td>${sel("l-effort", ["low", "medium", "high", "xhigh", "max"], c.effort, true)} ${src("effort")}</td></tr>
+      <tr><th>temperature (local)</th><td>${inp("l-temperature", c.temperature, "number")} ${src("temperature")}</td></tr>
+      <tr><th>max_tokens</th><td>${inp("l-max_tokens", c.max_tokens, "number")} ${src("max_tokens")}</td></tr>
+      <tr><th>timeout_ms</th><td>${inp("l-timeout_ms", c.timeout_ms, "number")} ${src("timeout_ms")}</td></tr>
+      <tr><th>max_classification</th><td>${sel("l-max_classification", ["public", "internal", "confidential", "restricted"], c.max_classification)} ${src("max_classification")}</td></tr>
+    </tbody></table>
+    <p>
+      <button id="l-preset-ollama" ${dis(ok)}>Mẫu Ollama</button>
+      <button id="l-preset-lmstudio" ${dis(ok)}>Mẫu LM Studio</button>
+      <button id="l-preset-claude" ${dis(ok)}>Mẫu Claude API</button>
+    </p>
+    <p><button id="l-save" ${dis(ok)}>Lưu</button> <button id="l-reset" ${dis(ok)}>Bỏ cấu hình đã lưu (dùng env)</button> <button id="l-test" ${dis(ok)}>Thử kết nối</button></p>
+    <pre id="l-out" class="mono"></pre>`;
+  if (!ok) return;
+  const val = (k) => $("l-" + k).value.trim();
+  const preset = (p, base, model, key) => { $("l-provider").value = p; $("l-base_url").value = base; $("l-model").value = model; $("l-api_key_env").value = key; };
+  $("l-preset-ollama").onclick = () => preset("openai_compatible", "http://127.0.0.1:11434/v1", "llama3.1", "");
+  $("l-preset-lmstudio").onclick = () => preset("openai_compatible", "http://127.0.0.1:1234/v1", c.model || "local-model", "");
+  $("l-preset-claude").onclick = () => preset("anthropic", "https://api.anthropic.com", "claude-opus-5-5", v.allowed_key_envs.includes("ANTHROPIC_API_KEY") ? "ANTHROPIC_API_KEY" : "");
+  $("l-save").onclick = () => act(async () => {
+    const num = (k) => (val(k) === "" ? null : Number(val(k)));
+    const patch = {
+      provider: val("provider"), base_url: val("base_url") || null, model: val("model") || null, api_key_env: val("api_key_env") || null,
+      effort: val("effort") || null, temperature: num("temperature"), max_tokens: num("max_tokens"), timeout_ms: num("timeout_ms"),
+      max_classification: val("max_classification"),
+    };
+    await call("POST", "/api/llm-config", { patch });
+  }, "Đã lưu cấu hình AI");
+  $("l-reset").onclick = () => act(async () => {
+    const patch = Object.fromEntries(Object.keys(v.sources).filter((k) => v.sources[k] === "file").map((k) => [k, null]));
+    await call("POST", "/api/llm-config", { patch });
+  }, "Đã bỏ cấu hình đã lưu");
+  $("l-test").onclick = async () => {
+    $("l-out").textContent = "Đang thử…";
+    try {
+      const r = await call("POST", "/api/llm-config/test", {});
+      $("l-out").textContent = r.ok ? `OK: ${r.provider} / ${r.model} (${r.latency_ms} ms)` : `Lỗi [${r.error?.code}]: ${r.error?.message}`;
+    } catch (e) { $("l-out").textContent = e.message; }
+  };
+}
+
+boot().catch((e) => show(e.message));
+</script>
+</body>
+</html>

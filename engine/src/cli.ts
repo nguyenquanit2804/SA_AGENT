@@ -1,9 +1,10 @@
 #!/usr/bin/env -S npx tsx
-// sa-validate --model <file.yaml|json> [--profile draft|review|approved] [--exceptions <file>] [--previous <file>] [--baseline <dir>] [--json]
+// sa-validate --model <file.yaml|json> [--profile draft|review|approved] [--exceptions <file>] [--previous <file>] [--views <dir>] [--baseline <dir>] [--json]
 import { parseArgs } from "node:util";
 import { loadBaseline, loadExceptions, readYaml } from "./load.ts";
 import { countBySeverity, validate } from "./report.ts";
 import { NOT_EVALUATED_MODEL_ONLY } from "./rules.ts";
+import { loadViewDir } from "./view-check.ts";
 import type { ArchitectureModel, LifecycleProfile } from "./types.ts";
 
 const { values } = parseArgs({
@@ -13,12 +14,13 @@ const { values } = parseArgs({
     exceptions: { type: "string" },
     previous: { type: "string" },
     baseline: { type: "string" },
+    views: { type: "string" },
     json: { type: "boolean", default: false },
   },
 });
 
 if (!values.model) {
-  console.error("Cách dùng: sa-validate --model <file> [--profile draft|review|approved] [--exceptions <file>] [--previous <file>] [--json]");
+  console.error("Cách dùng: sa-validate --model <file> [--profile draft|review|approved] [--exceptions <file>] [--previous <file>] [--views <dir>] [--json]");
   process.exit(2);
 }
 
@@ -34,6 +36,7 @@ const report = validate(model, {
   baseline: loadBaseline(values.baseline),
   exceptions: values.exceptions ? loadExceptions(values.exceptions) : [],
   previous: values.previous ? (readYaml(values.previous) as ArchitectureModel) : undefined,
+  views: values.views ? loadViewDir(values.views) : undefined,
 });
 
 if (values.json) {
@@ -46,6 +49,10 @@ if (values.json) {
     console.log(`  ${f.id} ${f.severity.padEnd(7)} ${f.rule_id.padEnd(13)} ${f.message}${refs ? `  [${refs}]` : ""}${f.exception_id ? `  (exception ${f.exception_id})` : ""}`);
   }
   console.log(`ERROR ${n.ERROR} / WARNING ${n.WARNING} / INFO ${n.INFO}${n.excepted ? ` / có exception ${n.excepted}` : ""} → ${report.passed ? "PASS" : "FAIL"}`);
-  console.log(`Chưa đánh giá (cần view): ${NOT_EVALUATED_MODEL_ONLY.join(", ")}${values.previous ? "" : "; MOD-ID-003 (cần --previous)"}`);
+  const pending = [
+    ...(values.views ? [] : [`${NOT_EVALUATED_MODEL_ONLY.join(", ")} (cần --views)`]),
+    ...(values.previous ? [] : ["MOD-ID-003 (cần --previous)"]),
+  ];
+  if (pending.length) console.log(`Chưa đánh giá: ${pending.join("; ")}`);
 }
 process.exit(report.passed ? 0 : 1);
